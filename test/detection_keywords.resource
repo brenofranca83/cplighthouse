@@ -1,4 +1,5 @@
 *** Settings ***
+Library     ../src/detector.py
 Library     detector_fixture.py
 
 
