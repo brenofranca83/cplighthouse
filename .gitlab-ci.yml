@@ -15,7 +15,6 @@ cache:
 
 before_script:
   - poetry install --no-root
-  - poetry shell
 
 stages:
     - lint
@@ -23,25 +22,25 @@ stages:
 lint isort:
   stage: lint
   script:
-    - isort --check --diff .
+    - poetry run isort --check --diff .
 
 lint flake8:
   stage: lint
   script:
-    - flake8 .
+    - poetry run flake8 .
 
 lint black:
   stage: lint
   script:
-    - black --check .
+    - poetry run black --check .
 
 lint prospector:
   stage: lint
   script:
-    - prospector --no-autodetect
+    - poetry run prospector --no-autodetect
 
 lint pip-audit:
   stage: lint
   script:
-    - pip-audit
+    - poetry run pip-audit
 
