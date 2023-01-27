@@ -1,0 +1,35 @@
+image:
+  name: andreportela/python-poetry:1.3.2-py3.11-slim
+
+before_script:
+  - poetry install --no-root
+  - poetry shell
+
+stages:
+    - lint
+
+lint isort:
+  stage: lint
+  script:
+    - isort --check --diff .
+
+lint flake8:
+  stage: lint
+  script:
+    - flake8 .
+
+lint black:
+  stage: lint
+  script:
+    - black --check .
+
+lint prospector:
+  stage: lint
+  script:
+    - prospector --no-autodetect
+
+lint pip-audit:
+  stage: lint
+  script:
+    - pip-audit
+
