@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 
 def create_project_in_folder(project: str, folder: str):
     """
@@ -10,3 +12,47 @@ def create_project_in_folder(project: str, folder: str):
     path = root_folder if folder == "root" else Path(folder)
     print(f"project {project} created in {path} folder!")
     print(f"fixture folder {fixture_folder}")
+
+
+asp_net_dependency_file_content = """
+    <Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net7.0</TargetFramework>
+    <Authors>john doe</Authors>
+    <Company>ACME</Company>
+    <Product>Web App</Product>
+    <Description>Simple Web App</Description>
+    <Copyright>all rights reserved</Copyright>
+    <PackageLicenseUrl></PackageLicenseUrl>
+    <PackageProjectUrl>https://www.acme.com/</PackageProjectUrl>
+    <Version>0.1.0</Version>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <DotNetCliToolReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Tools" Version="2.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BuildBundlerMinifier" Version="3.2.449" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="7.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="7.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="7.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="7.0.0" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.BrowserLink" Version="2.2.0" />
+    <PackageReference Include="NSwag.AspNetCore" Version="13.18.0" />
+    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="7.0.0-alpha.1" />
+  </ItemGroup>
+
+</Project>
+    """  # noqa
+
+
+@pytest.fixture
+def asp_net_content():
+    return asp_net_dependency_file_content
