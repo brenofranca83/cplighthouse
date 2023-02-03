@@ -1,2 +1,1 @@
 # Parceria Inmetrics
-

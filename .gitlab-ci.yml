@@ -43,4 +43,3 @@ lint pip-audit:
   stage: lint
   script:
     - poetry run pip-audit
-
