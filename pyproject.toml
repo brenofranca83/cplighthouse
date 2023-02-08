@@ -1,13 +1,12 @@
 [tool.poetry]
 name = "cdlighthouse"
-version = "0.1.0"
+version = "0.0.1"
 description = "a tool to detect technical challenges to continuous deployment adoption"
 authors = ["Andre Portela <a220102@dac.unicamp.br>"]
 readme = "README.md"
 
 [tool.poetry.dependencies]
 python = "^3.11"
-
 
 [tool.poetry.group.dev.dependencies]
 black = "^22.12.0"
@@ -20,9 +19,21 @@ pytest-cov = "^4.0.0"
 pip-audit = "2.4.12"
 pre-commit = "^3.0.3"
 python-semantic-release = "^7.33.1"
+commitizen = "^2.40.0"
 
 [tool.isort]
 profile = "black"
+
+[tool.semantic_release]
+version_variable = [
+    "src/__init__.py:__version__"
+]
+version_toml = [
+    "pyproject.toml:tool.poetry.version"
+]
+branch = "main"
+upload_to_pypi = false
+upload_to_release = false
 
 [build-system]
 requires = ["poetry-core"]
