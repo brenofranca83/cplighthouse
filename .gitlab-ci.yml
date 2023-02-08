@@ -22,7 +22,7 @@ cache dependencies:
   stage: caching
   cache:
     <<: *global_cache
-    policy: push
+    policy: pull-push
   script:
     - poetry install --no-root
 
