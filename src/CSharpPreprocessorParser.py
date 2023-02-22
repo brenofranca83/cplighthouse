@@ -592,7 +592,7 @@ class CSharpPreprocessorParser ( CSharpPreprocessorParserBase ):
                 self.match(CSharpPreprocessorParser.CONDITIONAL_SYMBOL)
                 self.state = 8
                 self.directive_new_line_or_sharp()
-                 this.OnPreprocessorDirectiveDefine();
+                self.OnPreprocessorDirectiveDefine();
                 pass
             elif token in [184]:
                 localctx = CSharpPreprocessorParser.PreprocessorDeclarationContext(self, localctx)
@@ -603,7 +603,7 @@ class CSharpPreprocessorParser ( CSharpPreprocessorParserBase ):
                 self.match(CSharpPreprocessorParser.CONDITIONAL_SYMBOL)
                 self.state = 13
                 self.directive_new_line_or_sharp()
-                 this.OnPreprocessorDirectiveUndef();
+                self.OnPreprocessorDirectiveUndef();
                 pass
             elif token in [52]:
                 localctx = CSharpPreprocessorParser.PreprocessorConditionalContext(self, localctx)
@@ -614,7 +614,7 @@ class CSharpPreprocessorParser ( CSharpPreprocessorParserBase ):
                 localctx.expr = self.preprocessor_expression(0)
                 self.state = 18
                 self.directive_new_line_or_sharp()
-                 this.OnPreprocessorDirectiveIf();
+                self.OnPreprocessorDirectiveIf();
                 pass
             elif token in [185]:
                 localctx = CSharpPreprocessorParser.PreprocessorConditionalContext(self, localctx)
@@ -625,7 +625,7 @@ class CSharpPreprocessorParser ( CSharpPreprocessorParserBase ):
                 localctx.expr = self.preprocessor_expression(0)
                 self.state = 23
                 self.directive_new_line_or_sharp()
-                 this.OnPreprocessorDirectiveElif();
+                self.OnPreprocessorDirectiveElif();
                 pass
             elif token in [36]:
                 localctx = CSharpPreprocessorParser.PreprocessorConditionalContext(self, localctx)
@@ -634,7 +634,7 @@ class CSharpPreprocessorParser ( CSharpPreprocessorParserBase ):
                 self.match(CSharpPreprocessorParser.ELSE)
                 self.state = 27
                 self.directive_new_line_or_sharp()
-                 this.OnPreprocessorDirectiveElse();
+                self.OnPreprocessorDirectiveElse();
                 pass
             elif token in [186]:
                 localctx = CSharpPreprocessorParser.PreprocessorConditionalContext(self, localctx)
@@ -643,7 +643,7 @@ class CSharpPreprocessorParser ( CSharpPreprocessorParserBase ):
                 self.match(CSharpPreprocessorParser.ENDIF)
                 self.state = 31
                 self.directive_new_line_or_sharp()
-                 this.OnPreprocessorDirectiveEndif();
+                self.OnPreprocessorDirectiveEndif();
                 pass
             elif token in [187]:
                 localctx = CSharpPreprocessorParser.PreprocessorLineContext(self, localctx)
@@ -678,7 +678,7 @@ class CSharpPreprocessorParser ( CSharpPreprocessorParserBase ):
 
                 self.state = 43
                 self.directive_new_line_or_sharp()
-                 this.OnPreprocessorDirectiveLine();
+                self.OnPreprocessorDirectiveLine();
                 pass
             elif token in [188]:
                 localctx = CSharpPreprocessorParser.PreprocessorDiagnosticContext(self, localctx)
@@ -689,7 +689,7 @@ class CSharpPreprocessorParser ( CSharpPreprocessorParserBase ):
                 self.match(CSharpPreprocessorParser.TEXT)
                 self.state = 48
                 self.directive_new_line_or_sharp()
-                 this.OnPreprocessorDirectiveError();
+                self.OnPreprocessorDirectiveError();
                 pass
             elif token in [189]:
                 localctx = CSharpPreprocessorParser.PreprocessorDiagnosticContext(self, localctx)
@@ -700,7 +700,7 @@ class CSharpPreprocessorParser ( CSharpPreprocessorParserBase ):
                 self.match(CSharpPreprocessorParser.TEXT)
                 self.state = 53
                 self.directive_new_line_or_sharp()
-                 this.OnPreprocessorDirectiveWarning();
+                self.OnPreprocessorDirectiveWarning();
                 pass
             elif token in [190]:
                 localctx = CSharpPreprocessorParser.PreprocessorRegionContext(self, localctx)
@@ -717,7 +717,7 @@ class CSharpPreprocessorParser ( CSharpPreprocessorParserBase ):
 
                 self.state = 60
                 self.directive_new_line_or_sharp()
-                 this.OnPreprocessorDirectiveRegion();
+                self.OnPreprocessorDirectiveRegion();
                 pass
             elif token in [191]:
                 localctx = CSharpPreprocessorParser.PreprocessorRegionContext(self, localctx)
@@ -734,7 +734,7 @@ class CSharpPreprocessorParser ( CSharpPreprocessorParserBase ):
 
                 self.state = 67
                 self.directive_new_line_or_sharp()
-                 this.OnPreprocessorDirectiveEndregion();
+                self.OnPreprocessorDirectiveEndregion();
                 pass
             elif token in [192]:
                 localctx = CSharpPreprocessorParser.PreprocessorPragmaContext(self, localctx)
@@ -745,7 +745,7 @@ class CSharpPreprocessorParser ( CSharpPreprocessorParserBase ):
                 self.match(CSharpPreprocessorParser.TEXT)
                 self.state = 72
                 self.directive_new_line_or_sharp()
-                 this.OnPreprocessorDirectivePragma();
+                self.OnPreprocessorDirectivePragma();
                 pass
             elif token in [193]:
                 localctx = CSharpPreprocessorParser.PreprocessorNullableContext(self, localctx)
@@ -756,7 +756,7 @@ class CSharpPreprocessorParser ( CSharpPreprocessorParserBase ):
                 self.match(CSharpPreprocessorParser.TEXT)
                 self.state = 77
                 self.directive_new_line_or_sharp()
-                 this.OnPreprocessorDirectiveNullable();
+                self.OnPreprocessorDirectiveNullable();
                 pass
             else:
                 raise NoViableAltException(self)
@@ -896,17 +896,17 @@ class CSharpPreprocessorParser ( CSharpPreprocessorParserBase ):
             if token in [96]:
                 self.state = 85
                 self.match(CSharpPreprocessorParser.TRUE)
-                 this.OnPreprocessorExpressionTrue();
+                self.OnPreprocessorExpressionTrue();
                 pass
             elif token in [42]:
                 self.state = 87
                 self.match(CSharpPreprocessorParser.FALSE)
-                 this.OnPreprocessorExpressionFalse();
+                self.OnPreprocessorExpressionFalse();
                 pass
             elif token in [195]:
                 self.state = 89
                 self.match(CSharpPreprocessorParser.CONDITIONAL_SYMBOL)
-                 this.OnPreprocessorExpressionConditionalSymbol();
+                self.OnPreprocessorExpressionConditionalSymbol();
                 pass
             elif token in [129]:
                 self.state = 91
@@ -915,14 +915,14 @@ class CSharpPreprocessorParser ( CSharpPreprocessorParserBase ):
                 localctx.expr = self.preprocessor_expression(0)
                 self.state = 93
                 self.match(CSharpPreprocessorParser.CLOSE_PARENS)
-                 this.OnPreprocessorExpressionConditionalOpenParens();
+                self.OnPreprocessorExpressionConditionalOpenParens();
                 pass
             elif token in [143]:
                 self.state = 96
                 self.match(CSharpPreprocessorParser.BANG)
                 self.state = 97
                 localctx.expr = self.preprocessor_expression(5)
-                 this.OnPreprocessorExpressionConditionalBang();
+                self.OnPreprocessorExpressionConditionalBang();
                 pass
             else:
                 raise NoViableAltException(self)
