@@ -1,4 +1,5 @@
 import pathlib
+import sys
 
 from antlr_grammar_use import get_csharp_parser_listener, get_parser_lexer, parse_code
 
@@ -22,3 +23,9 @@ def parse_all_csharp_files(project_path: str):
             code = file.read()
         tree = get_tree(code, clparser, cllexer)
         tree_str = get_csharp_parser_listener(tree, clparser)
+
+
+# command line should be like
+# python main_experiment_2.py /path/to/project
+if __name__ == "__main__":
+    parse_all_csharp_files(f"{sys.argv[1]}")
