@@ -1,8 +1,22 @@
 import pathlib
 import sys
+from time import time
 
 from antlr_grammar_use import get_csharp_parser_listener, get_parser_lexer, parse_code
 
+
+def log_time_decorator(func):
+    def wrapper(*args, **kwargs):
+        start = time()
+        result = func(*args, **kwargs)
+        end = time()
+        print(f"Time: {func.__name__} {end-start}")
+        return result
+
+    return wrapper
+
+
+@log_time_decorator
 def get_tree(code, parser, lexer):
     parser = parse_code(code, parser, lexer)
     tree = parser.compilation_unit()
