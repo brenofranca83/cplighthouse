@@ -32,6 +32,8 @@ def get_csharp_files_generator(project_path: str):
 def parse_all_csharp_files(project_path: str):
     csharp_files = get_csharp_files_generator(project_path)
     clparser, cllexer = get_parser_lexer("C#")
+    number_of_files = 0
+    start = time()
     for source_file in csharp_files:
         with open(source_file, encoding="utf-8-sig") as file:
             code = file.read()
@@ -39,6 +41,10 @@ def parse_all_csharp_files(project_path: str):
         tree = get_tree(code, clparser, cllexer)
         tree_str = get_csharp_parser_listener(tree, clparser)
         print(tree_str)
+        number_of_files += 1
+    end = time()
+    print(f"Number of files: {number_of_files}")
+    print(f"Total time: {end-start}")
 
 
 # command line should be like
