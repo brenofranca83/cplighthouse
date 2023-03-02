@@ -35,8 +35,10 @@ def parse_all_csharp_files(project_path: str):
     for source_file in csharp_files:
         with open(source_file) as file:
             code = file.read()
+        print(f"File: {source_file}")
         tree = get_tree(code, clparser, cllexer)
         tree_str = get_csharp_parser_listener(tree, clparser)
+        print(tree_str)
 
 
 # command line should be like
