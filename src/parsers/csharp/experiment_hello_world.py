@@ -1,9 +1,8 @@
 import sys
 
 from antlr4 import CommonTokenStream, FileStream, InputStream
-
-from CSharpLexer import CSharpLexer
-from CSharpParser import CSharpParser
+from csharp_antlr4_implementations.CSharpLexer import CSharpLexer
+from csharp_antlr4_implementations.CSharpParser import CSharpParser
 
 
 def main(argv):
@@ -15,7 +14,7 @@ def main(argv):
     lexer = CSharpLexer(stream)
     tokens = CommonTokenStream(lexer)
     parser = CSharpParser(tokens)
-    tree = parser.prog()
+    tree = parser.compilation_unit()
     print(tree.toStringTree(recog=parser))
 
 
