@@ -1,6 +1,6 @@
 import sys
 
-from parsers import parse_all_csharp_files
+from csharp_parser import parse_all_csharp_files
 
 # command line should be like
 # python main_experiment_2.py /path/to/project

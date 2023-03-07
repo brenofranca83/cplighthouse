@@ -7,10 +7,10 @@ import os
 
 from antlr4 import CommonTokenStream, FileStream, InputStream, ParseTreeWalker
 
-from CSharpParserListener import CSharpParserListener
-from teste_listener import TestStringListener
-from tree_graph_listener import TreeGraphListener
-from tree_string_listener import TreeStringListener
+from .CSharpParserListener import CSharpParserListener
+from .teste_listener import TestStringListener
+from .tree_graph_listener import TreeGraphListener
+from .tree_string_listener import TreeStringListener
 
 
 def get_parser_lexer(language):
@@ -22,8 +22,8 @@ def get_parser_lexer(language):
     """
     try:
         if language == "C#" or language == "CSharp":
-            from CSharpLexer import CSharpLexer
-            from CSharpParser import CSharpParser
+            from .CSharpLexer import CSharpLexer
+            from .CSharpParser import CSharpParser
 
             return CSharpParser, CSharpLexer
         else:

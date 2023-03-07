@@ -1,7 +1,11 @@
 import pathlib
 from time import time
 
-from antlr_grammar_use import get_csharp_parser_listener, get_parser_lexer, parse_code
+from csharp_antlr4_implementations.antlr_grammar_use import (
+    get_csharp_parser_listener,
+    get_parser_lexer,
+    parse_code,
+)
 
 
 def log_time_decorator(func):
