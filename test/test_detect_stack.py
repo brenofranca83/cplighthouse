@@ -18,25 +18,24 @@ def test_detect_csproj_in_a_small_project_should_return_1_stack(
     simple_asp_net_project_with_3_cs_files,
 ):
     # when
-    stack = detect_csproj(simple_asp_net_project_with_3_cs_files)
+    stack_list = detect_csproj(simple_asp_net_project_with_3_cs_files)
     # then
-    assert len(stack) == 1
+    assert len(stack_list) == 1
 
 
 def test_detect_csproj_in_a_small_project_should_detect_the_correct_stack(
     simple_asp_net_project_with_3_cs_files,
 ):
     # when
-    stack = detect_csproj(simple_asp_net_project_with_3_cs_files)
+    [stack] = detect_csproj(simple_asp_net_project_with_3_cs_files)
     # then
-    assert stack[0]["type"] == "ASP.NET Core"
+    assert stack["type"] == "ASP.NET Core"
 
 
 def test_detect_csproj_in_a_small_project_should_detect_3_cs_files(
     simple_asp_net_project_with_3_cs_files,
 ):
     # when
-    stack_list = detect_csproj(simple_asp_net_project_with_3_cs_files)
-    stack = stack_list[0]
+    [stack] = detect_csproj(simple_asp_net_project_with_3_cs_files)
     # then
     assert len(stack["file_list"]) == 3
