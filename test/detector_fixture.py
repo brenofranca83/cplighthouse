@@ -83,6 +83,6 @@ def make_asp_net_project(*csharp_files):
 
 
 @pytest.fixture
-def simple_asp_net_project():
+def simple_asp_net_project_with_3_cs_files():
     project_files = ["Program01.cs", "Program02.cs", "Program03.cs"]
     yield from make_asp_net_project(*project_files)
