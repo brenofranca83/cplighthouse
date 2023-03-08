@@ -18,5 +18,7 @@ def main(argv):
     print(tree.toStringTree(recog=parser))
 
 
+# run it like
+# python experiment_hello_world.py test/hello.cs
 if __name__ == "__main__":
     main(sys.argv)
