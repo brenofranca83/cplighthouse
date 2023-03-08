@@ -16,4 +16,12 @@ def test_detect_csproj_in_a_small_project_should_return_1_stack(simple_asp_net_p
     stack = detect_csproj(simple_asp_net_project)
     # then
     assert len(stack) == 1
-    # assert stack[0]["type"] == "ASP.NET Core"
+
+
+def test_detect_csproj_in_a_small_project_should_detect_the_correct_stack(
+    simple_asp_net_project,
+):
+    # when
+    stack = detect_csproj(simple_asp_net_project)
+    # then
+    assert stack[0]["type"] == "ASP.NET Core"
