@@ -1,4 +1,5 @@
 from pathlib import Path
+from tempfile import mkdtemp
 
 import pytest
 
@@ -56,3 +57,32 @@ asp_net_dependency_file_content = """
 @pytest.fixture
 def asp_net_content():
     return asp_net_dependency_file_content
+
+
+def make_asp_net_project(*csharp_files):
+    test_folder = Path(mkdtemp())
+    csproj_file = "test.csproj"
+    csproj_content = asp_net_dependency_file_content
+
+    csproj_file_path = test_folder / csproj_file
+    csproj_file_path.touch()
+    with open(csproj_file_path, "w") as file:
+        file.write(csproj_content)
+
+    for file in csharp_files:
+        file_path = test_folder / file
+        file_path.touch()
+
+    yield test_folder
+
+    for file in test_folder.glob("*"):
+        if file.is_file():
+            file.unlink()
+        else:
+            file.rmdir()
+
+
+@pytest.fixture
+def simple_asp_net_project():
+    project_files = ["Program01.cs", "Program02.cs", "Program03.cs"]
+    yield from make_asp_net_project(*project_files)
