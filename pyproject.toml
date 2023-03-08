@@ -37,6 +37,11 @@ branch = "main"
 upload_to_pypi = false
 upload_to_release = false
 
+[tool.pytest.ini_options]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]
+
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
