@@ -1,7 +1,17 @@
+from pathlib import Path
+from typing import List
 from xml.dom.minidom import parseString
 
 
-def parse_asp_net_dependencies(csproj_content):
+def is_csproj_file(path: Path) -> bool:
+    return path.is_file() and path.suffix == ".csproj"
+
+
+def is_csharp_file(path: Path) -> bool:
+    return path.is_file() and path.suffix == ".cs"
+
+
+def parse_asp_net_dependencies(csproj_content) -> List[str]:
     document = parseString(csproj_content)
     packages = [
         package.getAttribute("Include")
@@ -18,3 +28,38 @@ def detect_stack(folder: str) -> str:
     detect the tech stacks present in a folder
     """
     return folder
+
+
+def detect_csproj(folder: str) -> List[dict]:
+    """
+    detect the an ASP.NET core tech stacks
+    """
+    folder_path = Path(folder)
+    stack_list = []
+    for path in folder_path.glob("**/*"):
+        if is_csproj_file(path):
+            stack = {
+                "type": "ASP.NET Core",
+                "name": path.name,
+                "path": path,
+                "dependencies": [],
+                "file_list": [],
+            }
+            stack_list.append(stack)
+            with open(path, "r") as file:
+                csproj_content = file.read()
+            stack["dependencies"] = parse_asp_net_dependencies(csproj_content)
+            stack["file_list"] = get_csproj_files(path)
+    return stack_list
+
+
+def get_csproj_files(csproj_file: Path) -> List[Path]:
+    """
+    get the list of c# files in an ASP.NET Core project
+    """
+    csharp_files = []
+    csproj_folder = csproj_file.parent
+    for path in csproj_folder.glob("**/*"):
+        if is_csharp_file(path):
+            csharp_files.append(path)
+    return csharp_files
