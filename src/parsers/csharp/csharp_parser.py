@@ -1,7 +1,7 @@
 import pathlib
 from time import time
 
-from csharp_antlr4_implementations.antlr_grammar_use import (
+from .csharp_antlr4_implementations.antlr_grammar_use import (
     get_csharp_parser_listener,
     get_parser_lexer,
     parse_code,
@@ -48,3 +48,10 @@ def parse_all_csharp_files(project_path: str):
     end = time()
     print(f"Number of files: {number_of_files}")
     print(f"Total time: {end-start}")
+
+
+def parse_csharp_file(source_file):
+    clparser, cllexer = get_parser_lexer("C#")
+    tree = get_tree(source_file, clparser, cllexer)
+    tree_str = get_csharp_parser_listener(tree, clparser)
+    return tree_str
