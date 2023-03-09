@@ -3,6 +3,7 @@ from src.detector import detect_csproj, parse_asp_net_dependencies
 from .detector_fixture import (  # noqa
     asp_net_content,
     simple_asp_net_project_with_3_cs_files,
+    simple_asp_net_project_with_3_nested_cs_files,
 )
 
 
@@ -48,3 +49,12 @@ def test_detect_csproj_in_a_small_project_should_detect_asp_net_core_dependency(
     [stack] = detect_csproj(simple_asp_net_project_with_3_cs_files)
     # then
     assert "NSwag.AspNetCore" in stack["dependencies"]
+
+
+def test_detect_csproj_in_a_small_nested_project_should_detect_3_cs_files(
+    simple_asp_net_project_with_3_nested_cs_files,
+):
+    # when
+    [stack] = detect_csproj(simple_asp_net_project_with_3_nested_cs_files)
+    # then
+    assert len(stack["file_list"]) == 3

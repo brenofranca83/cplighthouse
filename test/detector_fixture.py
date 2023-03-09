@@ -1,3 +1,4 @@
+import shutil
 from pathlib import Path
 from tempfile import mkdtemp
 
@@ -71,18 +72,25 @@ def make_asp_net_project(*csharp_files):
 
     for file in csharp_files:
         file_path = test_folder / file
-        file_path.touch()
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+        file_path.touch(exist_ok=True)
 
     yield test_folder
 
-    for file in test_folder.glob("*"):
-        if file.is_file():
-            file.unlink()
-        else:
-            file.rmdir()
+    shutil.rmtree(test_folder)
 
 
 @pytest.fixture
 def simple_asp_net_project_with_3_cs_files():
     project_files = ["Program01.cs", "Program02.cs", "Program03.cs"]
+    yield from make_asp_net_project(*project_files)
+
+
+@pytest.fixture
+def simple_asp_net_project_with_3_nested_cs_files():
+    project_files = [
+        "folder01/Program01.cs",
+        "folder01/Program02.cs",
+        "folder02/Program03.cs",
+    ]
     yield from make_asp_net_project(*project_files)
