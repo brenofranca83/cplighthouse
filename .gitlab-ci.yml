@@ -27,29 +27,13 @@ cache dependencies:
   script:
     - poetry install --no-root
 
-lint isort:
+.lint:
   stage: lint
   script:
     - poetry run isort --check --diff .
-
-lint flake8:
-  stage: lint
-  script:
     - poetry run flake8 .
-
-lint black:
-  stage: lint
-  script:
     - poetry run black --check .
-
-lint prospector:
-  stage: lint
-  script:
     - poetry run prospector --no-autodetect
-
-lint pip-audit:
-  stage: lint
-  script:
     - poetry run pip-audit
 
 test unit:
