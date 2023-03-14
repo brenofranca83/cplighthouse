@@ -9,6 +9,8 @@ readme = "README.md"
 python = "^3.11"
 antlr4-tools = "^0.2"
 antlr4-python3-runtime = "^4.11.1"
+rich = "^13.3.2"
+typer = "^0.7.0"
 
 [tool.poetry.group.dev.dependencies]
 black = "^22.12.0"
