@@ -32,21 +32,21 @@ def detect_stack(folder: str) -> str:
 
 def detect_csproj(folder: str) -> List[dict]:
     """
-    detect the an ASP.NET core tech stacks
+    iteratively detect ASP.NET core tech stacks in a folder
     """
     folder_path = Path(folder)
     stack_list = []
     for path in folder_path.glob("**/*"):
         if is_csproj_file(path):
             stack = {
-                "type": "ASP.NET Core",
+                "type": "asp_net",
                 "name": path.name,
                 "path": path,
                 "dependencies": [],
                 "file_list": [],
             }
             stack_list.append(stack)
-            with open(path, "r") as file:
+            with open(path, "r", encoding="UTF-8") as file:
                 csproj_content = file.read()
             stack["dependencies"] = parse_asp_net_dependencies(csproj_content)
             stack["file_list"] = get_csproj_files(path)

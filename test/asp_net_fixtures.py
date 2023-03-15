@@ -1,18 +1,16 @@
-import shutil
 from pathlib import Path
 from tempfile import mkdtemp
 
-import pytest
 
-
-def create_project_in_folder(project: str, folder: str):
+def create_simple_project_in_folder(project: str, folder: str):
     """
     Creates a project in a given folder
     """
     root_folder = Path(".")
     fixture_folder = Path(__file__).parent
-    path = root_folder if folder == "root" else Path(folder)
-    print(f"project {project} created in {path} folder!")
+    project_path = root_folder if folder == "root" else Path(folder)
+    asp_net_project_path = simple_asp_net_project_with_3_cs_files(project_path)
+    print(f"project {project} created in {asp_net_project_path} folder!")
     print(f"fixture folder {fixture_folder}")
 
 
@@ -55,19 +53,14 @@ asp_net_dependency_file_content = """
     """  # noqa
 
 
-@pytest.fixture
-def asp_net_content():
-    return asp_net_dependency_file_content
-
-
-def make_asp_net_project(*csharp_files):
-    test_folder = Path(mkdtemp())
+def make_asp_net_project(csharp_files, folder_path):
+    test_folder = Path(mkdtemp()) if folder_path is None else Path(folder_path)
     csproj_file = "test.csproj"
     csproj_content = asp_net_dependency_file_content
 
     csproj_file_path = test_folder / csproj_file
     csproj_file_path.touch()
-    with open(csproj_file_path, "w") as file:
+    with open(csproj_file_path, "w", encoding="UTF-8") as file:
         file.write(csproj_content)
 
     for file in csharp_files:
@@ -75,22 +68,18 @@ def make_asp_net_project(*csharp_files):
         file_path.parent.mkdir(parents=True, exist_ok=True)
         file_path.touch(exist_ok=True)
 
-    yield test_folder
-
-    shutil.rmtree(test_folder)
+    return test_folder
 
 
-@pytest.fixture
-def simple_asp_net_project_with_3_cs_files():
+def simple_asp_net_project_with_3_cs_files(folder_path=None):
     project_files = ["Program01.cs", "Program02.cs", "Program03.cs"]
-    yield from make_asp_net_project(*project_files)
+    return make_asp_net_project(project_files, folder_path=folder_path)
 
 
-@pytest.fixture
-def simple_asp_net_project_with_3_nested_cs_files():
+def simple_asp_net_project_with_3_nested_cs_files(folder_path=None):
     project_files = [
         "folder01/Program01.cs",
         "folder01/Program02.cs",
         "folder02/Program03.cs",
     ]
-    yield from make_asp_net_project(*project_files)
+    return make_asp_net_project(project_files, folder_path=folder_path)
