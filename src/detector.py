@@ -13,13 +13,12 @@ def is_csharp_file(path: Path) -> bool:
 
 def parse_asp_net_dependencies(csproj_content) -> List[str]:
     document = parseString(csproj_content)
-    packages = [
-        package.getAttribute("Include")
-        for item in document.documentElement.childNodes
-        if item.localName == "ItemGroup"
-        for package in item.childNodes
-        if package.localName == "PackageReference"
-    ]
+    packages = []
+    for item in document.documentElement.childNodes:
+        if item.localName == "ItemGroup":
+            for package in item.childNodes:
+                if package.localName == "PackageReference":
+                    packages.append(package.getAttribute("Include"))
     return packages
 
 
