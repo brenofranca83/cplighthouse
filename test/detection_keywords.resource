@@ -1,20 +1,31 @@
 *** Settings ***
 Library     ../src/detector.py
-Library     detector_fixture.py
+Library     asp_net_fixtures.py
+Library     OperatingSystem
 
 
 *** Keywords ***
-There is a "${project}" project in "${folder}" folder
+There is a simple "${project}" project in "${folder}" folder
     Log    Creating "${project}" "${folder}"
     Set Test Variable    ${project}
     Set Test Variable    ${folder}
-    Create Project In Folder    ${project}    ${folder}
+    ${test_folder_path}    Create Simple Project In Folder    ${project}    ${folder}
+    Set Test Variable    ${test_folder_path}
 
-The User Runs Stack Detection
+The User Runs Stack Identification
     Log    Triggering Stack Detection
-    ${result}    Detect Stack    ${folder}
+    Log    ${test_folder_path}
+    ${result}    Identify Stack    ${test_folder_path}
+    Log    ${result}
     Set Test Variable    ${result}
 
-The Result Should Be ${expected}
+The Result Should Be "${project_amount_str}" "${project_type}" project
     Log    Checking Result
-    Should Be Equal    ${result}    ${expected}
+    ${stack_name_list}    Get Stack Type List    ${result}
+    ${integer_project_amount}    Convert To Integer    ${project_amount_str}
+    Log    ${stack_name_list}
+    Log    ${integer_project_amount}
+    Log    ${project_type}
+    Log    ${result}
+    Should Contain X Times    ${stack_name_list}    ${project_type}    ${integer_project_amount}    ignore_case=True
+    Remove Directory    ${test_folder_path}    recursive=True

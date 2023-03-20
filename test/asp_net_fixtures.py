@@ -6,12 +6,11 @@ def create_simple_project_in_folder(project: str, folder: str):
     """
     Creates a project in a given folder
     """
-    root_folder = Path(".")
     fixture_folder = Path(__file__).parent
+    root_folder = fixture_folder / Path("root_robot_test_folder")
     project_path = root_folder if folder == "root" else Path(folder)
     asp_net_project_path = simple_asp_net_project_with_3_cs_files(project_path)
-    print(f"project {project} created in {asp_net_project_path} folder!")
-    print(f"fixture folder {fixture_folder}")
+    return asp_net_project_path
 
 
 asp_net_dependency_file_content = """
@@ -54,21 +53,22 @@ asp_net_dependency_file_content = """
 
 
 def make_asp_net_project(csharp_files, folder_path):
-    test_folder = Path(mkdtemp()) if folder_path is None else Path(folder_path)
+    test_folder_path = Path(mkdtemp()) if folder_path is None else Path(folder_path)
+    test_folder_path.mkdir(parents=True, exist_ok=True)
     csproj_file = "test.csproj"
     csproj_content = asp_net_dependency_file_content
 
-    csproj_file_path = test_folder / csproj_file
+    csproj_file_path = test_folder_path / csproj_file
     csproj_file_path.touch()
     with open(csproj_file_path, "w", encoding="UTF-8") as file:
         file.write(csproj_content)
 
     for file in csharp_files:
-        file_path = test_folder / file
+        file_path = test_folder_path / file
         file_path.parent.mkdir(parents=True, exist_ok=True)
         file_path.touch(exist_ok=True)
 
-    return test_folder
+    return test_folder_path
 
 
 def simple_asp_net_project_with_3_cs_files(folder_path=None):
@@ -83,3 +83,7 @@ def simple_asp_net_project_with_3_nested_cs_files(folder_path=None):
         "folder02/Program03.cs",
     ]
     return make_asp_net_project(project_files, folder_path=folder_path)
+
+
+def get_stack_type_list(stack_list):
+    return [stack["type"] for stack in stack_list]
