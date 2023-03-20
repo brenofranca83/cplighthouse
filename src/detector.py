@@ -22,11 +22,22 @@ def parse_asp_net_dependencies(csproj_content) -> List[str]:
     return packages
 
 
-def detect_stack(folder: str) -> str:
+def get_plugins_for_stack_identification() -> list:
     """
-    detect the tech stacks present in a folder
+    get the list of plugins that can identify tech stacks
     """
-    return folder
+    return [detect_csproj]
+
+
+def identify_stack(folder: str) -> list:
+    """
+    identify tech stacks that exist in a folder or any sub-folder
+    """
+    stack_identifiers = get_plugins_for_stack_identification()
+    stack_list = []
+    for identifier_function in stack_identifiers:
+        stack_list += identifier_function(folder)
+    return stack_list
 
 
 def detect_csproj(folder: str) -> List[dict]:
