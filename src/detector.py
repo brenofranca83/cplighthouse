@@ -29,7 +29,7 @@ def get_plugins_for_stack_identification() -> list:
     return [detect_csproj]
 
 
-def identify_stack(folder: str) -> list:
+def identify_stacks(folder: str) -> list:
     """
     identify tech stacks that exist in a folder or any sub-folder
     """
