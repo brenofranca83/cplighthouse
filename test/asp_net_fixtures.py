@@ -1,5 +1,32 @@
+import shutil
 from pathlib import Path
-from tempfile import mkdtemp
+
+
+def get_fixture_data_path():
+    """
+    Returns the path to the test data folder
+    """
+    fixture_folder = Path(__file__).parent
+    return fixture_folder / Path("test_fixture_data_folder")
+
+
+def create_fixture_data_folder():
+    """
+    Creates a temporary folder for test data inside a root folder.
+    Returns the root folder and the temporary folder in a tuple.
+    """
+    fixture_folder = get_fixture_data_path()
+    fixture_folder.mkdir(parents=True, exist_ok=True)
+    return fixture_folder
+
+
+def remove_fixture_data_folder():
+    """
+    Removes the test data folder
+    """
+    fixture_folder = get_fixture_data_path()
+    shutil.rmtree(fixture_folder)
+
 
 
 def create_simple_project_in_folder(project: str, folder: str):

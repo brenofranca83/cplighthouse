@@ -1,5 +1,7 @@
 *** Settings ***
 Resource    detection_keywords.resource
+Test Setup       Create Fixture Data Folder
+Test Teardown    Remove Fixture Data Folder
 
 
 *** Test Cases ***
