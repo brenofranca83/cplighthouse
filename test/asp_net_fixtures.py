@@ -28,16 +28,29 @@ def remove_fixture_data_folder():
     shutil.rmtree(fixture_folder)
 
 
+def create_test_data_folder(folder: str = None) -> Path:
+    """
+    Creates a temporary folder for test data inside the fixture test data root folder.
+    Returns the test folder Path.
+    """
+    fixture_folder = get_fixture_data_path()
+    if folder is None:
+        test_folder = fixture_folder
+    else:
+        test_folder = fixture_folder / Path(folder)
+    test_folder.mkdir(parents=True, exist_ok=True)
+    return test_folder
 
-def create_simple_project_in_folder(project: str, folder: str):
+
+def create_simple_project_in_folder(project: str, folder: str = None):
     """
     Creates a project in a given folder
     """
-    fixture_folder = Path(__file__).parent
-    root_folder = fixture_folder / Path("root_robot_test_folder")
-    project_path = root_folder if folder == "root" else Path(folder)
-    asp_net_project_path = simple_asp_net_project_with_3_cs_files(project_path)
-    return asp_net_project_path
+    result_folder = None
+    project_folder = create_test_data_folder(folder)
+    if project == "asp_net":
+        result_folder = make_simple_asp_net_project_with_3_cs_files(project_folder)
+    return result_folder
 
 
 asp_net_dependency_file_content = """
@@ -79,37 +92,37 @@ asp_net_dependency_file_content = """
     """  # noqa
 
 
-def make_asp_net_project(csharp_files, folder_path):
-    test_folder_path = Path(mkdtemp()) if folder_path is None else Path(folder_path)
-    test_folder_path.mkdir(parents=True, exist_ok=True)
+def make_asp_net_project_with_empty_csharp_files(csharp_files, folder_path):
     csproj_file = "test.csproj"
     csproj_content = asp_net_dependency_file_content
 
-    csproj_file_path = test_folder_path / csproj_file
+    csproj_file_path = folder_path / csproj_file
     csproj_file_path.touch()
     with open(csproj_file_path, "w", encoding="UTF-8") as file:
         file.write(csproj_content)
 
     for file in csharp_files:
-        file_path = test_folder_path / file
+        file_path = folder_path / file
         file_path.parent.mkdir(parents=True, exist_ok=True)
         file_path.touch(exist_ok=True)
 
-    return test_folder_path
+    return folder_path
 
 
-def simple_asp_net_project_with_3_cs_files(folder_path=None):
+def make_simple_asp_net_project_with_3_cs_files(folder_path):
     project_files = ["Program01.cs", "Program02.cs", "Program03.cs"]
-    return make_asp_net_project(project_files, folder_path=folder_path)
+    return make_asp_net_project_with_empty_csharp_files(project_files, folder_path)
 
 
-def simple_asp_net_project_with_3_nested_cs_files(folder_path=None):
+def make_simple_asp_net_project_with_3_nested_cs_files(folder_path=None):
     project_files = [
         "folder01/Program01.cs",
         "folder01/Program02.cs",
         "folder02/Program03.cs",
     ]
-    return make_asp_net_project(project_files, folder_path=folder_path)
+    return make_asp_net_project_with_empty_csharp_files(
+        project_files, folder_path=folder_path
+    )
 
 
 def get_stack_type_list(stack_list):
