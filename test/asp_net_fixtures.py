@@ -125,5 +125,5 @@ def make_simple_asp_net_project_with_3_nested_cs_files(folder_path=None):
     )
 
 
-def get_stack_type_list(stack_list):
+def get_list_of_tech_stack_types(stack_list):
     return [stack["type"] for stack in stack_list]

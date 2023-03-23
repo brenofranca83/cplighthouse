@@ -21,7 +21,7 @@ The user runs Stack Identification
 
 The Result Should Be "${project_amount_str}" "${project_type}" project
     Log    Checking Result
-    ${stack_name_list}    Get Stack Type List    ${result}
+    ${stack_name_list}    Get List Of Tech Stack Types    ${result}
     ${integer_project_amount}    Convert To Integer    ${project_amount_str}
     Log    ${stack_name_list}
     Log    ${integer_project_amount}
