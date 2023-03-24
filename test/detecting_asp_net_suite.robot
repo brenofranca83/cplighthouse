@@ -6,6 +6,6 @@ Test Teardown    Remove Fixture Data Folder
 
 *** Test Cases ***
 Test Detect evidence of ASP.NET in root folder
-    Given There is a simple "ASP.NET" project in "root" folder
-    When The User Runs Stack Identification
-    Then The Result Should Be "1" "asp_net" project
+    Given There is a simple "asp_net" project in "root" folder
+    When The user runs Stack Identification
+    Then The folder should have "1" "asp_net" project

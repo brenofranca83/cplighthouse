@@ -19,7 +19,7 @@ The user runs Stack Identification
     Log    ${result}
     Set Test Variable    ${result}
 
-The Result Should Be "${project_amount_str}" "${project_type}" project
+The folder should have "${project_amount_str}" "${project_type}" projects
     Log    Checking Result
     ${stack_name_list}    Get List Of Tech Stack Types    ${result}
     ${integer_project_amount}    Convert To Integer    ${project_amount_str}
@@ -28,4 +28,6 @@ The Result Should Be "${project_amount_str}" "${project_type}" project
     Log    ${project_type}
     Log    ${result}
     Should Contain X Times    ${stack_name_list}    ${project_type}    ${integer_project_amount}    ignore_case=True
-    Remove Directory    ${test_folder_path}    recursive=True
+
+The folder should have "${project_amount_str}" "${project_type}" project
+    The folder should have "${project_amount_str}" "${project_type}" projects
