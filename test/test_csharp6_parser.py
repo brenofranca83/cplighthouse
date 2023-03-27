@@ -1,6 +1,6 @@
 import pytest
 
-from src.parsers import parse_csharp_file
+from cdlighthouse.parsers import parse_csharp_file
 
 
 @pytest.fixture

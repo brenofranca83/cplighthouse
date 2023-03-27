@@ -1,4 +1,4 @@
-from src.detector import detect_csproj, parse_asp_net_dependencies
+from cdlighthouse.detector import detect_csproj, parse_asp_net_dependencies
 
 
 # given we have the content of an asp_net description file
