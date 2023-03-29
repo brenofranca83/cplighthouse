@@ -5,8 +5,8 @@ from rich.console import Console
 from rich.progress import Progress
 from rich.table import Table
 
-from .__init__ import __version__
-from .detector import detect_csproj
+from cdlighthouse.__init__ import __version__
+from cdlighthouse.detector import detect_csproj
 
 app = typer.Typer()
 
