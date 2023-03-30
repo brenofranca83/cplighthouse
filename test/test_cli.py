@@ -25,7 +25,6 @@ def test_smoke_identify_stack_command(
     )
     # then
     assert result.exit_code == SUCCESS_EXIT_CODE
-    assert "Processed 1 stack" in result.stdout
     assert "Finished!" in result.stdout
 
 

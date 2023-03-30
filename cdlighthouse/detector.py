@@ -34,15 +34,23 @@ def get_plugins_for_stack_identification() -> list:
 def identify_stacks(
     folder: str,
     custom_context_manager=None,
-    callbacks: Tuple[Callable, Callable, Callable, Callable] = (None, None, None, None),
-):
+    callbacks: Tuple[Callable, Callable, Callable, Callable, Callable] = (
+        None,
+        None,
+        None,
+        None,
+        None,
+    ),
+    callback_resources=None,
+) -> dict:
     """
     identify tech stacks that exist in a folder structure
     """
     stacks_dict = defaultdict(list)
     (
-        callback_stack_identification_started,
-        callback_project_identification_started,
+        callback_stack_identification_start,
+        callback_stack_identification_end,
+        callback_project_identification_start,
         callback_start,
         callback_end,
     ) = callbacks
@@ -51,33 +59,45 @@ def identify_stacks(
         custom_context_manager = nullcontext()
 
     stack_identifiers = get_plugins_for_stack_identification()
-    with custom_context_manager as manager:
+    with custom_context_manager as manager_obj:
         if callback_start is not None:
-            callback_start(manager)
+            callback_start(manager_obj, callback_resources)
 
         for identifier_function in stack_identifiers:
-            if callback_stack_identification_started is not None:
-                callback_stack_identification_started(manager, identifier_function)
+            if callback_stack_identification_start is not None:
+                callback_stack_identification_start(
+                    manager_obj, identifier_function, callback_resources
+                )
+
             tech_stack_projects = identifier_function(
                 folder,
-                context_obj=manager,
-                project_identification_started_callback=callback_project_identification_started,
+                context_obj=manager_obj,
+                project_identification_started_callback=callback_project_identification_start,
+                callback_resources=callback_resources,
             )
             stacks_dict[identifier_function.project_type].extend(tech_stack_projects)
 
+            if callback_stack_identification_end is not None:
+                callback_stack_identification_end(
+                    manager_obj, identifier_function, callback_resources
+                )
         if callback_end is not None:
-            callback_end(manager)
+            callback_end(manager_obj, callback_resources)
     return stacks_dict
 
 
 def detect_csproj(
-    folder: str, context_obj=None, project_identification_started_callback=None
+    folder: str,
+    context_obj=None,
+    project_identification_started_callback=None,
+    callback_resources=None,
 ) -> List[dict]:
     """
     iteratively identify ASP.NET core projects in a folder
     """
     projects_list = []
     folder_path = Path(folder)
+
     for path in folder_path.glob("**/*"):
         if is_csproj_file(path):
             project = {
@@ -93,7 +113,9 @@ def detect_csproj(
             project["dependencies"] = parse_asp_net_dependencies(csproj_content)
             project["file_list"] = get_csproj_files(path)
             if project_identification_started_callback is not None:
-                project_identification_started_callback(context_obj, project)
+                project_identification_started_callback(
+                    context_obj, project, callback_resources
+                )
     return projects_list
 
 

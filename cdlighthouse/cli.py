@@ -6,50 +6,101 @@ from rich.progress import Progress
 from rich.table import Table
 
 from cdlighthouse.__init__ import __version__
-from cdlighthouse.detector import detect_csproj
+from cdlighthouse.detector import identify_stacks
 
 app = typer.Typer()
 
 console = Console()
 
 
-def decorated_get_stack_identifiers():
-    return [detect_csproj]
-
-
 def decorated_identify_stacks(
     progress_object: Progress, folder: str, verbose: bool = False
 ) -> dict:
-    stack_identifiers = decorated_get_stack_identifiers()
-    count_stack_identifiers = len(stack_identifiers)
-    stacks_dict = defaultdict(list)
-    with progress_object as progress:
-        task_all_stacks = progress_object.add_task(
-            "[green]Processing stacks...", total=1 / count_stack_identifiers
+    def callback_stack_identification_start(
+        context_manager_obj: Progress = None,
+        identifier_function=None,
+        callback_resources=None,
+    ):
+        if context_manager_obj is not None and callback_resources is not None:
+            if identifier_function is not None:
+                task_str = f"[green]Processing {identifier_function.project_type} stack"
+                task_key = identifier_function.project_type
+            else:
+                task_str = "[green]Processing unidentified stack"
+                task_key = "unidentified_stack"
+
+            processing_stacks_task = context_manager_obj.add_task(task_str, total=None)
+
+            callback_resources["stack_identification_started_task"][
+                task_key
+            ] = processing_stacks_task
+
+    def callback_stack_identification_end(
+        context_manager_obj: Progress = None,
+        identifier_function=None,
+        callback_resources=None,
+    ):
+        if context_manager_obj is not None and callback_resources is not None:
+            if identifier_function is not None:
+                task_key = identifier_function.project_type
+            else:
+                task_key = "unidentified_stack"
+            processing_stacks_task = callback_resources[
+                "stack_identification_started_task"
+            ][task_key]
+            context_manager_obj.update(processing_stacks_task, completed=100.0)
+
+    def callback_project_identification_start(
+        context_manager_obj: Progress = None,
+        project=None,
+        callback_resources=None,
+    ):
+        if all((context_manager_obj, project, callback_resources)):
+            project_type = project["type"]
+            processing_stacks_task = callback_resources[
+                "stack_identification_started_task"
+            ][project_type]
+            context_manager_obj.update(processing_stacks_task, advance=1.0)
+
+    def callback_start(manager_obj: Progress = None, callback_resources=None):
+        if manager_obj is not None and callback_resources is not None:
+            task_str = "[green]Tech Stack identification"
+            start_task = manager_obj.add_task(task_str, total=None)
+            callback_resources["stack_identification_started_task"][
+                "start"
+            ] = start_task
+
+    def callback_end(manager_obj: Progress = None, callback_resources=None):
+        if manager_obj is not None and callback_resources is not None:
+            start_task = callback_resources["stack_identification_started_task"][
+                "start"
+            ]
+            manager_obj.update(start_task, completed=1.0)
+
+    if verbose:
+        callbacks = (
+            callback_stack_identification_start,
+            callback_stack_identification_end,
+            callback_project_identification_start,
+            callback_start,
+            callback_end,
         )
-        for identifier_function in stack_identifiers:
-            stack_objects = identifier_function(folder)
-            count_stack_objects = len(stack_objects)
-            if verbose:
-                task_for_stack_objects = progress_object.add_task(
-                    f"[green]Processing {identifier_function.__name__}...",
-                    total=1 / count_stack_objects,
-                )
-            for stack in stack_objects:
-                stack_type = stack["type"]
-                stack_path = str(stack["path"])
-                stacks_dict[stack_type].append(stack_path)
-                if verbose:
-                    progress_object.update(
-                        task_for_stack_objects, advance=1 / count_stack_objects
-                    )
-            progress.console.print(
-                f"\n[bold green]Processed {count_stack_identifiers} stacks! "
-                f"Just finished {identifier_function.__name__}[/bold green]"
-            )
-            progress_object.update(task_all_stacks, advance=1 / count_stack_identifiers)
+    else:
+        callbacks = (
+            None,
+            None,
+            None,
+            None,
+            None,
+        )
+    callback_resources = defaultdict(dict)
+    stacks_dict = identify_stacks(
+        folder, progress_object, callbacks, callback_resources
+    )
+
     if verbose:
         print_table(progress_object, stacks_dict)
+
     return stacks_dict
 
 
@@ -58,7 +109,7 @@ def print_table(progress_object, object_dict):
         table = Table(show_header=True, header_style="bold")
         table.add_column(f"Project Index {key}", justify="left")
         for row in value_list:
-            table.add_row(str(row))
+            table.add_row(row["name"])
         progress_object.console.print(table)
 
 
