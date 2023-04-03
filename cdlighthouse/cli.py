@@ -1,3 +1,4 @@
+import json
 from collections import defaultdict
 
 import typer
@@ -14,7 +15,10 @@ console = Console()
 
 
 def decorated_identify_stacks(
-    progress_object: Progress, folder: str, verbose: bool = False
+    progress_object: Progress,
+    folder: str,
+    verbose: bool = False,
+    json_output: bool = False,
 ) -> dict:
     def callback_stack_identification_start(
         context_manager_obj: Progress = None,
@@ -97,11 +101,21 @@ def decorated_identify_stacks(
     stacks_dict = identify_stacks(
         folder, progress_object, callbacks, callback_resources
     )
+    process_parameters(json_output, progress_object, stacks_dict, verbose)
+    return stacks_dict
 
+
+def process_parameters(json_output, progress_object, stacks_dict, verbose):
     if verbose:
         print_table(progress_object, stacks_dict)
+    if json_output:
+        write_json_output(stacks_dict)
 
-    return stacks_dict
+
+def write_json_output(stacks_dict):
+    json_path = "data.json"
+    with open(json_path, "w", encoding="UTF-8") as json_file:
+        json.dump(stacks_dict, json_file, default=str)
 
 
 def print_table(progress_object, object_dict):
@@ -119,9 +133,9 @@ def version():
 
 
 @app.command()
-def identify_stack(folder: str, verbose: bool = False):
+def identify_stack(folder: str, verbose: bool = False, json_output: bool = False):
     progress_obj = Progress(console=console, auto_refresh=True)
-    decorated_identify_stacks(progress_obj, folder, verbose)
+    decorated_identify_stacks(progress_obj, folder, verbose, json_output)
     progress_obj.console.print("\n[bold green] Finished!")
 
 
