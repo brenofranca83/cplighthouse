@@ -11,11 +11,12 @@ There is a simple "${project}" project in "${folder}" folder
     Set Test Variable    ${folder}
     ${test_folder_path}    Create Simple Project In Folder    ${project}    ${folder}
     Set Test Variable    ${test_folder_path}
-    Log    "${project}" project created at "${folder}"
+    Log    "${project}" project created at "${test_folder_path}"
 
 The user runs Stack Identification
     Log    Triggering Stack Detection on folder "${test_folder_path}"
-    ${result}    Identify Stacks    ${test_folder_path}
+    ${fixture_folder_path}    Get Fixture Data Path
+    ${result}    Identify Stacks    ${fixture_folder_path}
     Log    ${result}
     Set Test Variable    ${result}
 

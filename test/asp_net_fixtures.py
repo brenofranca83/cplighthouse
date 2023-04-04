@@ -126,5 +126,11 @@ def make_simple_asp_net_project_with_3_nested_cs_files(folder_path=None):
 
 
 def get_list_of_tech_stack_types(stacks):
-    stack_type_list = list(stacks.keys())
+    stack_type_list = []
+    for stack_name, projects in stacks.items():
+        number_of_projects = len(projects)
+        stack_name_list = [
+            stack_name,
+        ]
+        stack_type_list.extend(number_of_projects * stack_name_list)
     return stack_type_list
