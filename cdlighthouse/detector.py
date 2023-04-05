@@ -13,14 +13,22 @@ def is_csharp_file(path: Path) -> bool:
     return path.is_file() and path.suffix == ".cs"
 
 
-def parse_asp_net_dependencies(csproj_content) -> List[str]:
+def parse_asp_net_dependencies(csproj_content) -> List[dict]:
     document = parseString(csproj_content)
     packages = []
     for item in document.documentElement.childNodes:
         if item.localName == "ItemGroup":
             for package in item.childNodes:
-                if package.localName == "PackageReference":
-                    packages.append(package.getAttribute("Include"))
+                if package.localName in (
+                    "PackageReference",
+                    "Reference",
+                    "ProjectReference",
+                ):
+                    dependency_dict = {
+                        "name": package.getAttribute("Include"),
+                        "version": package.getAttribute("Version"),
+                    }
+                    packages.append(dependency_dict)
     return packages
 
 

@@ -42,7 +42,7 @@ def test_detect_csproj_in_a_small_project_should_detect_asp_net_core_dependency(
     # when
     [stack] = detect_csproj(simple_asp_net_project_with_3_cs_files_fixture)
     # then
-    assert "NSwag.AspNetCore" in stack["dependencies"]
+    assert {"name": "NSwag.AspNetCore", "version": "13.18.0"} in stack["dependencies"]
 
 
 def test_detect_csproj_in_a_small_nested_project_should_detect_3_cs_files(
