@@ -115,7 +115,7 @@ def process_parameters(json_output, progress_object, stacks_dict, verbose):
 def write_json_output(stacks_dict):
     json_path = "data.json"
     with open(json_path, "w", encoding="UTF-8") as json_file:
-        json.dump(stacks_dict, json_file, default=str)
+        json.dump(stacks_dict, json_file, default=str, indent=4)
 
 
 def print_table(progress_object, object_dict):
