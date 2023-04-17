@@ -1,7 +1,7 @@
 import pytest
 
 from .asp_net_fixtures import (
-    asp_net_dependency_file_content,
+    asp_net_package_reference_dependency_file_content,
     create_fixture_data_folder,
     make_simple_asp_net_project_with_3_cs_files,
     make_simple_asp_net_project_with_3_nested_cs_files,
@@ -10,8 +10,8 @@ from .asp_net_fixtures import (
 
 
 @pytest.fixture
-def asp_net_content_fixture():
-    return asp_net_dependency_file_content
+def asp_net_content_package_reference_fixture():
+    return asp_net_package_reference_dependency_file_content
 
 
 @pytest.fixture

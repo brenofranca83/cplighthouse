@@ -2,9 +2,13 @@ from cplighthouse.detector import detect_csproj, parse_asp_net_dependencies
 
 
 # given we have the content of an asp_net description file
-def test_detect_asp_net_content_should_succeed(asp_net_content_fixture):  # noqa
+def test_detect_asp_net_content_should_succeed(
+    asp_net_content_package_reference_fixture,
+):  # noqa
     # when
-    technology_list = parse_asp_net_dependencies(asp_net_content_fixture)
+    technology_list = parse_asp_net_dependencies(
+        asp_net_content_package_reference_fixture
+    )
     # then
     assert len(technology_list) > 0
 
