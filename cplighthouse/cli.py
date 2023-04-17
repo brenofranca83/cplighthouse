@@ -6,8 +6,8 @@ from rich.console import Console
 from rich.progress import Progress
 from rich.table import Table
 
-from cdlighthouse.__init__ import __version__
-from cdlighthouse.detector import identify_stacks
+from cplighthouse.__init__ import __version__
+from cplighthouse.detector import identify_stacks
 
 app = typer.Typer()
 

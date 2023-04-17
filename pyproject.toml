@@ -1,7 +1,7 @@
 [tool.poetry]
-name = "cdlighthouse"
+name = "cplighthouse"
 version = "0.0.1"
-description = "a tool to detect technical challenges to continuous deployment adoption"
+description = "a tool to detect technical challenges to continuous practices adoption"
 authors = ["Andre Portela <a220102@dac.unicamp.br>"]
 readme = "README.md"
 
@@ -30,7 +30,7 @@ profile = "black"
 
 [tool.semantic_release]
 version_variable = [
-    "src/__init__.py:__version__"
+    "cplighthouse/__init__.py:__version__"
 ]
 version_toml = [
     "pyproject.toml:tool.poetry.version"

@@ -1,5 +1,5 @@
 *** Settings ***
-Library     ../cdlighthouse/detector.py
+Library     ../cplighthouse/detector.py
 Library     asp_net_fixtures.py
 Library     OperatingSystem
 

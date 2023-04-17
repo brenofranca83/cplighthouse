@@ -39,7 +39,7 @@ cache dependencies:
 test unit:
   stage: test
   script:
-    - poetry run pytest --cov cdlighthouse/ --cov test/ test/ --cov-report xml --cov-report term-missing
+    - poetry run pytest --cov cplighthouse/ --cov test/ test/ --cov-report xml --cov-report term-missing
 
 test bdd:
   stage: test

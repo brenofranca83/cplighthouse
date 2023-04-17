@@ -1,7 +1,7 @@
 from typer.testing import CliRunner
 
-from cdlighthouse.__init__ import __version__
-from cdlighthouse.cli import app
+from cplighthouse.__init__ import __version__
+from cplighthouse.cli import app
 
 runner = CliRunner()
 SUCCESS_EXIT_CODE = 0
