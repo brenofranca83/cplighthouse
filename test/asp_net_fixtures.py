@@ -87,11 +87,15 @@ def create_simple_project_in_folder(project: str, folder: str = None):
     result_folder = None
     project_folder = create_test_data_folder(folder)
     if project == "asp_net":
-        result_folder = make_simple_asp_net_project_with_3_cs_files(project_folder)
+        result_folder = (
+            make_asp_net_project_with_3_cs_files_and_package_reference_csproj(
+                project_folder
+            )
+        )
     return result_folder
 
 
-def make_simple_asp_net_project_with_3_cs_files(folder_path):
+def make_asp_net_project_with_3_cs_files_and_package_reference_csproj(folder_path):
     project_files = ["Program01.cs", "Program02.cs", "Program03.cs"]
     return make_asp_net_project_with_package_reference_dependency_file_content(
         project_files, folder_path
