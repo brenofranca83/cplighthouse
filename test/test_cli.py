@@ -17,11 +17,15 @@ def test_smoke_version_command():
 
 
 def test_smoke_identify_stack_command(
-    simple_asp_net_project_with_3_cs_files_fixture,
+    simple_asp_net_project_with_3_cs_files_and_package_reference_fixture,
 ):
     # when
     result = runner.invoke(
-        app, ["identify-stack", str(simple_asp_net_project_with_3_cs_files_fixture)]
+        app,
+        [
+            "identify-stack",
+            str(simple_asp_net_project_with_3_cs_files_and_package_reference_fixture),
+        ],
     )
     # then
     assert result.exit_code == SUCCESS_EXIT_CODE
@@ -29,7 +33,7 @@ def test_smoke_identify_stack_command(
 
 
 def test_identify_stack_should_fail_without_folder_parameter(
-    simple_asp_net_project_with_3_cs_files_fixture,
+    simple_asp_net_project_with_3_cs_files_and_package_reference_fixture,
 ):
     # when
     result = runner.invoke(app, ["identify-stack"])
@@ -40,14 +44,14 @@ def test_identify_stack_should_fail_without_folder_parameter(
 
 
 def test_smoke_identify_stack_command_with_verbose(
-    simple_asp_net_project_with_3_cs_files_fixture,
+    simple_asp_net_project_with_3_cs_files_and_package_reference_fixture,
 ):
     # when
     result = runner.invoke(
         app,
         [
             "identify-stack",
-            str(simple_asp_net_project_with_3_cs_files_fixture),
+            str(simple_asp_net_project_with_3_cs_files_and_package_reference_fixture),
             "--verbose",
         ],
     )

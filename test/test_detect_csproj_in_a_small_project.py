@@ -14,37 +14,45 @@ def test_package_reference_dependency_content_should_succeed(
 
 
 def test_package_reference_dependency_should_return_1_stack(
-    simple_asp_net_project_with_3_cs_files_fixture,
+    simple_asp_net_project_with_3_cs_files_and_package_reference_fixture,
 ):
     # when
-    stack_list = detect_csproj(simple_asp_net_project_with_3_cs_files_fixture)
+    stack_list = detect_csproj(
+        simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
+    )
     # then
     assert len(stack_list) == 1
 
 
 def test_package_reference_dependency_should_detect_the_correct_stack(
-    simple_asp_net_project_with_3_cs_files_fixture,
+    simple_asp_net_project_with_3_cs_files_and_package_reference_fixture,
 ):
     # when
-    [stack] = detect_csproj(simple_asp_net_project_with_3_cs_files_fixture)
+    [stack] = detect_csproj(
+        simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
+    )
     # then
     assert stack["type"] == "asp_net"
 
 
 def test_package_reference_dependency_should_detect_3_cs_files(
-    simple_asp_net_project_with_3_cs_files_fixture,
+    simple_asp_net_project_with_3_cs_files_and_package_reference_fixture,
 ):
     # when
-    [stack] = detect_csproj(simple_asp_net_project_with_3_cs_files_fixture)
+    [stack] = detect_csproj(
+        simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
+    )
     # then
     assert len(stack["file_list"]) == 3
 
 
-def test_package_reference_dependency_should_detect_asp_net_core_dependency(
-    simple_asp_net_project_with_3_cs_files_fixture,
+def test_package_reference_dependency_should_detect_dependency(
+    simple_asp_net_project_with_3_cs_files_and_package_reference_fixture,
 ):
     # when
-    [stack] = detect_csproj(simple_asp_net_project_with_3_cs_files_fixture)
+    [stack] = detect_csproj(
+        simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
+    )
     # then
     assert {"name": "NSwag.AspNetCore", "version": "13.18.0"} in stack["dependencies"]
 
@@ -56,3 +64,14 @@ def test_package_reference_dependency_nested_files_should_detect_3_cs_files(
     [stack] = detect_csproj(simple_asp_net_project_with_3_nested_cs_files_fixture)
     # then
     assert len(stack["file_list"]) == 3
+
+
+def test_reference_dependency_should_detect_dependency_without_version(
+    simple_asp_net_project_with_3_cs_files_and_reference_fixture,
+):
+    # when
+    [stack] = detect_csproj(
+        simple_asp_net_project_with_3_cs_files_and_reference_fixture
+    )
+    # then
+    assert {"name": "Microsoft.CSharp", "version": ""} in stack["dependencies"]
