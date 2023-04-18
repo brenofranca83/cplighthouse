@@ -4,7 +4,7 @@ from cplighthouse.detector import detect_csproj, parse_asp_net_dependencies
 # given we have the content of an asp_net description file
 def test_package_reference_dependency_content_should_succeed(
     asp_net_content_package_reference_fixture,
-):  # noqa
+):
     # when
     technology_list = parse_asp_net_dependencies(
         asp_net_content_package_reference_fixture
@@ -75,3 +75,14 @@ def test_reference_dependency_should_detect_dependency_without_version(
     )
     # then
     assert {"name": "Microsoft.CSharp", "version": ""} in stack["dependencies"]
+
+
+def test_reference_dependency_should_detect_dependency_with_version(
+    simple_asp_net_project_with_3_cs_files_and_reference_fixture,
+):
+    # when
+    [stack] = detect_csproj(
+        simple_asp_net_project_with_3_cs_files_and_reference_fixture
+    )
+    # then
+    assert {"name": "CKEditor.NET", "version": "3.6.6.2"} in stack["dependencies"]

@@ -2,7 +2,7 @@ from collections import defaultdict
 from contextlib import nullcontext
 from pathlib import Path
 from typing import Callable, List, Tuple
-from xml.dom.minidom import parseString
+from xml.dom.minidom import Element, parseString
 
 
 def is_csproj_file(path: Path) -> bool:
@@ -14,22 +14,52 @@ def is_csharp_file(path: Path) -> bool:
 
 
 def parse_asp_net_dependencies(csproj_content) -> List[dict]:
-    document = parseString(csproj_content)
     packages = []
+    document = parseString(csproj_content)
     for item in document.documentElement.childNodes:
         if item.localName == "ItemGroup":
-            for package in item.childNodes:
-                if package.localName in (
-                    "PackageReference",
-                    "Reference",
-                    "ProjectReference",
-                ):
-                    dependency_dict = {
-                        "name": package.getAttribute("Include"),
-                        "version": package.getAttribute("Version"),
-                    }
-                    packages.append(dependency_dict)
+            for element in item.childNodes:
+                match element:
+                    case Element(localName="PackageReference"):
+                        package_dict = parse_package_reference_element(element)
+                    case Element(localName="Reference"):
+                        package_dict = parse_reference_element(element)
+                    case _:
+                        continue
+                packages.append(package_dict)
     return packages
+
+
+def parse_package_reference_element(package_reference):
+    result_dict = {
+        "name": package_reference.getAttribute("Include"),
+        "version": package_reference.getAttribute("Version"),
+    }
+    return result_dict
+
+
+def parse_reference_element(package_reference):
+    metadata = package_reference.getAttribute("Include")
+    key_value_pairs = [item.strip() for item in metadata.split(",")]
+
+    if len(key_value_pairs) == 1:
+        package_name = key_value_pairs[0]
+        package_version = ""
+    else:
+        package_name = key_value_pairs.pop(0)
+        package_version = get_version_from_reference_metadata(key_value_pairs)
+
+    result_dict = {"name": package_name, "version": package_version}
+    return result_dict
+
+
+def get_version_from_reference_metadata(metadata_values):
+    version_extraction_dict = {}
+    for item in metadata_values:
+        key, value = item.split("=")
+        version_extraction_dict[key.lower()] = value
+    package_version = version_extraction_dict.get("version", "")
+    return package_version
 
 
 def get_plugins_for_stack_identification() -> list:
