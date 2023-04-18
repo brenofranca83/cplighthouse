@@ -1,8 +1,8 @@
 import shutil
 from pathlib import Path
 
-asp_net_package_reference_dependency_file_content = """
-    <Project Sdk="Microsoft.NET.Sdk.Web">
+asp_net_package_reference_dependency_file_content = r"""
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net7.0</TargetFramework>
@@ -91,26 +91,36 @@ def create_simple_project_in_folder(project: str, folder: str = None):
     return result_folder
 
 
-def make_asp_net_project_with_empty_csharp_files(csharp_files, folder_path):
+def make_simple_asp_net_project_with_3_cs_files(folder_path):
+    project_files = ["Program01.cs", "Program02.cs", "Program03.cs"]
+    return make_asp_net_project_with_package_reference_dependency_file_content(
+        project_files, folder_path
+    )
+
+
+def make_asp_net_project_with_package_reference_dependency_file_content(
+    csharp_files, folder_path
+):
     csproj_file = "test.csproj"
     csproj_content = asp_net_package_reference_dependency_file_content
 
+    return make_asp_net_project_with_empty_source_files(
+        folder_path, csharp_files, csproj_content, csproj_file
+    )
+
+
+def make_asp_net_project_with_empty_source_files(
+    folder_path, csharp_source_file_name_list, csproj_content, csproj_file
+):
     csproj_file_path = folder_path / csproj_file
     csproj_file_path.touch()
     with open(csproj_file_path, "w", encoding="UTF-8") as file:
         file.write(csproj_content)
-
-    for file in csharp_files:
+    for file in csharp_source_file_name_list:
         file_path = folder_path / file
         file_path.parent.mkdir(parents=True, exist_ok=True)
         file_path.touch(exist_ok=True)
-
     return folder_path
-
-
-def make_simple_asp_net_project_with_3_cs_files(folder_path):
-    project_files = ["Program01.cs", "Program02.cs", "Program03.cs"]
-    return make_asp_net_project_with_empty_csharp_files(project_files, folder_path)
 
 
 def make_simple_asp_net_project_with_3_nested_cs_files(folder_path=None):
@@ -119,7 +129,7 @@ def make_simple_asp_net_project_with_3_nested_cs_files(folder_path=None):
         "folder01/Program02.cs",
         "folder02/Program03.cs",
     ]
-    return make_asp_net_project_with_empty_csharp_files(
+    return make_asp_net_project_with_package_reference_dependency_file_content(
         project_files, folder_path=folder_path
     )
 
