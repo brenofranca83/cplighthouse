@@ -2,7 +2,7 @@ from collections import defaultdict
 from contextlib import nullcontext
 from pathlib import Path
 from typing import Callable, List, Tuple
-from xml.dom.minidom import Element, parseString
+from xml.dom.minidom import Element, Text, parseString
 
 
 def is_csproj_file(path: Path) -> bool:
@@ -24,10 +24,33 @@ def parse_asp_net_dependencies(csproj_content) -> List[dict]:
                         package_dict = parse_package_reference_element(element)
                     case Element(localName="Reference"):
                         package_dict = parse_reference_element(element)
+                    case Element(localName="ProjectReference"):
+                        package_dict = parse_project_reference_element(element)
                     case _:
                         continue
                 packages.append(package_dict)
     return packages
+
+
+def parse_project_reference_element(project_reference):
+    project_name = ""
+    project_version = ""
+
+    for element in project_reference.childNodes:
+        match element:
+            case Element(localName="Name"):
+                project_name = parse_project_reference_name_element(element)
+                break
+
+    return {"name": project_name, "version": project_version}
+
+
+def parse_project_reference_name_element(project_reference_name):
+    for text_element in project_reference_name.childNodes:
+        match text_element:
+            case Text():
+                return text_element.nodeValue
+    return ""
 
 
 def parse_package_reference_element(package_reference):

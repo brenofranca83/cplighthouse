@@ -82,6 +82,57 @@ asp_net_reference_dependency_file_content = r"""<?xml version="1.0" encoding="ut
 </Project>
 """  # noqa
 
+asp_net_project_reference_dependency_file_content = r"""<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>
+    </ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>TestLib</RootNamespace>
+    <AssemblyName>TestLib</AssemblyName>
+    <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
+  </PropertyGroup>
+  <ItemGroup>
+      <Compile Include="PackageA\some_specific_source_file_from_a.ascx.designer.cs">
+      <DependentUpon>a_base_source_file_from_a.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="PackageA\another_specific_source_file_from_a.ascx.cs">
+      <DependentUpon>another_base_source_file_from_a.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PackageB\some_specific_source_filefrom_b.ascx.designer.cs">
+      <DependentUpon>a_base_source_file_from_b.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="a_source_file_without_dependencies.cs" />
+    <Compile Include="PackageB\another_specific_source_file_from_b.ascx.cs">
+      <DependentUpon>another_base_source_file_from_b.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PackageB\yet_another_specific_source_file_from_b.ascx.designer.cs">
+      <DependentUpon>yet_another_base_source_file_from_b.ascx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\another_project_folder\another_project.csproj">
+      <Project>{1a47a1d3-0f02-5ab0-c42f-a3329e2ab021}</Project>
+      <Name>another_project</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\yet_another_project_folder\yet_another_project.csproj">
+      <Project>{2b58b2e4-1a13-6bc1-d53a-b4329e2ab021}</Project>
+      <Name>yet_another_project</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+</Project>
+"""  # noqa
+
 
 def get_fixture_data_path():
     """
@@ -204,6 +255,24 @@ def make_asp_net_project_with_reference_dependency_file_content(
 ):
     csproj_file = "test.csproj"
     csproj_content = asp_net_reference_dependency_file_content
+
+    return make_asp_net_project_with_empty_source_files(
+        folder_path, csharp_files, csproj_content, csproj_file
+    )
+
+
+def make_asp_net_project_with_3_cs_files_and_project_reference_csproj(folder_path):
+    project_files = ["Program01.cs", "Program02.cs", "Program03.cs"]
+    return make_asp_net_project_with_project_reference_dependency_file_content(
+        project_files, folder_path
+    )
+
+
+def make_asp_net_project_with_project_reference_dependency_file_content(
+    csharp_files, folder_path
+):
+    csproj_file = "test.csproj"
+    csproj_content = asp_net_project_reference_dependency_file_content
 
     return make_asp_net_project_with_empty_source_files(
         folder_path, csharp_files, csproj_content, csproj_file

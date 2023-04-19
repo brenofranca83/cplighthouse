@@ -86,3 +86,14 @@ def test_reference_dependency_should_detect_dependency_with_version(
     )
     # then
     assert {"name": "CKEditor.NET", "version": "3.6.6.2"} in stack["dependencies"]
+
+
+def test_project_reference_dependency_should_detect_dependency_without_version(
+    simple_asp_net_project_with_3_cs_files_and_project_reference_fixture,
+):
+    # when
+    [stack] = detect_csproj(
+        simple_asp_net_project_with_3_cs_files_and_project_reference_fixture
+    )
+    # then
+    assert {"name": "another_project", "version": ""} in stack["dependencies"]
