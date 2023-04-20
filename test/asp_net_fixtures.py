@@ -166,7 +166,7 @@ def remove_fixture_data_folder():
 
 
 def remove_path(path):
-    shutil.rmtree(path)
+    shutil.rmtree(path, ignore_errors=True)
 
 
 def create_test_data_folder(folder: str = None) -> Path:
