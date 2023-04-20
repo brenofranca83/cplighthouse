@@ -139,7 +139,12 @@ def get_fixture_data_path():
     Returns the path to the test data folder
     """
     fixture_folder = Path(__file__).parent
-    return fixture_folder / Path("test_fixture_data_folder")
+    fixture_data_path = get_path_from_str(fixture_folder, "test_fixture_data_folder")
+    return fixture_data_path
+
+
+def get_path_from_str(prefix_path: Path, suffix_str: str):
+    return prefix_path / Path(suffix_str)
 
 
 def create_fixture_data_folder():
@@ -157,7 +162,11 @@ def remove_fixture_data_folder():
     Removes the test data folder
     """
     fixture_folder = get_fixture_data_path()
-    shutil.rmtree(fixture_folder)
+    remove_path(fixture_folder)
+
+
+def remove_path(path):
+    shutil.rmtree(path)
 
 
 def create_test_data_folder(folder: str = None) -> Path:
