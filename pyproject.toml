@@ -42,6 +42,7 @@ upload_to_release = false
 [tool.pytest.ini_options]
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "robot: marks tests as from robot framework (deselect with '-m \"not robot\"')",
 ]
 
 [build-system]
