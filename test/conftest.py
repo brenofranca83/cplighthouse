@@ -34,6 +34,16 @@ def simple_asp_net_project_with_3_cs_files_and_package_reference_fixture(
 
 
 @pytest.fixture
+def asp_net_project_and_package_reference_path_str_fixture(
+    simple_asp_net_project_with_3_cs_files_and_package_reference_fixture,
+):
+    project_path = str(
+        simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
+    )
+    yield project_path
+
+
+@pytest.fixture
 def simple_asp_net_project_with_3_nested_cs_files_fixture(data_folder_fixture):
     project_path = make_simple_asp_net_project_with_3_nested_cs_files(
         data_folder_fixture
