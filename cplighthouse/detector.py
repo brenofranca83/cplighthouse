@@ -46,11 +46,13 @@ def parse_project_reference_element(project_reference):
 
 
 def parse_project_reference_name_element(project_reference_name):
+    reference_name = ""
     for text_element in project_reference_name.childNodes:
         match text_element:
             case Text():
-                return text_element.nodeValue
-    return ""
+                reference_name = text_element.nodeValue
+                break
+    return reference_name
 
 
 def parse_package_reference_element(package_reference):

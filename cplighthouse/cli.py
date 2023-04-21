@@ -26,13 +26,12 @@ def decorated_identify_stacks(
         identifier_function=None,
         callback_resources=None,
     ):
+        task_str = "[green]Processing unidentified stack"
+        task_key = "unidentified_stack"
         if context_manager_obj is not None and callback_resources is not None:
             if identifier_function is not None:
                 task_str = f"[green]Processing {identifier_function.project_type} stack"
                 task_key = identifier_function.project_type
-            else:
-                task_str = "[green]Processing unidentified stack"
-                task_key = "unidentified_stack"
 
             processing_stacks_task = context_manager_obj.add_task(task_str, total=None)
 
@@ -45,11 +44,10 @@ def decorated_identify_stacks(
         identifier_function=None,
         callback_resources=None,
     ):
+        task_key = "unidentified_stack"
         if context_manager_obj is not None and callback_resources is not None:
             if identifier_function is not None:
                 task_key = identifier_function.project_type
-            else:
-                task_key = "unidentified_stack"
             processing_stacks_task = callback_resources[
                 "stack_identification_started_task"
             ][task_key]
