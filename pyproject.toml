@@ -7,8 +7,6 @@ readme = "README.md"
 
 [tool.poetry.dependencies]
 python = "^3.11"
-antlr4-tools = "^0.2"
-antlr4-python3-runtime = "^4.11.1"
 rich = "^13.3.4"
 typer = "^0.7.0"
 
