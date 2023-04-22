@@ -1,5 +1,7 @@
 import pytest
 
+from cplighthouse.core.stack_identifiers import SimpleTechStackIdentifier
+
 from .asp_net_fixtures import (
     asp_net_package_reference_dependency_file_content,
     create_fixture_data_folder,
@@ -76,3 +78,8 @@ def json_output_file_path(data_folder_fixture):
     json_file_path = get_path_from_str(data_folder_fixture, "cp_light_house_data.json")
     yield str(json_file_path)
     remove_path(json_file_path)
+
+
+@pytest.fixture
+def simple_tech_stack_identifier():
+    return SimpleTechStackIdentifier()

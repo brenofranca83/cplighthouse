@@ -1,8 +1,13 @@
 from collections import defaultdict
 from contextlib import nullcontext
 from pathlib import Path
-from typing import Callable, List, Tuple
+from typing import List
 from xml.dom.minidom import Element, Text, parseString
+
+from cplighthouse.core.stack_identifiers import (
+    SimpleTechStackIdentifier,
+    TechStackIdentifierMiddleware,
+)
 
 
 def is_csproj_file(path: Path) -> bool:
@@ -97,62 +102,49 @@ def get_plugins_for_stack_identification() -> list:
 def identify_stacks(
     folder: str,
     custom_context_manager=None,
-    callbacks: Tuple[Callable, Callable, Callable, Callable, Callable] = (
-        None,
-        None,
-        None,
-        None,
-        None,
-    ),
+    identifier_middleware: TechStackIdentifierMiddleware = None,
     callback_resources=None,
 ) -> dict:
     """
     identify tech stacks that exist in a folder structure
     """
-    stacks_dict = defaultdict(list)
-    (
-        callback_stack_identification_start,
-        callback_stack_identification_end,
-        callback_project_identification_start,
-        callback_start,
-        callback_end,
-    ) = callbacks
+    if identifier_middleware is None:
+        identifier_middleware = SimpleTechStackIdentifier()
 
     if custom_context_manager is None:
         custom_context_manager = nullcontext()
 
+    stacks_dict = defaultdict(list)
+
     stack_identifiers = get_plugins_for_stack_identification()
     with custom_context_manager as manager_obj:
-        if callback_start is not None:
-            callback_start(manager_obj, callback_resources)
+        identifier_middleware.callback_start(manager_obj, callback_resources)
 
         for identifier_function in stack_identifiers:
-            if callback_stack_identification_start is not None:
-                callback_stack_identification_start(
-                    manager_obj, identifier_function, callback_resources
-                )
+            identifier_middleware.callback_stack_identification_start(
+                manager_obj, identifier_function, callback_resources
+            )
 
             tech_stack_projects = identifier_function(
                 folder,
                 context_obj=manager_obj,
-                project_identification_started_callback=callback_project_identification_start,
+                identifier_middleware=identifier_middleware,
                 callback_resources=callback_resources,
             )
             stacks_dict[identifier_function.project_type].extend(tech_stack_projects)
 
-            if callback_stack_identification_end is not None:
-                callback_stack_identification_end(
-                    manager_obj, identifier_function, callback_resources
-                )
-        if callback_end is not None:
-            callback_end(manager_obj, callback_resources)
+            identifier_middleware.callback_stack_identification_end(
+                manager_obj, identifier_function, callback_resources
+            )
+
+        identifier_middleware.callback_end(manager_obj, callback_resources)
     return stacks_dict
 
 
 def detect_csproj(
     folder: str,
     context_obj=None,
-    project_identification_started_callback=None,
+    identifier_middleware: TechStackIdentifierMiddleware = None,
     callback_resources=None,
 ) -> List[dict]:
     """
@@ -175,10 +167,9 @@ def detect_csproj(
                 csproj_content = file.read()
             project["dependencies"] = parse_asp_net_dependencies(csproj_content)
             project["file_list"] = get_csproj_files(path)
-            if project_identification_started_callback is not None:
-                project_identification_started_callback(
-                    context_obj, project, callback_resources
-                )
+            identifier_middleware.callback_project_identified(
+                context_obj, project, callback_resources
+            )
     return projects_list
 
 
