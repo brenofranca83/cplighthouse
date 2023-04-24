@@ -6,7 +6,7 @@ from rich.progress import Progress
 
 class TechStackIdentifierMiddleware(ABC):
     @abstractmethod
-    def callback_start(self, manager_obj: ContextManager, callback_resources):
+    def process_started(self, manager_obj: ContextManager, callback_resources: dict):
         """
         Callback function that is called when the identification process starts
         @param manager_obj:
@@ -15,7 +15,7 @@ class TechStackIdentifierMiddleware(ABC):
         """
 
     @abstractmethod
-    def callback_end(self, manager_obj: ContextManager, callback_resources):
+    def process_ended(self, manager_obj: ContextManager, callback_resources: dict):
         """
         Callback function that is called when the identification process ends
         @param manager_obj:
@@ -24,11 +24,11 @@ class TechStackIdentifierMiddleware(ABC):
         """
 
     @abstractmethod
-    def callback_stack_identification_start(
+    def stack_identification_started(
         self,
         context_manager_obj: ContextManager,
         identifier_function,
-        callback_resources,
+        callback_resources: dict,
     ):
         """
         Callback function that is called when the identification
@@ -40,11 +40,11 @@ class TechStackIdentifierMiddleware(ABC):
         """
 
     @abstractmethod
-    def callback_stack_identification_end(
+    def stack_identification_ended(
         self,
         context_manager_obj: ContextManager,
         identifier_function,
-        callback_resources,
+        callback_resources: dict,
     ):
         """
         Callback function that is called when the identification
@@ -56,8 +56,8 @@ class TechStackIdentifierMiddleware(ABC):
         """
 
     @abstractmethod
-    def callback_project_identified(
-        self, context_manager_obj: ContextManager, project, callback_resources
+    def project_identified(
+        self, context_manager_obj: ContextManager, project, callback_resources: dict
     ):
         """
         Callback function that is called when a project has been identified
@@ -69,7 +69,7 @@ class TechStackIdentifierMiddleware(ABC):
 
 
 class SimpleTechStackIdentifier(TechStackIdentifierMiddleware):
-    def callback_start(self, manager_obj: ContextManager, callback_resources):
+    def process_started(self, manager_obj: ContextManager, callback_resources: dict):
         """
         Default implementation that doesn't process anything
         @param manager_obj:
@@ -77,7 +77,7 @@ class SimpleTechStackIdentifier(TechStackIdentifierMiddleware):
         @return:
         """
 
-    def callback_end(self, manager_obj: ContextManager, callback_resources):
+    def process_ended(self, manager_obj: ContextManager, callback_resources: dict):
         """
         Default implementation that doesn't process anything
         @param manager_obj:
@@ -85,11 +85,11 @@ class SimpleTechStackIdentifier(TechStackIdentifierMiddleware):
         @return:
         """
 
-    def callback_stack_identification_start(
+    def stack_identification_started(
         self,
         context_manager_obj: ContextManager,
         identifier_function,
-        callback_resources,
+        callback_resources: dict,
     ):
         """
         Default implementation that doesn't process anything
@@ -99,11 +99,11 @@ class SimpleTechStackIdentifier(TechStackIdentifierMiddleware):
         @return:
         """
 
-    def callback_stack_identification_end(
+    def stack_identification_ended(
         self,
         context_manager_obj: ContextManager,
         identifier_function,
-        callback_resources,
+        callback_resources: dict,
     ):
         """
         Default implementation that doesn't process anything
@@ -113,8 +113,8 @@ class SimpleTechStackIdentifier(TechStackIdentifierMiddleware):
         @return:
         """
 
-    def callback_project_identified(
-        self, context_manager_obj: ContextManager, project, callback_resources
+    def project_identified(
+        self, context_manager_obj: ContextManager, project, callback_resources: dict
     ):
         """
         Default implementation that doesn't process anything
@@ -126,7 +126,9 @@ class SimpleTechStackIdentifier(TechStackIdentifierMiddleware):
 
 
 class ConsoleTracker(TechStackIdentifierMiddleware):
-    def callback_start(self, manager_obj: Progress = None, callback_resources=None):
+    def process_started(
+        self, manager_obj: Progress = None, callback_resources: dict = None
+    ):
         if manager_obj is not None and callback_resources is not None:
             task_str = "[green]Tech Stack identification"
             start_task = manager_obj.add_task(task_str, total=None)
@@ -134,18 +136,20 @@ class ConsoleTracker(TechStackIdentifierMiddleware):
                 "start"
             ] = start_task
 
-    def callback_end(self, manager_obj: Progress = None, callback_resources=None):
+    def process_ended(
+        self, manager_obj: Progress = None, callback_resources: dict = None
+    ):
         if manager_obj is not None and callback_resources is not None:
             start_task = callback_resources["stack_identification_started_task"][
                 "start"
             ]
             manager_obj.update(start_task, completed=1.0)
 
-    def callback_stack_identification_start(
+    def stack_identification_started(
         self,
         context_manager_obj: Progress = None,
         identifier_function=None,
-        callback_resources=None,
+        callback_resources: dict = None,
     ):
         task_str = "[green]Processing unidentified stack"
         task_key = "unidentified_stack"
@@ -160,11 +164,11 @@ class ConsoleTracker(TechStackIdentifierMiddleware):
                 task_key
             ] = processing_stacks_task
 
-    def callback_stack_identification_end(
+    def stack_identification_ended(
         self,
         context_manager_obj: Progress = None,
         identifier_function=None,
-        callback_resources=None,
+        callback_resources: dict = None,
     ):
         task_key = "unidentified_stack"
         if context_manager_obj is not None and callback_resources is not None:
@@ -175,11 +179,11 @@ class ConsoleTracker(TechStackIdentifierMiddleware):
             ][task_key]
             context_manager_obj.update(processing_stacks_task, completed=100.0)
 
-    def callback_project_identified(
+    def project_identified(
         self,
         context_manager_obj: Progress = None,
         project=None,
-        callback_resources=None,
+        callback_resources: dict = None,
     ):
         if all((context_manager_obj, project, callback_resources)):
             project_type = project["type"]

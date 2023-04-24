@@ -118,10 +118,10 @@ def identify_stacks(
 
     stack_identifiers = get_plugins_for_stack_identification()
     with custom_context_manager as manager_obj:
-        identifier_middleware.callback_start(manager_obj, callback_resources)
+        identifier_middleware.process_started(manager_obj, callback_resources)
 
         for identifier_function in stack_identifiers:
-            identifier_middleware.callback_stack_identification_start(
+            identifier_middleware.stack_identification_started(
                 manager_obj, identifier_function, callback_resources
             )
 
@@ -133,11 +133,11 @@ def identify_stacks(
             )
             stacks_dict[identifier_function.project_type].extend(tech_stack_projects)
 
-            identifier_middleware.callback_stack_identification_end(
+            identifier_middleware.stack_identification_ended(
                 manager_obj, identifier_function, callback_resources
             )
 
-        identifier_middleware.callback_end(manager_obj, callback_resources)
+        identifier_middleware.process_ended(manager_obj, callback_resources)
     return stacks_dict
 
 
@@ -167,7 +167,7 @@ def detect_csproj(
                 csproj_content = file.read()
             project["dependencies"] = parse_asp_net_dependencies(csproj_content)
             project["file_list"] = get_csproj_files(path)
-            identifier_middleware.callback_project_identified(
+            identifier_middleware.project_identified(
                 context_obj, project, callback_resources
             )
     return projects_list
