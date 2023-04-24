@@ -1,13 +1,9 @@
 from collections import defaultdict
-from contextlib import nullcontext
 from pathlib import Path
 from typing import List
 from xml.dom.minidom import Element, Text, parseString
 
-from cplighthouse.core.stack_identifiers import (
-    SimpleTechStackIdentifier,
-    TechStackIdentifierMiddleware,
-)
+from cplighthouse.core.managers import MiddlewareDispatcher
 
 
 def is_csproj_file(path: Path) -> bool:
@@ -92,61 +88,33 @@ def get_version_from_reference_metadata(metadata_values):
     return package_version
 
 
-def get_plugins_for_stack_identification() -> list:
+def get_plugins_for_stack_identification(middleware_dispatcher):
     """
     get the list of plugins that can identify tech stacks
     """
-    return [detect_csproj]
+    plugins = [detect_csproj]
+    for plugin in plugins:
+        middleware_dispatcher.stack_identification_started(plugin)
+        yield plugin
+        middleware_dispatcher.stack_identification_ended(plugin)
 
 
-def identify_stacks(
-    folder: str,
-    custom_context_manager=None,
-    identifier_middleware: TechStackIdentifierMiddleware = None,
-    callback_resources=None,
-) -> dict:
+def identify_stacks(folder: str, middleware_dispatcher: MiddlewareDispatcher) -> dict:
     """
     identify tech stacks that exist in a folder structure
     """
-    if identifier_middleware is None:
-        identifier_middleware = SimpleTechStackIdentifier()
-
-    if custom_context_manager is None:
-        custom_context_manager = nullcontext()
 
     stacks_dict = defaultdict(list)
 
-    stack_identifiers = get_plugins_for_stack_identification()
-    with custom_context_manager as manager_obj:
-        identifier_middleware.process_started(manager_obj, callback_resources)
+    with middleware_dispatcher:
+        for identifier in get_plugins_for_stack_identification(middleware_dispatcher):
+            tech_stack_projects = identifier(folder, middleware_dispatcher)
+            stacks_dict[identifier.project_type].extend(tech_stack_projects)
 
-        for identifier_function in stack_identifiers:
-            identifier_middleware.stack_identification_started(
-                manager_obj, identifier_function, callback_resources
-            )
-
-            tech_stack_projects = identifier_function(
-                folder,
-                context_obj=manager_obj,
-                identifier_middleware=identifier_middleware,
-                callback_resources=callback_resources,
-            )
-            stacks_dict[identifier_function.project_type].extend(tech_stack_projects)
-
-            identifier_middleware.stack_identification_ended(
-                manager_obj, identifier_function, callback_resources
-            )
-
-        identifier_middleware.process_ended(manager_obj, callback_resources)
     return stacks_dict
 
 
-def detect_csproj(
-    folder: str,
-    context_obj=None,
-    identifier_middleware: TechStackIdentifierMiddleware = None,
-    callback_resources=None,
-) -> List[dict]:
+def detect_csproj(folder: str, dispatcher: MiddlewareDispatcher) -> List[dict]:
     """
     iteratively identify ASP.NET core projects in a folder
     """
@@ -167,9 +135,7 @@ def detect_csproj(
                 csproj_content = file.read()
             project["dependencies"] = parse_asp_net_dependencies(csproj_content)
             project["file_list"] = get_csproj_files(path)
-            identifier_middleware.project_identified(
-                context_obj, project, callback_resources
-            )
+            dispatcher.project_identified(project)
     return projects_list
 
 

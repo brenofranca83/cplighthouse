@@ -1,10 +1,9 @@
 import pytest
 
-from cplighthouse.core.stack_identifiers import SimpleTechStackIdentifier
-
 from .asp_net_fixtures import (
     asp_net_package_reference_dependency_file_content,
     create_fixture_data_folder,
+    get_empty_middleware_dispatcher,
     get_path_from_str,
     make_asp_net_project_with_3_cs_files_and_package_reference_csproj,
     make_asp_net_project_with_3_cs_files_and_project_reference_csproj,
@@ -81,5 +80,5 @@ def json_output_file_path(data_folder_fixture):
 
 
 @pytest.fixture
-def simple_tech_stack_identifier():
-    return SimpleTechStackIdentifier()
+def empty_middleware_dispatcher():
+    return get_empty_middleware_dispatcher()

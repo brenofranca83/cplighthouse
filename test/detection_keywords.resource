@@ -16,7 +16,8 @@ There is a simple "${project}" project in "${folder}" folder
 The user runs Stack Identification
     Log    Triggering Stack Detection on folder "${test_folder_path}"
     ${fixture_folder_path}    Get Fixture Data Path
-    ${result}    Identify Stacks    ${fixture_folder_path}
+    ${empty_middleware_dispatcher}    Get Empty Middleware Dispatcher
+    ${result}    Identify Stacks    ${fixture_folder_path}    ${empty_middleware_dispatcher}
     Log    ${result}
     Set Test Variable    ${result}
 

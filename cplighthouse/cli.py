@@ -1,5 +1,4 @@
 import json
-from collections import defaultdict
 from typing import Optional
 
 import typer
@@ -9,7 +8,8 @@ from rich.table import Table
 
 from cplighthouse.__init__ import __version__
 from cplighthouse.core.detector import identify_stacks
-from cplighthouse.core.stack_identifiers import ConsoleTracker
+from cplighthouse.core.managers import MiddlewareDispatcher
+from cplighthouse.plugins.console_middleware import ConsoleTracker
 
 app = typer.Typer()
 
@@ -22,11 +22,10 @@ def decorated_identify_stacks(
     verbose: bool = False,
     json_output: str | None = None,
 ) -> dict:
-    middleware = ConsoleTracker() if verbose else None
-    callback_resources = defaultdict(dict)
-    stacks_dict = identify_stacks(
-        folder, progress_object, middleware, callback_resources
+    middleware_dispatcher = MiddlewareDispatcher(
+        progress_object, [ConsoleTracker()] if verbose else []
     )
+    stacks_dict = identify_stacks(folder, middleware_dispatcher)
     process_parameters(progress_object, stacks_dict, verbose, json_output)
     return stacks_dict
 
@@ -64,8 +63,9 @@ def identify_stack(
     json_output: Optional[str] = typer.Option(None),
 ):
     progress_obj = Progress(console=console, auto_refresh=True)
-    decorated_identify_stacks(progress_obj, folder, verbose, json_output)
+    stacks = decorated_identify_stacks(progress_obj, folder, verbose, json_output)
     progress_obj.console.print("\n[bold green] Finished!")
+    return stacks
 
 
 if __name__ == "__main__":
