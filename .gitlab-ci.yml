@@ -32,7 +32,7 @@ lint:
   script:
     - poetry run isort --check --diff .
     - poetry run flake8 .
-    - poetry run black --check .
+    - poetry run black --check --diff .
     - poetry run prospector --no-autodetect
     - poetry run pip-audit
 

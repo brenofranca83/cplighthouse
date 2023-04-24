@@ -56,12 +56,20 @@ def version():
     console.print(f"Version [bold green]{__version__}[/bold green]")
 
 
+folder_argument = typer.Argument(..., help="Folder to scan for tech stacks")
+verbose_option = typer.Option(False, help="Show verbose output")
+json_output_option = typer.Option(None, help="Write output to a JSON file")
+
+
 @app.command()
 def identify_stack(
-    folder: str = typer.Argument(...),  # noqa: B008
-    verbose: Optional[bool] = typer.Option(False),  # noqa: B008
-    json_output: Optional[str] = typer.Option(None),  # noqa: B008
+    folder: str = folder_argument,
+    verbose: Optional[bool] = verbose_option,
+    json_output: Optional[str] = json_output_option,
 ):
+    """
+    Identify all tech stacks in a folder and extract their metadata
+    """
     progress_obj = Progress(console=console, auto_refresh=True)
     stacks = decorated_identify_stacks(progress_obj, folder, verbose, json_output)
     progress_obj.console.print("\n[bold green] Finished!")
