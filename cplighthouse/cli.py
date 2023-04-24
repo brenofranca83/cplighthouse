@@ -8,8 +8,8 @@ from rich.progress import Progress
 from rich.table import Table
 
 from cplighthouse.__init__ import __version__
+from cplighthouse.core.detector import identify_stacks
 from cplighthouse.core.stack_identifiers import ConsoleTracker
-from cplighthouse.detector import identify_stacks
 
 app = typer.Typer()
 
