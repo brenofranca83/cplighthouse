@@ -27,7 +27,7 @@ cache dependencies:
   script:
     - poetry install --no-root
 
-.lint:
+lint:
   stage: lint
   script:
     - poetry run isort --check --diff .

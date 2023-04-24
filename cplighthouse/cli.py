@@ -58,9 +58,9 @@ def version():
 
 @app.command()
 def identify_stack(
-    folder: str = typer.Argument(...),
-    verbose: Optional[bool] = typer.Option(False),
-    json_output: Optional[str] = typer.Option(None),
+    folder: str = typer.Argument(...),  # noqa: B008
+    verbose: Optional[bool] = typer.Option(False),  # noqa: B008
+    json_output: Optional[str] = typer.Option(None),  # noqa: B008
 ):
     progress_obj = Progress(console=console, auto_refresh=True)
     stacks = decorated_identify_stacks(progress_obj, folder, verbose, json_output)
