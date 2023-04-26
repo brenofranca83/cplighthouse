@@ -6,6 +6,32 @@ from xml.dom.minidom import Element, Text, parseString
 from cplighthouse.core.managers import MiddlewareDispatcher
 
 
+def get_plugins_for_stack_identification(middleware_dispatcher):
+    """
+    get the list of plugins that can identify tech stacks
+    """
+    plugins = [detect_csproj]
+    for plugin in plugins:
+        middleware_dispatcher.stack_identification_started(plugin)
+        yield plugin
+        middleware_dispatcher.stack_identification_ended(plugin)
+
+
+def identify_stacks(folder: str, middleware_dispatcher: MiddlewareDispatcher) -> dict:
+    """
+    identify tech stacks that exist in a folder structure
+    """
+
+    stacks_dict = defaultdict(list)
+
+    with middleware_dispatcher:
+        for identifier in get_plugins_for_stack_identification(middleware_dispatcher):
+            tech_stack_projects = identifier(folder, middleware_dispatcher)
+            stacks_dict[identifier.project_type].extend(tech_stack_projects)
+
+    return stacks_dict
+
+
 def parse_asp_net_dependencies(csproj_content) -> List[dict]:
     packages = []
     document = parseString(csproj_content)
@@ -78,32 +104,6 @@ def get_version_from_reference_metadata(metadata_values):
         version_extraction_dict[key.lower()] = value
     package_version = version_extraction_dict.get("version", "")
     return package_version
-
-
-def get_plugins_for_stack_identification(middleware_dispatcher):
-    """
-    get the list of plugins that can identify tech stacks
-    """
-    plugins = [detect_csproj]
-    for plugin in plugins:
-        middleware_dispatcher.stack_identification_started(plugin)
-        yield plugin
-        middleware_dispatcher.stack_identification_ended(plugin)
-
-
-def identify_stacks(folder: str, middleware_dispatcher: MiddlewareDispatcher) -> dict:
-    """
-    identify tech stacks that exist in a folder structure
-    """
-
-    stacks_dict = defaultdict(list)
-
-    with middleware_dispatcher:
-        for identifier in get_plugins_for_stack_identification(middleware_dispatcher):
-            tech_stack_projects = identifier(folder, middleware_dispatcher)
-            stacks_dict[identifier.project_type].extend(tech_stack_projects)
-
-    return stacks_dict
 
 
 def detect_csproj(folder: str, dispatcher: MiddlewareDispatcher) -> List[dict]:
