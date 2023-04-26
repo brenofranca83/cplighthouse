@@ -6,14 +6,6 @@ from xml.dom.minidom import Element, Text, parseString
 from cplighthouse.core.managers import MiddlewareDispatcher
 
 
-def is_csproj_file(path: Path) -> bool:
-    return path.is_file() and path.suffix == ".csproj"
-
-
-def is_csharp_file(path: Path) -> bool:
-    return path.is_file() and path.suffix == ".cs"
-
-
 def parse_asp_net_dependencies(csproj_content) -> List[dict]:
     packages = []
     document = parseString(csproj_content)
@@ -121,21 +113,20 @@ def detect_csproj(folder: str, dispatcher: MiddlewareDispatcher) -> List[dict]:
     projects_list = []
     folder_path = Path(folder)
 
-    for path in folder_path.glob("**/*"):
-        if is_csproj_file(path):
-            project = {
-                "type": "asp_net",
-                "name": path.name,
-                "path": path,
-                "dependencies": [],
-                "file_list": [],
-            }
-            projects_list.append(project)
-            with open(path, "r", encoding="UTF-8") as file:
-                csproj_content = file.read()
-            project["dependencies"] = parse_asp_net_dependencies(csproj_content)
-            project["file_list"] = get_csproj_files(path)
-            dispatcher.project_identified(project)
+    for path in folder_path.rglob("*.csproj"):
+        project = {
+            "type": "asp_net",
+            "name": path.name,
+            "path": path,
+            "dependencies": [],
+            "file_list": [],
+        }
+        projects_list.append(project)
+        with open(path, "r", encoding="UTF-8") as file:
+            csproj_content = file.read()
+        project["dependencies"] = parse_asp_net_dependencies(csproj_content)
+        project["file_list"] = get_csproj_files(path)
+        dispatcher.project_identified(project)
     return projects_list
 
 
@@ -148,7 +139,6 @@ def get_csproj_files(csproj_file: Path) -> List[Path]:
     """
     csharp_files = []
     csproj_folder = csproj_file.parent
-    for path in csproj_folder.glob("**/*"):
-        if is_csharp_file(path):
-            csharp_files.append(path)
+    for path in csproj_folder.rglob("*.cs"):
+        csharp_files.append(path)
     return csharp_files
