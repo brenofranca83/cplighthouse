@@ -1,7 +1,4 @@
-from cplighthouse.plugins.asp_net_identifier import (
-    detect_csproj,
-    parse_asp_net_dependencies,
-)
+from cplighthouse.plugins.asp_net_identifier import ASPNetIdentifierPlugin
 
 
 # given we have the content of an asp_net description file
@@ -9,7 +6,7 @@ def test_package_reference_dependency_content_should_succeed(
     asp_net_content_package_reference_fixture,
 ):
     # when
-    technology_list = parse_asp_net_dependencies(
+    technology_list = ASPNetIdentifierPlugin.parse_asp_net_dependencies(
         asp_net_content_package_reference_fixture
     )
     # then
@@ -21,7 +18,7 @@ def test_package_reference_dependency_should_return_1_stack(
     empty_middleware_dispatcher,
 ):
     # when
-    stack_list = detect_csproj(
+    stack_list = ASPNetIdentifierPlugin.identify_stack(
         simple_asp_net_project_with_3_cs_files_and_package_reference_fixture,
         empty_middleware_dispatcher,
     )
@@ -34,7 +31,7 @@ def test_package_reference_dependency_should_detect_the_correct_stack(
     empty_middleware_dispatcher,
 ):
     # when
-    [stack] = detect_csproj(
+    [stack] = ASPNetIdentifierPlugin.identify_stack(
         simple_asp_net_project_with_3_cs_files_and_package_reference_fixture,
         empty_middleware_dispatcher,
     )
@@ -47,7 +44,7 @@ def test_package_reference_dependency_should_detect_3_cs_files(
     empty_middleware_dispatcher,
 ):
     # when
-    [stack] = detect_csproj(
+    [stack] = ASPNetIdentifierPlugin.identify_stack(
         simple_asp_net_project_with_3_cs_files_and_package_reference_fixture,
         empty_middleware_dispatcher,
     )
@@ -60,7 +57,7 @@ def test_package_reference_dependency_should_detect_dependency(
     empty_middleware_dispatcher,
 ):
     # when
-    [stack] = detect_csproj(
+    [stack] = ASPNetIdentifierPlugin.identify_stack(
         simple_asp_net_project_with_3_cs_files_and_package_reference_fixture,
         empty_middleware_dispatcher,
     )
@@ -73,7 +70,7 @@ def test_package_reference_dependency_nested_files_should_detect_3_cs_files(
     empty_middleware_dispatcher,
 ):
     # when
-    [stack] = detect_csproj(
+    [stack] = ASPNetIdentifierPlugin.identify_stack(
         simple_asp_net_project_with_3_nested_cs_files_fixture,
         empty_middleware_dispatcher,
     )
@@ -86,7 +83,7 @@ def test_reference_dependency_should_detect_dependency_without_version(
     empty_middleware_dispatcher,
 ):
     # when
-    [stack] = detect_csproj(
+    [stack] = ASPNetIdentifierPlugin.identify_stack(
         simple_asp_net_project_with_3_cs_files_and_reference_fixture,
         empty_middleware_dispatcher,
     )
@@ -99,7 +96,7 @@ def test_reference_dependency_should_detect_dependency_with_version(
     empty_middleware_dispatcher,
 ):
     # when
-    [stack] = detect_csproj(
+    [stack] = ASPNetIdentifierPlugin.identify_stack(
         simple_asp_net_project_with_3_cs_files_and_reference_fixture,
         empty_middleware_dispatcher,
     )
@@ -112,7 +109,7 @@ def test_project_reference_dependency_should_detect_dependency_without_version(
     empty_middleware_dispatcher,
 ):
     # when
-    [stack] = detect_csproj(
+    [stack] = ASPNetIdentifierPlugin.identify_stack(
         simple_asp_net_project_with_3_cs_files_and_project_reference_fixture,
         empty_middleware_dispatcher,
     )
