@@ -4,46 +4,67 @@ CPLightHouse is a CLI tool that instantiates a method to detect evidence of pote
 
 ### Too long; Didn't read (TLDR): install the tool and run the analysis on your repository to get feedback about potential challenges to adopting continuous practices.
 
-#### **Install the tool**
-This project is unavailable at https://pypi.org/. It is available only from its private repository. So you just need to point to the private package registry and use your credentials to be able to install it.
-
-**Get your credentials and the repository ID**
+### How to use it without installing it?
+First, install [poetry](https://python-poetry.org/docs/#installation) and then run the following commands:
 ```shell
-export $ACCESS_TOKEN_NAME=my-token-name
-export $ACCESS_TOKEN=my-token
-export $GITLAB_GROUP_ID=gitlab-id-for-my-group
+git clone git@gitlab.com:unicamp_laser/cplighthouse.git
+cd cplighthouse
+poetry install
+poetry run python -m cplighthouse.cli identify-stack your_project_folder --json-output data.json
+cat data.json
 ```
 
-**Using pip you will need to use these variables every time to install or update it**
+### Or enter the virtual environment...
+using poetry to activate the virtual environment
 ```shell
-pip install --index-url https://$ACCESS_TOKEN_NAME:$ACCESS_TOKEN@gitlab.com/api/v4/groups/$GITLAB_GROUP_ID/-/packages/pypi/simple --no-deps cplighthouse
+poetry shell
+```
+manually activating the virtual environment
+```shell
+source .venv/bin/activate
 ```
 
-**Using Poetry you set up the repo once...**
+### **... and run the analysis**
 ```shell
-poetry source add --secondary gitlab_private_repo https://gitlab.com/api/v4/groups/$GITLAB_GROUP_ID/-/packages/pypi/simple
-poetry config http-basic.gitlab_private_repo $ACCESS_TOKEN_NAME $ACCESS_TOKEN
-```
-
-**...and just install and update from it**
-```shell
-poetry add --source gitlab_private_repo cplighthouse
-```
-
-#### **Run the analysis**
-```shell
-$ cplighthouse your_project_folder --verbose
+python -m cplighthouse.cli identify-stack your_project_folder --verbose
 ```
 
 #### **Export the analysis result to a json**
 ```shell
-$ cplighthouse your_project_folder --json-output
+python -m cplighthouse.cli identify-stack your_project_folder --json-output
 ```
 
 #### **Get the embedded help**
 ```shell
-$ cplighthouse --help
+python -m cplighthouse.cli --help
 ```
+
+### Contributing
+
+#### **Install [pre-commit](https://pre-commit.com/) to lint before commiting**
+```shell
+pre-commit install
+```
+
+Lint all files before commiting
+
+```shell
+pre-commit run --all-files
+```
+
+#### **Run the tests**
+```shell
+coverage run --branch -m pytest
+coverage report --show-missing
+coverage html
+open htmlcov/index.html
+```
+
+#### **Use [commitizen](https://commitizen-tools.github.io/commitizen/) to commit**
+Commitizen will help crafting good commit messages compatible with [semantic versioning](https://semver.org/).
+This project uses [semantic versioning](https://semver.org/) to generate new release automatically.
+
+## Concepts
 
 There are many different challenges to CP adoption, and they can be very different from each other:
 * Maybe people resist changing processes and practices inside a team (a cultural challenge);
