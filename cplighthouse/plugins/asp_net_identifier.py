@@ -2,11 +2,35 @@ from pathlib import Path
 from typing import List
 from xml.dom.minidom import Element, Text, parseString
 
-from cplighthouse.core.managers import MiddlewareDispatcher
+from cplighthouse.core.stack_identifiers import IdentifierPlugin
 
 
-class ASPNetIdentifierPlugin:
-    project_type = "asp_net"
+class ASPNetIdentifierPlugin(IdentifierPlugin):
+    @property
+    def project_type(self) -> str:
+        return "asp_net"
+
+    def identify_specific_stack(self, folder: str) -> List[dict]:
+        """
+        iteratively identify ASP.NET core projects in a folder
+        """
+        projects_list = []
+        folder_path = Path(folder)
+
+        for path in folder_path.rglob("*.csproj"):
+            project = {
+                "type": "asp_net",
+                "name": path.name,
+                "path": path,
+                "dependencies": [],
+                "file_list": [],
+            }
+            with open(path, "r", encoding="UTF-8") as file:
+                csproj_content = file.read()
+            project["dependencies"] = self.parse_asp_net_dependencies(csproj_content)
+            project["file_list"] = self.get_csproj_files(path)
+            projects_list.append(project)
+        return projects_list
 
     def parse_asp_net_dependencies(self, csproj_content) -> List[dict]:
         packages = []
@@ -25,6 +49,16 @@ class ASPNetIdentifierPlugin:
                             continue
                     packages.append(package_dict)
         return packages
+
+    def get_csproj_files(self, csproj_file: Path) -> List[Path]:
+        """
+        get the list of c# files in an ASP.NET Core project
+        """
+        csharp_files = []
+        csproj_folder = csproj_file.parent
+        for path in csproj_folder.rglob("*.cs"):
+            csharp_files.append(path)
+        return csharp_files
 
     def parse_project_reference_element(self, project_reference):
         project_name = ""
@@ -75,38 +109,3 @@ class ASPNetIdentifierPlugin:
             version_extraction_dict[key.lower()] = value
         package_version = version_extraction_dict.get("version", "")
         return package_version
-
-    def identify_stack(
-        self, folder: str, dispatcher: MiddlewareDispatcher
-    ) -> List[dict]:
-        """
-        iteratively identify ASP.NET core projects in a folder
-        """
-        projects_list = []
-        folder_path = Path(folder)
-
-        for path in folder_path.rglob("*.csproj"):
-            project = {
-                "type": "asp_net",
-                "name": path.name,
-                "path": path,
-                "dependencies": [],
-                "file_list": [],
-            }
-            projects_list.append(project)
-            with open(path, "r", encoding="UTF-8") as file:
-                csproj_content = file.read()
-            project["dependencies"] = self.parse_asp_net_dependencies(csproj_content)
-            project["file_list"] = self.get_csproj_files(path)
-            dispatcher.project_identified(project)
-        return projects_list
-
-    def get_csproj_files(self, csproj_file: Path) -> List[Path]:
-        """
-        get the list of c# files in an ASP.NET Core project
-        """
-        csharp_files = []
-        csproj_folder = csproj_file.parent
-        for path in csproj_folder.rglob("*.cs"):
-            csharp_files.append(path)
-        return csharp_files

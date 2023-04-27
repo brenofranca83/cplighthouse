@@ -66,20 +66,20 @@ def test_smoke_identify_stack_command_with_verbose(
 
 def test_identify_stack_command_with_json_output(
     asp_net_project_and_package_reference_path_str_fixture,
-    json_output_file_path,
+    json_output_file_path_fixture,
 ):
     # given
     command_line_arguments = [
         "identify-stack",
         asp_net_project_and_package_reference_path_str_fixture,
         "--json-output",
-        json_output_file_path,
+        json_output_file_path_fixture,
     ]
     # when
     result = runner.invoke(app, command_line_arguments)
     # then
     [project_results] = extract_tech_stack_results_from_json(
-        "asp_net", json_output_file_path
+        "asp_net", json_output_file_path_fixture
     )
     dependencies = project_results["dependencies"]
     assert result.exit_code == SUCCESS_EXIT_CODE

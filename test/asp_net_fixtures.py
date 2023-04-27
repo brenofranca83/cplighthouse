@@ -2,6 +2,7 @@ import shutil
 from pathlib import Path
 
 from cplighthouse.core.managers import MiddlewareDispatcher
+from cplighthouse.plugins.asp_net_identifier import ASPNetIdentifierPlugin
 
 asp_net_package_reference_dependency_file_content = r"""
 <Project Sdk="Microsoft.NET.Sdk.Web">
@@ -292,3 +293,8 @@ def make_asp_net_project_with_project_reference_dependency_file_content(
 
 def get_empty_middleware_dispatcher():
     return MiddlewareDispatcher()
+
+
+def get_asp_net_identifier():
+    middleware = get_empty_middleware_dispatcher()
+    return ASPNetIdentifierPlugin(middleware)
