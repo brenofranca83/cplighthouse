@@ -6,8 +6,7 @@ from cplighthouse.core.stack_identifiers import IdentifierPlugin
 
 
 class ASPNetIdentifierPlugin(IdentifierPlugin):
-    @property
-    def project_type(self) -> str:
+    def get_project_type(self) -> str:
         return "asp_net"
 
     def identify_specific_stack(self, folder: str) -> List[dict]:

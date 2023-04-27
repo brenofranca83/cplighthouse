@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import ContextManager
+from collections import defaultdict
 from typing import ContextManager, List
 
 
@@ -68,6 +68,11 @@ class IdentificationProcessPlugin(ABC):
 
 
 class IdentifierPlugin(ABC):
+    """
+    Abstract class that implements the base logic to plugins that identify a specific
+    technology stack. Plugins must provide implementation for
+    """
+
     def __init__(self, dispatcher):
         """
         Constructor that receives a MiddlewareDispatcher object
@@ -77,19 +82,38 @@ class IdentifierPlugin(ABC):
         self.dispatcher = dispatcher
 
     @property
-    @abstractmethod
     def project_type(self) -> str:
         """
         This property is a textual representation of the name of
-        the stack to be identified - derived classes must implement
-        it using property decorator
+        the stack to be identified. It can be used to identify the
+        stack by the middlewares.
         @return: the name of the stack to be identified
+        """
+        error_msg = (
+            "IdentifierPlugin subclasses must implement "
+            "get_project_type() to return a non-empty string"
+        )
+        project_str = self.get_project_type()
+        if not project_str or not isinstance(project_str, str):
+            raise ValueError(error_msg)
+        return project_str
+
+    @abstractmethod
+    def get_project_type(self) -> str:
+        """
+        Implementation must return a non-empty string that represents the name of the
+        stack to be identified
+        @return:
         """
 
     @abstractmethod
     def identify_specific_stack(self, folder: str) -> List[dict]:
         """
-        Identify a specific technology stack on a given folder and its subfolders
+        Identify a specific technology stack on a given folder and its subfolders.
+        Implementation should identify all the projects of the specific stack on the
+        given folder. It is expected that it will also scan all the subfolders.
+        It should return a list of dictionaries, where each dictionary represents a
+        project and its metadata.
         @param folder:
         @return:
         """
@@ -105,3 +129,8 @@ class IdentifierPlugin(ABC):
             projects_list.append(project)
             self.dispatcher.project_identified(project)
         return projects_list
+
+    def identify_stack_and_cache(self, folder: str, projects_dict: defaultdict):
+        projects_list = self.identify_stack(folder)
+        if projects_list:
+            projects_dict[self.project_type].extend(projects_list)

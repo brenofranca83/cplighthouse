@@ -8,8 +8,6 @@ from rich.table import Table
 
 from cplighthouse.__init__ import __version__
 from cplighthouse.core.detector import identify_stacks
-from cplighthouse.core.managers import MiddlewareDispatcher
-from cplighthouse.plugins.console_middleware import ConsoleTracker
 
 app = typer.Typer()
 
@@ -22,10 +20,7 @@ def decorated_identify_stacks(
     verbose: bool = False,
     json_output: str | None = None,
 ) -> dict:
-    middleware_dispatcher = MiddlewareDispatcher(
-        progress_object, [ConsoleTracker()] if verbose else []
-    )
-    stacks_dict = identify_stacks(folder, middleware_dispatcher)
+    stacks_dict = identify_stacks(folder, progress_object)
     process_parameters(progress_object, stacks_dict, verbose, json_output)
     return stacks_dict
 

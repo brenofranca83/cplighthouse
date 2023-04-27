@@ -1,4 +1,5 @@
 import shutil
+from contextlib import nullcontext
 from pathlib import Path
 
 from cplighthouse.core.managers import MiddlewareDispatcher
@@ -298,3 +299,7 @@ def get_empty_middleware_dispatcher():
 def get_asp_net_identifier():
     middleware = get_empty_middleware_dispatcher()
     return ASPNetIdentifierPlugin(middleware)
+
+
+def get_null_context():
+    return nullcontext()

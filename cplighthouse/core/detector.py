@@ -1,37 +1,18 @@
 from collections import defaultdict
+from typing import ContextManager
 
-from cplighthouse.core.managers import MiddlewareDispatcher
-from cplighthouse.plugins.asp_net_identifier import ASPNetIdentifierPlugin
-
-
-def get_plugins_for_stack_identification(middleware_dispatcher):
-    """
-    get the list of plugins that can identify tech stacks
-    """
-    plugins = load_plugins(middleware_dispatcher)
-    for plugin in plugins:
-        middleware_dispatcher.stack_identification_started(plugin)
-        yield plugin
-        middleware_dispatcher.stack_identification_ended(plugin)
+from cplighthouse.core.managers import IdentifierPluginFactory
 
 
-def load_plugins(middleware_dispatcher):
-    plugins = [ASPNetIdentifierPlugin(middleware_dispatcher)]
-    return plugins
-
-
-def identify_stacks(folder: str, middleware_dispatcher: MiddlewareDispatcher) -> dict:
+def identify_stacks(folder: str, context_manager: ContextManager) -> dict:
     """
     identify tech stacks that exist in a folder structure
     """
 
     stacks_dict = defaultdict(list)
+    identifier_factory = IdentifierPluginFactory(context_manager)
 
-    with middleware_dispatcher:
-        for identifier_plugin in get_plugins_for_stack_identification(
-            middleware_dispatcher
-        ):
-            tech_stack_projects = identifier_plugin.identify_stack(folder)
-            stacks_dict[identifier_plugin.project_type].extend(tech_stack_projects)
+    for identifier_plugin in identifier_factory.get_plugins():
+        identifier_plugin.identify_stack_and_cache(folder, stacks_dict)
 
     return stacks_dict
