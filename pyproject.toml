@@ -1,0 +1,48 @@
+[tool.poetry]
+name = "cplighthouse"
+version = "0.0.1"
+description = "a tool to detect technical challenges to continuous practices adoption"
+authors = ["Andre Portela <a220102@dac.unicamp.br>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+rich = "^13.3.4"
+typer = "^0.7.0"
+
+[tool.poetry.group.dev.dependencies]
+black = "^23.3.0"
+pytest = "^7.2.1"
+isort = "^5.11.4"
+prospector = "^1.9.0"
+robotframework = "^6.0.2"
+flake8-bugbear = "^23.1.20"
+pytest-cov = "^4.0.0"
+pip-audit = "^2.5.4"
+pre-commit = "^3.0.3"
+python-semantic-release = "^7.33.1"
+commitizen = "^2.40.0"
+
+[tool.isort]
+profile = "black"
+
+[tool.semantic_release]
+version_variable = [
+    "cplighthouse/__init__.py:__version__"
+]
+version_toml = [
+    "pyproject.toml:tool.poetry.version"
+]
+branch = "main"
+upload_to_pypi = false
+upload_to_release = false
+
+[tool.pytest.ini_options]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "robot: marks tests as from robot framework (deselect with '-m \"not robot\"')",
+]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
