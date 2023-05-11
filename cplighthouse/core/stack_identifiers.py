@@ -1,6 +1,27 @@
 from abc import ABC, abstractmethod
 from collections import defaultdict
-from typing import ContextManager, List
+from dataclasses import dataclass
+from typing import ContextManager, List, Set
+
+
+@dataclass(frozen=True, eq=True)
+class Dependency:
+    name: str
+    version: str
+
+    @classmethod
+    def list_factory_from_dict(cls, dependencies_dict: dict) -> List["Dependency"]:
+        dependencies = []
+        for dependency_name, dependency_version in dependencies_dict.items():
+            dependency = cls(name=dependency_name, version=dependency_version)
+            dependencies.append(dependency)
+        return dependencies
+
+    @classmethod
+    def set_factory_from_dict(cls, dependencies_dict: dict) -> Set["Dependency"]:
+        dependencies = cls.list_factory_from_dict(dependencies_dict)
+        dependencies_set = set(dependencies)
+        return dependencies_set
 
 
 class IdentificationProcessPlugin(ABC):
