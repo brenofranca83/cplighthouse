@@ -1,0 +1,61 @@
+## v0.1.0 (2023-05-11)
+
+### Feat
+
+- **managers**: plugins are now dynamically loaded
+- **cli**: json-output option expects the path to the json file
+- **stack-identifier**: extracting version metadata from dependencies for asp_net projects
+- **json_output**: parameter for json output in stack identification command
+- **cli**: detect ASP.NET projects on CLI
+- **stack-identifier**: asp_net_core technology stack identification
+- **stack detector**: detect a simple ASP.NET project
+- **parsers**: parsing a csharp file
+- **c#6 parser**: squashing bugs for c#6 lexer, parser, and listener
+- detect dependencies from an ASP.NET config file
+
+### Refactor
+
+- **stack_identifiers**: extracted IdentifierPlugin abstract class
+- **asp_net_identifier**: plugin now needs to be instantiated
+- **asp_net_identifier**: ASPNetIdentifierPlugin now encapsulates all code
+- **asp_net_identifier**: specific identification code moved to a plugin
+- **detector**: simplifying csproj and cs source file detection
+- **cli**: identify-stacks argument and options with default vars
+- **detector**: plugin dispatchers now fire life cycle events
+- **stack_identifiers**: renamed methods for TechStackIdentifierMiddleware and its implementations
+- **detector**: detector module moved inside core
+- **cli**: extracted a stack identifier middleware abstraction
+- **cli-and-detector**: improving readability of 3 functions
+- **conftest**: fixture to return a string with test project path
+- **conftest**: data_folder_fixture now composes other fixtures
+- **tests-asp_net**: renaming asp_net tests and fixtures
+- **test_asp_net_stack**: rename it to test_detect_csproj_in_a_small_project
+- **asp_net_fixtures**: core of test data creation for asp_net is more flexible
+- **test-fixture**: renamed csproj test variables
+- **cdlighthouse**: the main package now is called cplighthouse, all code was refactored to account for this change
+- **identify_stacks**: cli integrated to main stack id function
+- **identify_stacks**: it is now plugable with callbacks to allow integration with cli
+- **cli**: moving imports from relative to absolute
+- **parsers**: remove entire parsers module
+- **src**: src module renamed to cdlighthouse
+- **robot-spec**: rename assertion keywords of stack identification
+- **detection_keywords**: rename function for tech stack types
+- **test fixtures**: pytest and robot fixtures use same core
+- **detector**: rename function that identifies tech stack
+- **detector**: making the asp_net parsing method more readable
+- **test-fixtures**: isolate test data generation to enable pytest and robot to share test fixture logic
+- **stack detector test**: simplifying three tests
+- **parsers**: removing unused test files
+- **parsers**: hello.cs moved to test/
+- **csharp_parser_experiment**: fixing imports for new module organization
+- **csharp/experiment_hello_world**: fixed for new module structure
+- **parsers**: module renamed to avoid collision with antlr4
+- **parsers**: restructured whole csharp parser under a module
+- **parsers**: moved csharp parsing functions to a module
+- **main_experiment_2**: timing function to parse .cs files
+- **main_experiment_2**: fixing parsing by forcing read-file encoding to utf-8-sig
+- **main_experiment_2**: debugging function to parse .cs files collection
+- **main_experiment_2**: added a timing decorator to measure parser performance
+- **main_experiment_2**: added a function to parse a bunch of .cs files
+- **main_experiment_2**: added a function to retrive .cs files
+- **.gitignore**: adding pycharm to ignore list
