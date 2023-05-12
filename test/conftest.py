@@ -2,13 +2,15 @@ import pytest
 
 from .asp_net_fixtures import (
     asp_net_package_reference_dependency_file_content,
-    create_fixture_data_folder,
     get_asp_net_identifier,
-    get_path_from_str,
     make_asp_net_project_with_3_cs_files_and_package_reference_csproj,
     make_asp_net_project_with_3_cs_files_and_project_reference_csproj,
     make_asp_net_project_with_3_cs_files_and_reference_csproj,
     make_simple_asp_net_project_with_3_nested_cs_files,
+)
+from .base_fixtures import (
+    create_fixture_data_folder,
+    get_path_from_str,
     remove_fixture_data_folder,
     remove_path,
 )
