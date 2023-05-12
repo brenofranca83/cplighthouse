@@ -1,6 +1,5 @@
-from test.base_fixtures import create_test_data_folder
+from test.base_fixtures import get_empty_middleware_dispatcher
 
-from cplighthouse.core.managers import MiddlewareDispatcher
 from cplighthouse.plugins.asp_net_identifier import ASPNetIdentifierPlugin
 
 asp_net_package_reference_dependency_file_content = r"""
@@ -136,21 +135,6 @@ asp_net_project_reference_dependency_file_content = r"""<?xml version="1.0" enco
 """  # noqa
 
 
-def create_simple_project_in_folder(project: str, folder: str = None):
-    """
-    Creates a project in a given folder
-    """
-    result_folder = None
-    project_folder = create_test_data_folder(folder)
-    if project == "asp_net":
-        result_folder = (
-            make_asp_net_project_with_3_cs_files_and_package_reference_csproj(
-                project_folder
-            )
-        )
-    return result_folder
-
-
 def make_asp_net_project_with_3_cs_files_and_package_reference_csproj(folder_path):
     project_files = ["Program01.cs", "Program02.cs", "Program03.cs"]
     return make_asp_net_project_with_package_reference_dependency_file_content(
@@ -228,10 +212,6 @@ def make_asp_net_project_with_project_reference_dependency_file_content(
     return make_asp_net_project_with_empty_source_files(
         folder_path, csharp_files, csproj_content, csproj_file
     )
-
-
-def get_empty_middleware_dispatcher():
-    return MiddlewareDispatcher()
 
 
 def get_asp_net_identifier():

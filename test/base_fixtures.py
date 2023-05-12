@@ -2,6 +2,16 @@ import shutil
 from contextlib import nullcontext
 from pathlib import Path
 
+from cplighthouse.core.managers import MiddlewareDispatcher
+
+
+def get_null_context():
+    return nullcontext()
+
+
+def get_empty_middleware_dispatcher():
+    return MiddlewareDispatcher()
+
 
 def get_fixture_data_path():
     """
@@ -50,10 +60,6 @@ def create_test_data_folder(folder: str = None) -> Path:
         test_folder = fixture_folder / Path(folder)
     test_folder.mkdir(parents=True, exist_ok=True)
     return test_folder
-
-
-def get_null_context():
-    return nullcontext()
 
 
 def get_list_of_tech_stack_types(stacks):

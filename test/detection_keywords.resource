@@ -2,6 +2,7 @@
 Library     ../cplighthouse/core/detector.py
 Library     asp_net_fixtures.py
 Library     base_fixtures.py
+Library     robot_fixtures.py
 Library     OperatingSystem
 
 
