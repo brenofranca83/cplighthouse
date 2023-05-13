@@ -195,6 +195,33 @@ def make_nested_angular_project(folder_path):
     return folder
 
 
+def make_node_modules(folder_path):
+    project_files = {
+        "node_modules/nested_app/angular.json": simple_angular_json_content,
+        "node_modules/nested_app/package.json": simple_package_json_content,
+        "node_modules/nested_app/src/main.ts": None,
+        "node_modules/nested_app/src/index.html": None,
+        "node_modules/nested_app/src/styles.css": None,
+        "node_modules/nested_app/src/app/app.component.ts": None,
+        "node_modules/nested_app/src/app/app.module.ts": None,
+        "node_modules/nested_app/src/app/app.component.spec.ts": None,
+        "node_modules/nested_app/src/app/app.component.html": None,
+        "node_modules/nested_app/src/app/app.component.css": None,
+        "node_modules/nested_app/src/app/app-routing.module.ts": None,
+        "node_modules/nested_app/src/app/post-list/post-list.component.ts": None,
+        "node_modules/nested_app/src/app/post-list/post-list.component.spec.ts": None,
+        "node_modules/nested_app/src/app/post-list/post-list.component.css": None,
+        "node_modules/nested_app/src/app/post-list/post-list.component.html": None,
+    }
+    folder = create_project(folder_path, project_files)
+    return folder
+
+
 def make_2_angular_projects_with_26_src_files(folder_path):
     folder = make_nested_angular_project(folder_path)
+    return make_angular_project_with_13_src_files(folder)
+
+
+def make_angular_project_with_node_modules(folder_path):
+    folder = make_node_modules(folder_path)
     return make_angular_project_with_13_src_files(folder)

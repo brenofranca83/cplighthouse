@@ -71,3 +71,15 @@ def test_package_json_should_detect_22_dependencies(
     )
     # then
     assert len(stack["dependencies"]) == 22
+
+
+def test_package_json_should_detect_13_src_files_even_with_node_modules(
+    angular_project_with_node_modules_fixture,
+    angular_identifier,
+):
+    # when
+    [stack] = angular_identifier.identify_stack(
+        angular_project_with_node_modules_fixture
+    )
+    # then
+    assert len(stack["file_list"]) == 13
