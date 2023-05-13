@@ -59,3 +59,15 @@ def test_package_json_should_detect_26_source_files(
     list2 = stack2["file_list"]
     whole_list = list1 + list2
     assert len(whole_list) == 26
+
+
+def test_package_json_should_detect_22_dependencies(
+    angular_project_with_13_src_files_fixture,
+    angular_identifier,
+):
+    # when
+    [stack] = angular_identifier.identify_stack(
+        angular_project_with_13_src_files_fixture
+    )
+    # then
+    assert len(stack["dependencies"]) == 22
