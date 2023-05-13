@@ -32,3 +32,15 @@ def test_package_json_should_detect_the_correct_stack(
     )
     # then
     assert stack["type"] == "angular"
+
+
+def test_package_json_should_detect_13_source_files(
+    angular_project_with_13_src_files_fixture,
+    angular_identifier,
+):
+    # when
+    [stack] = angular_identifier.identify_stack(
+        angular_project_with_13_src_files_fixture
+    )
+    # then
+    assert len(stack["file_list"]) == 13
