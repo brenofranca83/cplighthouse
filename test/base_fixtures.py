@@ -68,3 +68,17 @@ def get_list_of_tech_stack_types(stacks):
         ]
         stack_type_list.extend(number_of_projects * stack_name_list)
     return stack_type_list
+
+
+def create_file(file_path: Path, file_content: str | None):
+    file_path.parent.mkdir(parents=True, exist_ok=True)
+    file_path.touch(exist_ok=True)
+    if file_content:
+        with open(file_path, "w", encoding="UTF-8") as file:
+            file.write(file_content)
+
+
+def create_project(folder_path: Path, files: dict):
+    for file_name, file_content in files.items():
+        create_file(folder_path / file_name, file_content)
+    return folder_path
