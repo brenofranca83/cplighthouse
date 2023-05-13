@@ -46,6 +46,18 @@ def test_package_json_should_detect_13_source_files(
     assert len(stack["file_list"]) == 13
 
 
+def test_package_json_should_detect_a_specific_dependency(
+    angular_project_with_13_src_files_fixture,
+    angular_identifier,
+):
+    # when
+    [stack] = angular_identifier.identify_stack(
+        angular_project_with_13_src_files_fixture
+    )
+    # then
+    assert {"name": "rxjs", "version": "~7.8.0"} in stack["dependencies"]
+
+
 def test_package_json_should_detect_26_source_files(
     two_angular_project_with_26_src_files_fixture,
     angular_identifier,
