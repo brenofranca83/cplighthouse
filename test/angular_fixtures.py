@@ -275,3 +275,8 @@ def make_2_angular_projects_with_26_src_files(folder_path):
 def make_angular_project_with_node_modules(folder_path):
     folder = make_node_modules(folder_path)
     return make_angular_project_with_13_src_files(folder)
+
+
+def make_generic_project_with_node_modules(folder_path):
+    folder = make_node_modules(folder_path)
+    return make_generic_project_with_15_files(folder)
