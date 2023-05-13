@@ -5,6 +5,7 @@ from .angular_fixtures import (
     make_2_angular_projects_with_26_src_files,
     make_angular_project_with_13_src_files,
     make_angular_project_with_node_modules,
+    make_generic_project_with_15_files,
 )
 from .asp_net_fixtures import (
     asp_net_package_reference_dependency_file_content,
@@ -112,4 +113,10 @@ def two_angular_project_with_26_src_files_fixture(data_folder_fixture):
 @pytest.fixture
 def angular_project_with_node_modules_fixture(data_folder_fixture):
     project_path = make_angular_project_with_node_modules(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def other_framework_project_fixture(data_folder_fixture):
+    project_path = make_generic_project_with_15_files(data_folder_fixture)
     yield project_path

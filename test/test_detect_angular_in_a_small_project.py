@@ -83,3 +83,13 @@ def test_package_json_should_detect_13_src_files_even_with_node_modules(
     )
     # then
     assert len(stack["file_list"]) == 13
+
+
+def test_other_package_json_should_not_detect_angular(
+    other_framework_project_fixture,
+    angular_identifier,
+):
+    # when
+    stack_list = angular_identifier.identify_stack(other_framework_project_fixture)
+    # then
+    assert not stack_list
