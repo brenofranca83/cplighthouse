@@ -20,3 +20,15 @@ def test_package_json_should_return_2_stacks(
     )
     # then
     assert len(stack_list) == 2
+
+
+def test_package_json_should_detect_the_correct_stack(
+    angular_project_with_13_src_files_fixture,
+    angular_identifier,
+):
+    # when
+    [stack] = angular_identifier.identify_stack(
+        angular_project_with_13_src_files_fixture
+    )
+    # then
+    assert stack["type"] == "angular"
