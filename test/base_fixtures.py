@@ -48,16 +48,13 @@ def remove_path(path):
     shutil.rmtree(path, ignore_errors=True)
 
 
-def create_test_data_folder(folder: str = None) -> Path:
+def create_test_data_folder(folder: str) -> Path:
     """
     Creates a temporary folder for test data inside the fixture test data root folder.
     Returns the test folder Path.
     """
     fixture_folder = get_fixture_data_path()
-    if folder is None:
-        test_folder = fixture_folder
-    else:
-        test_folder = fixture_folder / Path(folder)
+    test_folder = fixture_folder / Path(folder)
     test_folder.mkdir(parents=True, exist_ok=True)
     return test_folder
 
