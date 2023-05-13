@@ -2,6 +2,7 @@ import pytest
 
 from .angular_fixtures import (
     get_angular_identifier,
+    make_2_angular_projects_with_26_src_files,
     make_angular_project_with_13_src_files,
 )
 from .asp_net_fixtures import (
@@ -98,4 +99,10 @@ def angular_identifier():
 @pytest.fixture
 def angular_project_with_13_src_files_fixture(data_folder_fixture):
     project_path = make_angular_project_with_13_src_files(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def two_angular_project_with_26_src_files_fixture(data_folder_fixture):
+    project_path = make_2_angular_projects_with_26_src_files(data_folder_fixture)
     yield project_path

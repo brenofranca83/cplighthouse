@@ -8,3 +8,15 @@ def test_package_json_should_return_1_stack(
     )
     # then
     assert len(stack_list) == 1
+
+
+def test_package_json_should_return_2_stacks(
+    two_angular_project_with_26_src_files_fixture,
+    angular_identifier,
+):
+    # when
+    stack_list = angular_identifier.identify_stack(
+        two_angular_project_with_26_src_files_fixture
+    )
+    # then
+    assert len(stack_list) == 2
