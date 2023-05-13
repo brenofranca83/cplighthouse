@@ -44,3 +44,18 @@ def test_package_json_should_detect_13_source_files(
     )
     # then
     assert len(stack["file_list"]) == 13
+
+
+def test_package_json_should_detect_26_source_files(
+    two_angular_project_with_26_src_files_fixture,
+    angular_identifier,
+):
+    # when
+    [stack1, stack2] = angular_identifier.identify_stack(
+        two_angular_project_with_26_src_files_fixture
+    )
+    # then
+    list1 = stack1["file_list"]
+    list2 = stack2["file_list"]
+    whole_list = list1 + list2
+    assert len(whole_list) == 26
