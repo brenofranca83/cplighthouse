@@ -1,5 +1,9 @@
 import pytest
 
+from .angular_fixtures import (
+    get_angular_identifier,
+    make_angular_project_with_13_src_files,
+)
 from .asp_net_fixtures import (
     asp_net_package_reference_dependency_file_content,
     get_asp_net_identifier,
@@ -84,3 +88,14 @@ def json_output_file_path_fixture(data_folder_fixture):
 @pytest.fixture
 def asp_net_identifier():
     return get_asp_net_identifier()
+
+
+@pytest.fixture
+def angular_identifier():
+    return get_angular_identifier()
+
+
+@pytest.fixture
+def angular_project_with_13_src_files_fixture(data_folder_fixture):
+    project_path = make_angular_project_with_13_src_files(data_folder_fixture)
+    yield project_path

@@ -1,4 +1,6 @@
-from test.base_fixtures import create_project
+from test.base_fixtures import create_project, get_empty_middleware_dispatcher
+
+from cplighthouse.plugins.angular_identifier import AngularIdentifierPlugin
 
 simple_package_json_content = r"""
 {
@@ -141,6 +143,11 @@ simple_angular_json_content = r"""
   }
 }
 """  # noqa
+
+
+def get_angular_identifier():
+    middleware = get_empty_middleware_dispatcher()
+    return AngularIdentifierPlugin(middleware)
 
 
 def make_angular_project_with_13_src_files(folder_path):
