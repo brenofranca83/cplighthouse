@@ -3,7 +3,7 @@ def test_package_reference_dependency_content_should_succeed(
     asp_net_content_package_reference_fixture, asp_net_identifier
 ):
     # when
-    technology_list = asp_net_identifier.parse_asp_net_dependencies(
+    technology_list = asp_net_identifier.extract_asp_net_dependencies(
         asp_net_content_package_reference_fixture
     )
     # then
@@ -43,7 +43,7 @@ def test_package_reference_dependency_should_detect_3_cs_files(
         simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
     )
     # then
-    assert len(stack["file_list"]) == 3
+    assert len(stack["source_files"]) == 3
 
 
 def test_package_reference_dependency_should_detect_dependency(
@@ -67,7 +67,7 @@ def test_package_reference_dependency_nested_files_should_detect_3_cs_files(
         simple_asp_net_project_with_3_nested_cs_files_fixture
     )
     # then
-    assert len(stack["file_list"]) == 3
+    assert len(stack["source_files"]) == 3
 
 
 def test_reference_dependency_should_detect_dependency_without_version(

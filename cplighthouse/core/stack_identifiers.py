@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import ContextManager, List, Set
 
 
@@ -22,6 +23,18 @@ class Dependency:
         dependencies = cls.list_factory_from_dict(dependencies_dict)
         dependencies_set = set(dependencies)
         return dependencies_set
+
+
+@dataclass
+class ProjectMetadata:
+    type: str
+    name: str
+    path: Path
+    dependencies: List[Dependency]
+    source_files: List[Path]
+
+    def to_dict(self):
+        return asdict(self)
 
 
 class IdentificationProcessPlugin(ABC):
