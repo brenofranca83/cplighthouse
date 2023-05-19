@@ -1,9 +1,13 @@
 import json
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Generator, List, Set
 
-from cplighthouse.core.stack_identifiers import Dependency, IdentifierPlugin
+from cplighthouse.core.stack_identifiers import (
+    Dependency,
+    IdentifierPlugin,
+    ProjectMetadata,
+)
 
 PATHS_TO_AVOID = ["node_modules", ".git", ".angular"]
 SOURCE_EXTENSIONS = [".ts", ".js", ".html", ".css"]
@@ -130,18 +134,15 @@ class AngularIdentifierPlugin(IdentifierPlugin):
             source_files = []
             for angular_nested_project in angular_workspace.projects:
                 source_files.extend(angular_nested_project.source_files)
-            dependency_list = [
-                asdict(dependency) for dependency in package_json.get_dependency_list()
-            ]
-            project = {
-                "type": "angular",
-                "name": package_json.name,
-                "path": str(package_json.path),
-                "dependencies": dependency_list,
-                "source_files": source_files,
-            }
-
-            projects_list.append(project)
+            dependency_list = package_json.get_dependency_list()
+            project = ProjectMetadata(
+                type="angular",
+                name=package_json.name,
+                path=package_json.path,
+                dependencies=dependency_list,
+                source_files=source_files,
+            )
+            projects_list.append(project.to_dict())
         return projects_list
 
     def get_all_package_json_files(
