@@ -43,7 +43,7 @@ def test_package_json_should_detect_13_source_files(
         angular_project_with_13_src_files_fixture
     )
     # then
-    assert len(stack["file_list"]) == 13
+    assert len(stack["source_files"]) == 13
 
 
 def test_package_json_should_detect_a_specific_dependency(
@@ -67,8 +67,8 @@ def test_package_json_should_detect_26_source_files(
         two_angular_project_with_26_src_files_fixture
     )
     # then
-    list1 = stack1["file_list"]
-    list2 = stack2["file_list"]
+    list1 = stack1["source_files"]
+    list2 = stack2["source_files"]
     whole_list = list1 + list2
     assert len(whole_list) == 26
 
@@ -94,7 +94,7 @@ def test_package_json_should_detect_13_src_files_even_with_node_modules(
         angular_project_with_node_modules_fixture
     )
     # then
-    assert len(stack["file_list"]) == 13
+    assert len(stack["source_files"]) == 13
 
 
 def test_other_package_json_should_not_detect_angular(

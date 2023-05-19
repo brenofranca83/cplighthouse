@@ -138,7 +138,7 @@ class AngularIdentifierPlugin(IdentifierPlugin):
                 "name": package_json.name,
                 "path": str(package_json.path),
                 "dependencies": dependency_list,
-                "file_list": source_files,
+                "source_files": source_files,
             }
 
             projects_list.append(project)
