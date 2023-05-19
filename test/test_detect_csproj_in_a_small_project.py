@@ -27,11 +27,11 @@ def test_package_reference_dependency_should_detect_the_correct_stack(
     asp_net_identifier,
 ):
     # when
-    [stack] = asp_net_identifier.identify_stack(
+    [project] = asp_net_identifier.identify_stack(
         simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
     )
     # then
-    assert stack["type"] == "asp_net"
+    assert project.type == "asp_net"
 
 
 def test_package_reference_dependency_should_detect_3_cs_files(
@@ -39,23 +39,24 @@ def test_package_reference_dependency_should_detect_3_cs_files(
     asp_net_identifier,
 ):
     # when
-    [stack] = asp_net_identifier.identify_stack(
+    [project] = asp_net_identifier.identify_stack(
         simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
     )
     # then
-    assert len(stack["source_files"]) == 3
+    assert len(project.source_files) == 3
 
 
 def test_package_reference_dependency_should_detect_dependency(
     simple_asp_net_project_with_3_cs_files_and_package_reference_fixture,
     asp_net_identifier,
+    asp_net_core_dependency_fixture,
 ):
     # when
-    [stack] = asp_net_identifier.identify_stack(
+    [project] = asp_net_identifier.identify_stack(
         simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
     )
     # then
-    assert {"name": "NSwag.AspNetCore", "version": "13.18.0"} in stack["dependencies"]
+    assert asp_net_core_dependency_fixture in project.dependencies
 
 
 def test_package_reference_dependency_nested_files_should_detect_3_cs_files(
@@ -63,44 +64,47 @@ def test_package_reference_dependency_nested_files_should_detect_3_cs_files(
     asp_net_identifier,
 ):
     # when
-    [stack] = asp_net_identifier.identify_stack(
+    [project] = asp_net_identifier.identify_stack(
         simple_asp_net_project_with_3_nested_cs_files_fixture
     )
     # then
-    assert len(stack["source_files"]) == 3
+    assert len(project.source_files) == 3
 
 
 def test_reference_dependency_should_detect_dependency_without_version(
     simple_asp_net_project_with_3_cs_files_and_reference_fixture,
     asp_net_identifier,
+    csharp_dependency_fixture,
 ):
     # when
-    [stack] = asp_net_identifier.identify_stack(
+    [project] = asp_net_identifier.identify_stack(
         simple_asp_net_project_with_3_cs_files_and_reference_fixture
     )
     # then
-    assert {"name": "Microsoft.CSharp", "version": ""} in stack["dependencies"]
+    assert csharp_dependency_fixture in project.dependencies
 
 
 def test_reference_dependency_should_detect_dependency_with_version(
     simple_asp_net_project_with_3_cs_files_and_reference_fixture,
     asp_net_identifier,
+    ckeditor_dependency_fixture,
 ):
     # when
-    [stack] = asp_net_identifier.identify_stack(
+    [project] = asp_net_identifier.identify_stack(
         simple_asp_net_project_with_3_cs_files_and_reference_fixture
     )
     # then
-    assert {"name": "CKEditor.NET", "version": "3.6.6.2"} in stack["dependencies"]
+    assert ckeditor_dependency_fixture in project.dependencies
 
 
 def test_project_reference_dependency_should_detect_dependency_without_version(
     simple_asp_net_project_with_3_cs_files_and_project_reference_fixture,
     asp_net_identifier,
+    another_project_fixture,
 ):
     # when
-    [stack] = asp_net_identifier.identify_stack(
+    [project] = asp_net_identifier.identify_stack(
         simple_asp_net_project_with_3_cs_files_and_project_reference_fixture
     )
     # then
-    assert {"name": "another_project", "version": ""} in stack["dependencies"]
+    assert another_project_fixture in project.dependencies

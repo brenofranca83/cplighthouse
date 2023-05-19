@@ -90,7 +90,10 @@ class IdentificationProcessPlugin(ABC):
 
     @abstractmethod
     def project_identified(
-        self, project, context_manager_obj: ContextManager, resources: dict
+        self,
+        project: ProjectMetadata,
+        context_manager_obj: ContextManager,
+        resources: dict,
     ):
         """
         Callback function that is called when a project has been identified
@@ -141,7 +144,7 @@ class IdentifierPlugin(ABC):
         """
 
     @abstractmethod
-    def identify_specific_stack(self, folder: str) -> List[dict]:
+    def identify_specific_stack(self, folder: str) -> List[ProjectMetadata]:
         """
         Identify a specific technology stack on a given folder and its subfolders.
         Implementation should identify all the projects of the specific stack on the
@@ -152,7 +155,7 @@ class IdentifierPlugin(ABC):
         @return:
         """
 
-    def identify_stack(self, folder: str) -> List[dict]:
+    def identify_stack(self, folder: str) -> List[ProjectMetadata]:
         """
         Identify a specific technology stack on a given folder and its subfolders
         @param folder:
@@ -166,5 +169,6 @@ class IdentifierPlugin(ABC):
 
     def identify_stack_and_cache(self, folder: str, projects_dict: defaultdict):
         projects_list = self.identify_stack(folder)
+        projects = [asdict(project) for project in projects_list]
         if projects_list:
-            projects_dict[self.project_type].extend(projects_list)
+            projects_dict[self.project_type].extend(projects)

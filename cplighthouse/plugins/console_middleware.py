@@ -2,7 +2,10 @@ from dataclasses import dataclass, field
 
 from rich.progress import Progress
 
-from cplighthouse.core.stack_identifiers import IdentificationProcessPlugin
+from cplighthouse.core.stack_identifiers import (
+    IdentificationProcessPlugin,
+    ProjectMetadata,
+)
 
 
 @dataclass
@@ -50,12 +53,12 @@ class ConsoleTracker(IdentificationProcessPlugin):
 
     def project_identified(
         self,
-        project,
+        project: ProjectMetadata,
         context_manager_obj: Progress,
         resources: dict,
     ):
         if isinstance(context_manager_obj, Progress):
-            project_type = project["type"]
+            project_type = project.type
             tracker_resources = resources[self.name]
             processing_stacks_task = tracker_resources[project_type]
             context_manager_obj.update(processing_stacks_task, advance=1.0)

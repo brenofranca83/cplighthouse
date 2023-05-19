@@ -1,4 +1,8 @@
-from test.base_fixtures import create_project, get_empty_middleware_dispatcher
+from test.base_fixtures import (
+    create_project,
+    get_empty_middleware_dispatcher,
+    make_dependency,
+)
 
 from cplighthouse.plugins.angular_identifier import AngularIdentifierPlugin
 
@@ -280,3 +284,7 @@ def make_angular_project_with_node_modules(folder_path):
 def make_generic_project_with_node_modules(folder_path):
     folder = make_node_modules(folder_path)
     return make_generic_project_with_15_files(folder)
+
+
+def make_rxjs_dependency():
+    return make_dependency("rxjs", "~7.8.0")

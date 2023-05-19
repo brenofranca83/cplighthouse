@@ -13,7 +13,7 @@ class ASPNetIdentifierPlugin(IdentifierPlugin):
     def get_project_type(self) -> str:
         return "asp_net"
 
-    def identify_specific_stack(self, folder: str) -> List[dict]:
+    def identify_specific_stack(self, folder: str) -> List[ProjectMetadata]:
         """
         iteratively identify ASP.NET core projects in a folder
         """
@@ -29,7 +29,7 @@ class ASPNetIdentifierPlugin(IdentifierPlugin):
                 dependencies=self.extract_asp_net_dependencies(csproj_content),
                 source_files=self.get_csproj_files(path),
             )
-            projects_list.append(metadata.to_dict())
+            projects_list.append(metadata)
         return projects_list
 
     def extract_asp_net_dependencies(self, csproj_content) -> List[Dependency]:

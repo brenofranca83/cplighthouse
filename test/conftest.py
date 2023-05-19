@@ -7,13 +7,18 @@ from .angular_fixtures import (
     make_angular_project_with_node_modules,
     make_generic_project_with_15_files,
     make_generic_project_with_node_modules,
+    make_rxjs_dependency,
 )
 from .asp_net_fixtures import (
     asp_net_package_reference_dependency_file_content,
     get_asp_net_identifier,
+    make_another_project_dependency,
+    make_asp_net_core_dependency,
     make_asp_net_project_with_3_cs_files_and_package_reference_csproj,
     make_asp_net_project_with_3_cs_files_and_project_reference_csproj,
     make_asp_net_project_with_3_cs_files_and_reference_csproj,
+    make_ckeditor_dependency,
+    make_csharp_dependency,
     make_simple_asp_net_project_with_3_nested_cs_files,
 )
 from .base_fixtures import (
@@ -127,3 +132,33 @@ def other_framework_project_fixture(data_folder_fixture):
 def other_framework_project_with_node_modules_fixture(data_folder_fixture):
     project_path = make_generic_project_with_node_modules(data_folder_fixture)
     yield project_path
+
+
+@pytest.fixture
+def rxjs_dependency_fixture():
+    dependency = make_rxjs_dependency()
+    yield dependency
+
+
+@pytest.fixture
+def asp_net_core_dependency_fixture():
+    dependency = make_asp_net_core_dependency()
+    yield dependency
+
+
+@pytest.fixture
+def csharp_dependency_fixture():
+    dependency = make_csharp_dependency()
+    yield dependency
+
+
+@pytest.fixture
+def ckeditor_dependency_fixture():
+    dependency = make_ckeditor_dependency()
+    yield dependency
+
+
+@pytest.fixture
+def another_project_fixture():
+    dependency = make_another_project_dependency()
+    yield dependency

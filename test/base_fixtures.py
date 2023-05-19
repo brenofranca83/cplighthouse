@@ -3,6 +3,7 @@ from contextlib import nullcontext
 from pathlib import Path
 
 from cplighthouse.core.managers import MiddlewareDispatcher
+from cplighthouse.core.stack_identifiers import Dependency
 
 
 def get_null_context():
@@ -82,3 +83,7 @@ def create_project(folder_path: Path, files: dict):
     for file_name, file_content in files.items():
         create_file(folder_path / file_name, file_content)
     return folder_path
+
+
+def make_dependency(name, version=""):
+    return Dependency(name=name, version=version)

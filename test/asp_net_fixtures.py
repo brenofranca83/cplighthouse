@@ -1,4 +1,4 @@
-from test.base_fixtures import get_empty_middleware_dispatcher
+from test.base_fixtures import get_empty_middleware_dispatcher, make_dependency
 
 from cplighthouse.plugins.asp_net_identifier import ASPNetIdentifierPlugin
 
@@ -217,3 +217,19 @@ def make_asp_net_project_with_project_reference_dependency_file_content(
 def get_asp_net_identifier():
     middleware = get_empty_middleware_dispatcher()
     return ASPNetIdentifierPlugin(middleware)
+
+
+def make_asp_net_core_dependency():
+    return make_dependency("NSwag.AspNetCore", "13.18.0")
+
+
+def make_csharp_dependency():
+    return make_dependency("Microsoft.CSharp")
+
+
+def make_ckeditor_dependency():
+    return make_dependency("CKEditor.NET", "3.6.6.2")
+
+
+def make_another_project_dependency():
+    return make_dependency("another_project")
