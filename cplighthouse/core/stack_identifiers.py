@@ -36,6 +36,13 @@ class ProjectMetadata:
     def to_dict(self):
         return asdict(self)
 
+    @staticmethod
+    def list_to_dict(project_list: List["ProjectMetadata"]) -> dict:
+        projects_dict = defaultdict(list)
+        for project in project_list:
+            projects_dict[project.type].append(project.to_dict())
+        return projects_dict
+
 
 class IdentificationProcessPlugin(ABC):
     @abstractmethod
@@ -169,6 +176,5 @@ class IdentifierPlugin(ABC):
 
     def identify_stack_and_cache(self, folder: str, projects_dict: defaultdict):
         projects_list = self.identify_stack(folder)
-        projects = [asdict(project) for project in projects_list]
         if projects_list:
-            projects_dict[self.project_type].extend(projects)
+            projects_dict[self.project_type].extend(projects_list)
