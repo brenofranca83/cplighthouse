@@ -45,7 +45,7 @@ class ProjectMetadata:
 
 
 def flatten(string: str):
-    return string.lower().strip("-_ ")
+    return string.lower().replace("_", "").replace("-", "").replace(" ", "")
 
 
 class Plugin(ABC):
