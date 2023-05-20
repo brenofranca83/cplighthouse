@@ -1,3 +1,11 @@
+def test_angular_plugin_name(angular_identifier):
+    # when
+    expected = "angular"
+    plugin_name = angular_identifier.plugin_name
+    # then
+    assert expected == plugin_name
+
+
 def test_package_json_should_return_1_stack(
     angular_project_with_13_src_files_fixture,
     angular_identifier,

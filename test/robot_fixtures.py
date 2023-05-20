@@ -12,7 +12,7 @@ def create_simple_project_in_folder(project: str, folder: str = None):
     result_folder = None
     project_folder = create_test_data_folder(folder)
     match project:
-        case "asp_net":
+        case "aspnet":
             result_folder = (
                 make_asp_net_project_with_3_cs_files_and_package_reference_csproj(
                     project_folder

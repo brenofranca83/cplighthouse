@@ -44,7 +44,74 @@ class ProjectMetadata:
         return projects_dict
 
 
-class IdentificationProcessPlugin(ABC):
+def flatten(string: str):
+    return string.lower().strip("-_ ")
+
+
+class Plugin(ABC):
+    def __init__(self):
+        self.plugin_name = self._get_plugin_name()
+
+    def _get_plugin_name(self):
+        base_classes_names = self._get_base_classes_names()
+        plugin_name = flatten(self.__class__.__name__)
+        for name in base_classes_names:
+            plugin_name = plugin_name.replace(name, "")
+        return plugin_name
+
+    def _get_base_classes_names(self):
+        self_name = flatten(self.__class__.__name__)
+        object_name = "object"
+        names_to_remove = {self_name, object_name}
+        classes_names = [
+            flatten(cls.__name__)
+            for cls in self.__class__.__mro__
+            if flatten(cls.__name__) not in names_to_remove
+        ]
+        return classes_names
+
+
+class IdentifierPlugin(Plugin):
+    """
+    Abstract class that implements the base logic to plugins that identify a specific
+    technology stack. Plugins must provide implementation for
+    """
+
+    def __init__(self, dispatcher):
+        """
+        Constructor that receives a MiddlewareDispatcher object
+        @param dispatcher:
+        @return:
+        """
+        super().__init__()
+        self.dispatcher = dispatcher
+
+    @abstractmethod
+    def identify_specific_stack(self, folder: str) -> List[ProjectMetadata]:
+        """
+        Identify a specific technology stack on a given folder and its subfolders.
+        Implementation should identify all the projects of the specific stack on the
+        given folder. It is expected that it will also scan all the subfolders.
+        It should return a list of dictionaries, where each dictionary represents a
+        project and its metadata.
+        @param folder:
+        @return:
+        """
+
+    def identify_stack(self, folder: str) -> List[ProjectMetadata]:
+        """
+        Identify a specific technology stack on a given folder and its subfolders
+        @param folder:
+        @return:
+        """
+        projects_list = []
+        for project in self.identify_specific_stack(folder):
+            projects_list.append(project)
+            self.dispatcher.project_identified(project)
+        return projects_list
+
+
+class IdentificationProcessPlugin(Plugin):
     @abstractmethod
     def process_started(self, manager_obj: ContextManager, resources: dict):
         """
@@ -66,7 +133,7 @@ class IdentificationProcessPlugin(ABC):
     @abstractmethod
     def stack_identification_started(
         self,
-        identifier_function,
+        identifier_function: IdentifierPlugin,
         context_manager_obj: ContextManager,
         resources: dict,
     ):
@@ -82,7 +149,7 @@ class IdentificationProcessPlugin(ABC):
     @abstractmethod
     def stack_identification_ended(
         self,
-        identifier_function,
+        identifier_function: IdentifierPlugin,
         context_manager_obj: ContextManager,
         resources: dict,
     ):
@@ -109,72 +176,3 @@ class IdentificationProcessPlugin(ABC):
         @param resources:
         @return:
         """
-
-
-class IdentifierPlugin(ABC):
-    """
-    Abstract class that implements the base logic to plugins that identify a specific
-    technology stack. Plugins must provide implementation for
-    """
-
-    def __init__(self, dispatcher):
-        """
-        Constructor that receives a MiddlewareDispatcher object
-        @param dispatcher:
-        @return:
-        """
-        self.dispatcher = dispatcher
-
-    @property
-    def project_type(self) -> str:
-        """
-        This property is a textual representation of the name of
-        the stack to be identified. It can be used to identify the
-        stack by the middlewares.
-        @return: the name of the stack to be identified
-        """
-        error_msg = (
-            "IdentifierPlugin subclasses must implement "
-            "get_project_type() to return a non-empty string"
-        )
-        project_str = self.get_project_type()
-        if not project_str or not isinstance(project_str, str):
-            raise ValueError(error_msg)
-        return project_str
-
-    @abstractmethod
-    def get_project_type(self) -> str:
-        """
-        Implementation must return a non-empty string that represents the name of the
-        stack to be identified
-        @return:
-        """
-
-    @abstractmethod
-    def identify_specific_stack(self, folder: str) -> List[ProjectMetadata]:
-        """
-        Identify a specific technology stack on a given folder and its subfolders.
-        Implementation should identify all the projects of the specific stack on the
-        given folder. It is expected that it will also scan all the subfolders.
-        It should return a list of dictionaries, where each dictionary represents a
-        project and its metadata.
-        @param folder:
-        @return:
-        """
-
-    def identify_stack(self, folder: str) -> List[ProjectMetadata]:
-        """
-        Identify a specific technology stack on a given folder and its subfolders
-        @param folder:
-        @return:
-        """
-        projects_list = []
-        for project in self.identify_specific_stack(folder):
-            projects_list.append(project)
-            self.dispatcher.project_identified(project)
-        return projects_list
-
-    def identify_stack_and_cache(self, folder: str, projects_dict: defaultdict):
-        projects_list = self.identify_stack(folder)
-        if projects_list:
-            projects_dict[self.project_type].extend(projects_list)

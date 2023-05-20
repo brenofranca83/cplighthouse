@@ -10,9 +10,6 @@ from cplighthouse.core.stack_identifiers import (
 
 
 class ASPNetIdentifierPlugin(IdentifierPlugin):
-    def get_project_type(self) -> str:
-        return "asp_net"
-
     def identify_specific_stack(self, folder: str) -> List[ProjectMetadata]:
         """
         iteratively identify ASP.NET core projects in a folder
@@ -23,7 +20,7 @@ class ASPNetIdentifierPlugin(IdentifierPlugin):
         for path in folder_path.rglob("*.csproj"):
             csproj_content = path.read_text(encoding="UTF-8")
             metadata = ProjectMetadata(
-                type=self.get_project_type(),
+                type=self.plugin_name,
                 name=path.name,
                 path=path,
                 dependencies=self.extract_asp_net_dependencies(csproj_content),

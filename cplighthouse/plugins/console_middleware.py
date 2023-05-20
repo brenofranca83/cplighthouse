@@ -4,6 +4,7 @@ from rich.progress import Progress
 
 from cplighthouse.core.stack_identifiers import (
     IdentificationProcessPlugin,
+    IdentifierPlugin,
     ProjectMetadata,
 )
 
@@ -27,13 +28,13 @@ class ConsoleTracker(IdentificationProcessPlugin):
 
     def stack_identification_started(
         self,
-        identifier_function,
+        identifier_function: IdentifierPlugin,
         context_manager_obj: Progress,
         resources: dict,
     ):
         if isinstance(context_manager_obj, Progress):
-            task_str = f"[green]Processing {identifier_function.project_type} stack"
-            task_key = identifier_function.project_type
+            task_str = f"[green]Processing {identifier_function.plugin_name} stack"
+            task_key = identifier_function.plugin_name
 
             processing_stacks_task = context_manager_obj.add_task(task_str, total=None)
             tracker_resources = resources[self.name]
@@ -41,12 +42,12 @@ class ConsoleTracker(IdentificationProcessPlugin):
 
     def stack_identification_ended(
         self,
-        identifier_function,
+        identifier_function: IdentifierPlugin,
         context_manager_obj: Progress,
         resources: dict,
     ):
         if isinstance(context_manager_obj, Progress):
-            task_key = identifier_function.project_type
+            task_key = identifier_function.plugin_name
             tracker_resources = resources[self.name]
             processing_stacks_task = tracker_resources[task_key]
             context_manager_obj.update(processing_stacks_task, completed=100.0)

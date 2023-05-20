@@ -119,9 +119,6 @@ class AngularWorkspace:
 
 
 class AngularIdentifierPlugin(IdentifierPlugin):
-    def get_project_type(self) -> str:
-        return "angular"
-
     def identify_specific_stack(self, folder: str) -> List[ProjectMetadata]:
         """
         recursively identify angular projects in a folder
@@ -136,7 +133,7 @@ class AngularIdentifierPlugin(IdentifierPlugin):
                 source_files.extend(angular_nested_project.source_files)
             dependency_list = package_json.get_dependency_list()
             project = ProjectMetadata(
-                type="angular",
+                type=self.plugin_name,
                 name=package_json.name,
                 path=package_json.path,
                 dependencies=dependency_list,
