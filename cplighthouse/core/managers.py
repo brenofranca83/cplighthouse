@@ -1,4 +1,5 @@
 import importlib
+import inspect
 import pkgutil
 from collections import defaultdict
 from contextlib import nullcontext
@@ -78,14 +79,14 @@ class PluginManager:
             module = importlib.import_module(module_name)
             for name in dir(module):
                 obj = getattr(module, name)
-                if self._obj_is_strictly_a_subclass(obj):
+                if self._obj_is_strictly_a_concrete_subclass(obj):
                     self.plugins.append(obj)
 
-    def _obj_is_strictly_a_subclass(self, obj):
+    def _obj_is_strictly_a_concrete_subclass(self, obj):
         all_conditions = (
             isinstance(obj, type)
             and issubclass(obj, self.plugin_base_class)
-            and obj is not self.plugin_base_class
+            and inspect.isabstract(obj) is False
         )
         return all_conditions
 
