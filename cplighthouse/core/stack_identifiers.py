@@ -25,6 +25,15 @@ class Dependency:
         return dependencies_set
 
 
+@dataclass(frozen=True, eq=True)
+class ProjectType:
+    name: str
+    version: str
+    metadata_file_extensions: List[str] = None
+    metadata_file_names: List[str] = None
+    source_file_patterns: List[str] = None
+
+
 @dataclass
 class ProjectMetadata:
     type: str
@@ -85,6 +94,14 @@ class IdentifierPlugin(Plugin):
         """
         super().__init__()
         self.dispatcher = dispatcher
+
+    @staticmethod
+    @abstractmethod
+    def get_project_type() -> ProjectType:
+        """
+        Returns the project type that the plugin identifies
+        @return:
+        """
 
     @abstractmethod
     def identify_specific_stack(self, folder: str) -> List[ProjectMetadata]:

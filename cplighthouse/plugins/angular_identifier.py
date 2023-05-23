@@ -7,6 +7,7 @@ from cplighthouse.core.stack_identifiers import (
     Dependency,
     IdentifierPlugin,
     ProjectMetadata,
+    ProjectType,
 )
 
 PATHS_TO_AVOID = ["node_modules", ".git", ".angular"]
@@ -119,6 +120,22 @@ class AngularWorkspace:
 
 
 class AngularIdentifierPlugin(IdentifierPlugin):
+    @staticmethod
+    def get_project_type() -> ProjectType:
+        return ProjectType(
+            name="angular",
+            version=">=6,^16",
+            metadata_file_names=[
+                "package.json",
+                "angular.json",
+            ],
+            source_file_patterns=[
+                "ts",
+                "css",
+                "html",
+            ],
+        )
+
     def identify_specific_stack(self, folder: str) -> List[ProjectMetadata]:
         """
         recursively identify angular projects in a folder

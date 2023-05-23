@@ -6,10 +6,29 @@ from cplighthouse.core.stack_identifiers import (
     Dependency,
     IdentifierPlugin,
     ProjectMetadata,
+    ProjectType,
 )
 
 
 class ASPNetIdentifierPlugin(IdentifierPlugin):
+    @staticmethod
+    def get_project_type() -> ProjectType:
+        return ProjectType(
+            name="aspnet",
+            version="^8",
+            metadata_file_extensions=["csproj"],
+            source_file_patterns=[
+                "cs",
+                "css",
+                "htm",
+                "html",
+                "xhtml",
+                "cshtml",
+                "asp",
+                "aspx",
+            ],
+        )
+
     def identify_specific_stack(self, folder: str) -> List[ProjectMetadata]:
         """
         iteratively identify ASP.NET core projects in a folder
