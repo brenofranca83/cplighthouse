@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import List
+from typing import Generator, List
 from xml.dom.minidom import Element, Text, parseString
 
 from cplighthouse.core.stack_identifiers import (
@@ -29,24 +29,24 @@ class ASPNetIdentifierPlugin(IdentifierPlugin):
             ],
         )
 
-    def identify_specific_stack(self, folder: str) -> List[ProjectMetadata]:
+    def identify_specific_stack(
+        self, folder: str
+    ) -> Generator[ProjectMetadata, None, None]:
         """
         iteratively identify ASP.NET core projects in a folder
         """
-        projects_list = []
         folder_path = Path(folder)
 
         for path in folder_path.rglob("*.csproj"):
             csproj_content = path.read_text(encoding="UTF-8")
-            metadata = ProjectMetadata(
+            project = ProjectMetadata(
                 type=self.plugin_name,
                 name=path.name,
                 path=path,
                 dependencies=self.extract_asp_net_dependencies(csproj_content),
                 source_files=self.get_csproj_files(path),
             )
-            projects_list.append(metadata)
-        return projects_list
+            yield project
 
     def extract_asp_net_dependencies(self, csproj_content) -> List[Dependency]:
         packages = []

@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from collections import defaultdict
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import ContextManager, List, Set
+from typing import ContextManager, Generator, List, Set
 
 
 @dataclass(frozen=True, eq=True)
@@ -104,7 +104,9 @@ class IdentifierPlugin(Plugin):
         """
 
     @abstractmethod
-    def identify_specific_stack(self, folder: str) -> List[ProjectMetadata]:
+    def identify_specific_stack(
+        self, folder: str
+    ) -> Generator[ProjectMetadata, None, None]:
         """
         Identify a specific technology stack on a given folder and its subfolders.
         Implementation should identify all the projects of the specific stack on the

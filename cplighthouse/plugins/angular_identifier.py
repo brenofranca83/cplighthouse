@@ -136,11 +136,12 @@ class AngularIdentifierPlugin(IdentifierPlugin):
             ],
         )
 
-    def identify_specific_stack(self, folder: str) -> List[ProjectMetadata]:
+    def identify_specific_stack(
+        self, folder: str
+    ) -> Generator[ProjectMetadata, None, None]:
         """
         recursively identify angular projects in a folder
         """
-        projects_list = []
         folder_path = Path(folder)
 
         for package_json in self.get_all_angular_package_json_files(folder_path):
@@ -156,8 +157,7 @@ class AngularIdentifierPlugin(IdentifierPlugin):
                 dependencies=dependency_list,
                 source_files=source_files,
             )
-            projects_list.append(project)
-        return projects_list
+            yield project
 
     def get_all_package_json_files(
         self, directory: Path
