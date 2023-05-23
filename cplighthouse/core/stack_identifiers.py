@@ -57,7 +57,7 @@ def flatten(string: str):
     return string.lower().replace("_", "").replace("-", "").replace(" ", "")
 
 
-class Plugin(ABC):
+class Plugin(ABC):  # noqa: B024
     def __init__(self):
         self.plugin_name = self._get_plugin_name()
 
