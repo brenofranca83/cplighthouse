@@ -176,4 +176,6 @@ output.xml
 report.html
 selenium-screenshot-*.png
 
+# cplighthouse
+data.json
 # End of https://www.toptal.com/developers/gitignore/api/python,robotframework
