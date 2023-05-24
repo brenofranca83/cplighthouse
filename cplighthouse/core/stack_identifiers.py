@@ -33,23 +33,29 @@ class ProjectType:
     metadata_file_names: List[str] = None
     source_file_patterns: List[str] = None
 
+    def get_id(self):
+        return f"{self.name} {self.version}"
+
 
 @dataclass
-class ProjectMetadata:
-    type: str
+class ProjectData:
     name: str
     path: Path
     dependencies: List[Dependency]
     source_files: List[Path]
 
-    def to_dict(self):
-        return asdict(self)
+
+@dataclass
+class ProjectMetadata:
+    project_type: ProjectType
+    project_data: ProjectData
 
     @staticmethod
     def list_to_dict(project_list: List["ProjectMetadata"]) -> dict:
         projects_dict = defaultdict(list)
         for project in project_list:
-            projects_dict[project.type].append(project.to_dict())
+            data = asdict(project.project_data)
+            projects_dict[project.project_type.get_id()].append(data)
         return projects_dict
 
 
@@ -97,13 +103,13 @@ class IdentifierPlugin(Plugin):
     @abstractmethod
     def identify_specific_stack(
         self, folder: str
-    ) -> Generator[ProjectMetadata, None, None]:
+    ) -> Generator[ProjectData, None, None]:
         """
         Identify a specific technology stack on a given folder and its subfolders.
         Implementation should identify all the projects of the specific stack on the
         given folder. It is expected that it will also scan all the subfolders.
         It should return a list of dictionaries, where each dictionary represents a
-        project and its metadata.
+        project and its data.
         @param folder:
         @return:
         """
@@ -115,9 +121,17 @@ class IdentifierPlugin(Plugin):
         @return:
         """
         projects_list = []
-        for project in self.identify_specific_stack(folder):
-            projects_list.append(project)
+        for metadata in self.identify_stack_metadata(folder):
+            projects_list.append(metadata)
         return projects_list
+
+    def identify_stack_metadata(
+        self, folder: str
+    ) -> Generator[ProjectMetadata, None, None]:
+        for project in self.identify_specific_stack(folder):
+            project_type = self.get_project_type()
+            metadata = ProjectMetadata(project_type=project_type, project_data=project)
+            yield metadata
 
 
 class IdentificationProcessPlugin(Plugin):

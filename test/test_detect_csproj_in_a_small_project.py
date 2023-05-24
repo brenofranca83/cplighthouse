@@ -39,7 +39,7 @@ def test_package_reference_dependency_should_detect_the_correct_stack(
         simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
     )
     # then
-    assert project.type == "aspnet"
+    assert project.project_type.name == "aspnet"
 
 
 def test_package_reference_dependency_should_detect_3_cs_files(
@@ -51,7 +51,7 @@ def test_package_reference_dependency_should_detect_3_cs_files(
         simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
     )
     # then
-    assert len(project.source_files) == 3
+    assert len(project.project_data.source_files) == 3
 
 
 def test_package_reference_dependency_should_detect_dependency(
@@ -64,7 +64,7 @@ def test_package_reference_dependency_should_detect_dependency(
         simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
     )
     # then
-    assert asp_net_core_dependency_fixture in project.dependencies
+    assert asp_net_core_dependency_fixture in project.project_data.dependencies
 
 
 def test_package_reference_dependency_nested_files_should_detect_3_cs_files(
@@ -76,7 +76,7 @@ def test_package_reference_dependency_nested_files_should_detect_3_cs_files(
         simple_asp_net_project_with_3_nested_cs_files_fixture
     )
     # then
-    assert len(project.source_files) == 3
+    assert len(project.project_data.source_files) == 3
 
 
 def test_reference_dependency_should_detect_dependency_without_version(
@@ -89,7 +89,7 @@ def test_reference_dependency_should_detect_dependency_without_version(
         simple_asp_net_project_with_3_cs_files_and_reference_fixture
     )
     # then
-    assert csharp_dependency_fixture in project.dependencies
+    assert csharp_dependency_fixture in project.project_data.dependencies
 
 
 def test_reference_dependency_should_detect_dependency_with_version(
@@ -102,7 +102,7 @@ def test_reference_dependency_should_detect_dependency_with_version(
         simple_asp_net_project_with_3_cs_files_and_reference_fixture
     )
     # then
-    assert ckeditor_dependency_fixture in project.dependencies
+    assert ckeditor_dependency_fixture in project.project_data.dependencies
 
 
 def test_project_reference_dependency_should_detect_dependency_without_version(
@@ -115,4 +115,4 @@ def test_project_reference_dependency_should_detect_dependency_without_version(
         simple_asp_net_project_with_3_cs_files_and_project_reference_fixture
     )
     # then
-    assert another_project_fixture in project.dependencies
+    assert another_project_fixture in project.project_data.dependencies

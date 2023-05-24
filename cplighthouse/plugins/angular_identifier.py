@@ -6,7 +6,7 @@ from typing import Dict, Generator, List, Set
 from cplighthouse.core.stack_identifiers import (
     Dependency,
     IdentifierPlugin,
-    ProjectMetadata,
+    ProjectData,
     ProjectType,
 )
 
@@ -138,7 +138,7 @@ class AngularIdentifierPlugin(IdentifierPlugin):
 
     def identify_specific_stack(
         self, folder: str
-    ) -> Generator[ProjectMetadata, None, None]:
+    ) -> Generator[ProjectData, None, None]:
         """
         recursively identify angular projects in a folder
         """
@@ -150,8 +150,8 @@ class AngularIdentifierPlugin(IdentifierPlugin):
             for angular_nested_project in angular_workspace.projects:
                 source_files.extend(angular_nested_project.source_files)
             dependency_list = package_json.get_dependency_list()
-            project = ProjectMetadata(
-                type=self.get_project_type().name,
+
+            project = ProjectData(
                 name=package_json.name,
                 path=package_json.path,
                 dependencies=dependency_list,

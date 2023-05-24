@@ -39,7 +39,7 @@ def test_package_json_should_detect_the_correct_stack(
         angular_project_with_13_src_files_fixture
     )
     # then
-    assert project.type == "angular"
+    assert project.project_type.name == "angular"
 
 
 def test_package_json_should_detect_13_source_files(
@@ -51,7 +51,7 @@ def test_package_json_should_detect_13_source_files(
         angular_project_with_13_src_files_fixture
     )
     # then
-    assert len(project.source_files) == 13
+    assert len(project.project_data.source_files) == 13
 
 
 def test_package_json_should_detect_a_specific_dependency(
@@ -64,7 +64,7 @@ def test_package_json_should_detect_a_specific_dependency(
         angular_project_with_13_src_files_fixture
     )
     # then
-    assert rxjs_dependency_fixture in project.dependencies
+    assert rxjs_dependency_fixture in project.project_data.dependencies
 
 
 def test_package_json_should_detect_26_source_files(
@@ -76,8 +76,8 @@ def test_package_json_should_detect_26_source_files(
         two_angular_project_with_26_src_files_fixture
     )
     # then
-    list1 = project1.source_files
-    list2 = project2.source_files
+    list1 = project1.project_data.source_files
+    list2 = project2.project_data.source_files
     whole_list = list1 + list2
     assert len(whole_list) == 26
 
@@ -91,7 +91,7 @@ def test_package_json_should_detect_22_dependencies(
         angular_project_with_13_src_files_fixture
     )
     # then
-    assert len(project.dependencies) == 22
+    assert len(project.project_data.dependencies) == 22
 
 
 def test_package_json_should_detect_13_src_files_even_with_node_modules(
@@ -103,7 +103,7 @@ def test_package_json_should_detect_13_src_files_even_with_node_modules(
         angular_project_with_node_modules_fixture
     )
     # then
-    assert len(project.source_files) == 13
+    assert len(project.project_data.source_files) == 13
 
 
 def test_other_package_json_should_not_detect_angular(

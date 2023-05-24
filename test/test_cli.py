@@ -89,5 +89,6 @@ def test_identify_stack_command_with_json_output(
 def extract_tech_stack_results_from_json(project_stack, json_path):
     with open(json_path, "r", encoding="UTF-8") as json_file:
         json_dict = json.load(json_file)
-    dependencies = json_dict[project_stack]
-    return dependencies
+    for stack_key, stack_value in json_dict.items():
+        if project_stack in stack_key:
+            return stack_value

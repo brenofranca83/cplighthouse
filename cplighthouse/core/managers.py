@@ -149,12 +149,12 @@ class IdentifierPluginFactory:
 
     def _decorate_plugins_identify_specific_stack(self):
         for plugin in self.plugin_manager.plugins:
-            plugin.identify_specific_stack = self._identify_specific_stack_decorator(
-                plugin.identify_specific_stack, self.middleware_dispatcher
+            plugin.identify_stack_metadata = self._identify_stack_metadata_decorator(
+                plugin.identify_stack_metadata, self.middleware_dispatcher
             )
 
     @staticmethod
-    def _identify_specific_stack_decorator(
+    def _identify_stack_metadata_decorator(
         generator_function, dispatcher: MiddlewareDispatcher
     ):
         def generator_wrapper(folder):

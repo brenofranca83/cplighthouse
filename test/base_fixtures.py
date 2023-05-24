@@ -2,7 +2,7 @@ import shutil
 from contextlib import nullcontext
 from pathlib import Path
 
-from cplighthouse.core.stack_identifiers import Dependency, ProjectMetadata
+from cplighthouse.core.stack_identifiers import Dependency
 
 
 def get_null_context():
@@ -56,14 +56,7 @@ def create_test_data_folder(folder: str) -> Path:
 
 
 def get_list_of_tech_stack_types(stacks):
-    stack_type_list = []
-    stacks_dict = ProjectMetadata.list_to_dict(stacks)
-    for stack_name, projects in stacks_dict.items():
-        number_of_projects = len(projects)
-        stack_name_list = [
-            stack_name,
-        ]
-        stack_type_list.extend(number_of_projects * stack_name_list)
+    stack_type_list = [metadata.project_type.name for metadata in stacks]
     return stack_type_list
 
 

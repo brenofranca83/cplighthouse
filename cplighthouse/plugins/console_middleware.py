@@ -62,7 +62,7 @@ class ConsoleTracker(IdentificationProcessPlugin):
         resources: dict,
     ):
         if isinstance(context_manager_obj, Progress):
-            project_type = project.type
+            project_type = project.project_type.name
             tracker_resources = resources[self.name]
             processing_stacks_task = tracker_resources[project_type]
             context_manager_obj.update(processing_stacks_task, advance=1.0)
