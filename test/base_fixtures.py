@@ -2,16 +2,11 @@ import shutil
 from contextlib import nullcontext
 from pathlib import Path
 
-from cplighthouse.core.managers import MiddlewareDispatcher
 from cplighthouse.core.stack_identifiers import Dependency, ProjectMetadata
 
 
 def get_null_context():
     return nullcontext()
-
-
-def get_empty_middleware_dispatcher():
-    return MiddlewareDispatcher()
 
 
 def get_fixture_data_path():

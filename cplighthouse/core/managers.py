@@ -134,7 +134,8 @@ class IdentifierPluginFactory:
 
         self.plugin_manager = PluginManager(IdentifierPlugin)
         self.plugin_manager.discover_plugins()
-        self.plugin_manager.load_plugins(self.middleware_dispatcher)
+        self.plugin_manager.load_plugins()
+        self._decorate_plugins_identify_specific_stack()
 
     def get_plugins(self):
         """
@@ -145,3 +146,20 @@ class IdentifierPluginFactory:
                 self.middleware_dispatcher.stack_identification_started(plugin)
                 yield plugin
                 self.middleware_dispatcher.stack_identification_ended(plugin)
+
+    def _decorate_plugins_identify_specific_stack(self):
+        for plugin in self.plugin_manager.plugins:
+            plugin.identify_specific_stack = self._identify_specific_stack_decorator(
+                plugin.identify_specific_stack, self.middleware_dispatcher
+            )
+
+    @staticmethod
+    def _identify_specific_stack_decorator(
+        generator_function, dispatcher: MiddlewareDispatcher
+    ):
+        def generator_wrapper(folder):
+            for result in generator_function(folder):
+                dispatcher.project_identified(result)
+                yield result
+
+        return generator_wrapper

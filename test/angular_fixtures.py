@@ -1,8 +1,4 @@
-from test.base_fixtures import (
-    create_project,
-    get_empty_middleware_dispatcher,
-    make_dependency,
-)
+from test.base_fixtures import create_project, make_dependency
 
 from cplighthouse.plugins.angular_identifier import AngularIdentifierPlugin
 
@@ -178,8 +174,7 @@ package_json_content_not_angular = r"""
 
 
 def get_angular_identifier():
-    middleware = get_empty_middleware_dispatcher()
-    return AngularIdentifierPlugin(middleware)
+    return AngularIdentifierPlugin()
 
 
 def make_angular_project_with_13_src_files(folder_path):

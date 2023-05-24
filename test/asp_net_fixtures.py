@@ -1,4 +1,4 @@
-from test.base_fixtures import get_empty_middleware_dispatcher, make_dependency
+from test.base_fixtures import make_dependency
 
 from cplighthouse.plugins.asp_net_identifier import ASPNetIdentifierPlugin
 
@@ -215,8 +215,7 @@ def make_asp_net_project_with_project_reference_dependency_file_content(
 
 
 def get_asp_net_identifier():
-    middleware = get_empty_middleware_dispatcher()
-    return ASPNetIdentifierPlugin(middleware)
+    return ASPNetIdentifierPlugin()
 
 
 def make_asp_net_core_dependency():

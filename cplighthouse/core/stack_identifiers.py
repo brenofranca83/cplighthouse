@@ -86,15 +86,6 @@ class IdentifierPlugin(Plugin):
     technology stack. Plugins must provide implementation for
     """
 
-    def __init__(self, dispatcher):
-        """
-        Constructor that receives a MiddlewareDispatcher object
-        @param dispatcher:
-        @return:
-        """
-        super().__init__()
-        self.dispatcher = dispatcher
-
     @staticmethod
     @abstractmethod
     def get_project_type() -> ProjectType:
@@ -126,7 +117,6 @@ class IdentifierPlugin(Plugin):
         projects_list = []
         for project in self.identify_specific_stack(folder):
             projects_list.append(project)
-            self.dispatcher.project_identified(project)
         return projects_list
 
 
