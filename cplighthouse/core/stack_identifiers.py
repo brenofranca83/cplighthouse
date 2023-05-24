@@ -142,14 +142,14 @@ class IdentificationProcessPlugin(Plugin):
     @abstractmethod
     def stack_identification_started(
         self,
-        identifier_function: IdentifierPlugin,
+        plugin: IdentifierPlugin,
         context_manager_obj: ContextManager,
         resources: dict,
     ):
         """
         Callback function that is called when the identification
         process starts for a specific tech stack
-        @param identifier_function:
+        @param plugin:
         @param context_manager_obj:
         @param resources:
         @return:
@@ -158,14 +158,14 @@ class IdentificationProcessPlugin(Plugin):
     @abstractmethod
     def stack_identification_ended(
         self,
-        identifier_function: IdentifierPlugin,
+        plugin: IdentifierPlugin,
         context_manager_obj: ContextManager,
         resources: dict,
     ):
         """
         Callback function that is called when the identification
         process ends for a specific tech stack
-        @param identifier_function:
+        @param plugin:
         @param context_manager_obj:
         @param resources:
         @return:

@@ -151,7 +151,7 @@ class AngularIdentifierPlugin(IdentifierPlugin):
                 source_files.extend(angular_nested_project.source_files)
             dependency_list = package_json.get_dependency_list()
             project = ProjectMetadata(
-                type=self.plugin_name,
+                type=self.get_project_type().name,
                 name=package_json.name,
                 path=package_json.path,
                 dependencies=dependency_list,

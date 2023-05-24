@@ -1,9 +1,9 @@
 def test_aspnet_plugin_name(asp_net_identifier):
     # when
     expected = "aspnet"
-    plugin_name = asp_net_identifier.plugin_name
+    plugin_type = asp_net_identifier.get_project_type()
     # then
-    assert expected == plugin_name
+    assert expected == plugin_type.name
 
 
 # given we have the content of an asp_net description file

@@ -40,7 +40,7 @@ class ASPNetIdentifierPlugin(IdentifierPlugin):
         for path in folder_path.rglob("*.csproj"):
             csproj_content = path.read_text(encoding="UTF-8")
             project = ProjectMetadata(
-                type=self.plugin_name,
+                type=self.get_project_type().name,
                 name=path.name,
                 path=path,
                 dependencies=self.extract_asp_net_dependencies(csproj_content),

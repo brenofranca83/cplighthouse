@@ -1,9 +1,9 @@
 def test_angular_plugin_name(angular_identifier):
     # when
     expected = "angular"
-    plugin_name = angular_identifier.plugin_name
+    plugin_type = angular_identifier.get_project_type()
     # then
-    assert expected == plugin_name
+    assert expected == plugin_type.name
 
 
 def test_package_json_should_return_1_stack(
