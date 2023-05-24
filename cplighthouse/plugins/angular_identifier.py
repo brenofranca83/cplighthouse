@@ -129,7 +129,7 @@ class AngularIdentifierPlugin(IdentifierPlugin):
                 "package.json",
                 "angular.json",
             ],
-            source_file_patterns=[
+            source_file_extensions=[
                 "ts",
                 "css",
                 "html",

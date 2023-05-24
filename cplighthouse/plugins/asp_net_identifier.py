@@ -17,7 +17,7 @@ class ASPNetIdentifierPlugin(IdentifierPlugin):
             name="aspnet",
             version="^8",
             metadata_file_extensions=["csproj"],
-            source_file_patterns=[
+            source_file_extensions=[
                 "cs",
                 "css",
                 "htm",
