@@ -26,6 +26,21 @@ class Dependency:
         return dependencies_set
 
 
+def compile_file_extensions_regex(file_extensions_list):
+    file_extensions = "|".join(file_extensions_list)
+    pattern_str = rf"\.({file_extensions})$"
+    pattern = re.compile(pattern_str, re.IGNORECASE)
+    return pattern
+
+
+def compile_file_names_regex(file_names_list):
+    escaped_filenames = [re.escape(filename) for filename in file_names_list]
+    file_names = "|".join(escaped_filenames)
+    pattern_str = rf"^({file_names})$"
+    pattern = re.compile(pattern_str, re.IGNORECASE)
+    return pattern
+
+
 @dataclass
 class ProjectType:
     name: str
@@ -38,34 +53,19 @@ class ProjectType:
         if bool(self.metadata_file_extensions) == bool(self.metadata_file_names):
             raise ValueError(
                 "metadata_file_extensions and metadata_file_names are mutually "
-                "exclusive you have to pick one of them"
+                "exclusive. you must exclusively pick one of them."
             )
 
         if self.metadata_file_extensions:
-            self.metadata_regex = self._compile_file_extensions_regex(
+            self.metadata_regex = compile_file_extensions_regex(
                 self.metadata_file_extensions
             )
         elif self.metadata_file_names:
-            self.metadata_regex = self._compile_file_names_regex(
-                self.metadata_file_names
-            )
+            self.metadata_regex = compile_file_names_regex(self.metadata_file_names)
 
-        self.source_file_regex = self._compile_file_extensions_regex(
+        self.source_file_regex = compile_file_extensions_regex(
             self.source_file_extensions
         )
-
-    def _compile_file_extensions_regex(self, file_extensions_list):
-        file_extensions = "|".join(file_extensions_list)
-        pattern_str = rf"\.({file_extensions})$"
-        pattern = re.compile(pattern_str, re.IGNORECASE)
-        return pattern
-
-    def _compile_file_names_regex(self, file_names_list):
-        escaped_filenames = [re.escape(filename) for filename in file_names_list]
-        file_names = "|".join(escaped_filenames)
-        pattern_str = rf"^({file_names})$"
-        pattern = re.compile(pattern_str, re.IGNORECASE)
-        return pattern
 
     def get_id(self):
         return f"{self.name} {self.version}"
