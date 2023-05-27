@@ -7,6 +7,7 @@ from .angular_fixtures import (
     make_angular_project_with_node_modules,
     make_generic_project_with_15_files,
     make_generic_project_with_node_modules,
+    make_malformed_example,
     make_rxjs_dependency,
 )
 from .asp_net_fixtures import (
@@ -131,6 +132,12 @@ def other_framework_project_fixture(data_folder_fixture):
 @pytest.fixture
 def other_framework_project_with_node_modules_fixture(data_folder_fixture):
     project_path = make_generic_project_with_node_modules(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def malformed_package_json_fixture(data_folder_fixture):
+    project_path = make_malformed_example(data_folder_fixture)
     yield project_path
 
 

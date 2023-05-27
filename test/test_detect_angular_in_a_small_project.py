@@ -126,3 +126,13 @@ def test_other_package_json_with_node_modules_should_not_detect_angular(
     )
     # then
     assert not stack_list
+
+
+def test_malformed_package_json_should_not_detect_angular(
+    malformed_package_json_fixture,
+    angular_identifier,
+):
+    # when
+    stack_list = angular_identifier.identify_stack(malformed_package_json_fixture)
+    # then
+    assert not stack_list
