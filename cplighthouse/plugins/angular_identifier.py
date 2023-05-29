@@ -24,8 +24,7 @@ dependency_set_factory = Dependency.set_factory_from_dict
 class InfoProvider(ABC):
     def get_id(self) -> str:
         if hasattr(self, "path"):
-            path: Path = getattr(self, "path")
-            return str(path.parent)
+            return str(self.path.parent)
         return ""
 
     def update_info(self, info: dict):
