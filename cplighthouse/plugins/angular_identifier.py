@@ -24,7 +24,6 @@ SOURCE_EXTENSIONS = [".ts", ".js", ".html", ".css"]
 class AngularProject:
     name: str
     sourceRoot: Path = field(default_factory=Path)  # noqa
-    source_files: List[Path] = field(default_factory=list)
 
     @classmethod
     def factory_list(cls, path: Path) -> List["AngularProject"]:
@@ -41,22 +40,8 @@ class AngularProject:
     def factory(cls, angular_json_folder_path, project_dict, project_name):
         source_root_str = project_dict.get("sourceRoot", "")
         source_root = angular_json_folder_path / Path(source_root_str)
-        source_files = cls._get_source_file_paths(source_root)
-        project = cls(
-            name=project_name, sourceRoot=source_root, source_files=source_files
-        )
+        project = cls(name=project_name, sourceRoot=source_root)
         return project
-
-    @classmethod
-    def _get_source_file_paths(cls, source_root: Path) -> List[Path]:
-        source_files = []
-        for path in source_root.iterdir():
-            if path.is_dir() and path.name.lower() not in PATHS_TO_AVOID:
-                paths = cls._get_source_file_paths(path)
-                source_files.extend(paths)
-            elif path.is_file() and path.suffix.lower() in SOURCE_EXTENSIONS:
-                source_files.append(path)
-        return source_files
 
 
 @dataclass
@@ -72,15 +57,8 @@ class AngularWorkspace(BuildInfoProvider):
         angular_workspace = cls(name, path, projects)
         return angular_workspace
 
-    def get_all_source_files(self) -> List[Path]:
-        source_files = []
-        for project in self.projects:
-            source_files.extend(project.source_files)
-        return source_files
-
     def get_info(self) -> dict:
         angular_workspace_dict = {
-            "source_files": self.get_all_source_files(),
             "source_folders": [project.sourceRoot for project in self.projects],
         }
         return angular_workspace_dict
@@ -122,9 +100,13 @@ class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
 
         for metadata_object in self.get_metadata_objects(folder_path):
             for project in self.get_projects_from_metadata(metadata_object):
+                project_type = self.get_project_type()
+                project.populate_source_files(project_type, self.FORBIDDEN_PATHS)
                 yield project
 
-    def get_metadata_objects(self, folder: Path) -> Generator[Any, None, None]:
+    def get_metadata_objects(
+        self, folder: Path
+    ) -> Generator[Any, None, None]:  # TODO deduplicate with get_files()
         for path in folder.iterdir():
             if self.is_metadata_file(path):
                 metadata_object = self.load_metadata_object(path)

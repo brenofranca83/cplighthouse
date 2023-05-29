@@ -6,6 +6,24 @@ from pathlib import Path
 from typing import ContextManager, Generator, List, Set
 
 
+def get_files(
+    root_folder: Path,
+    file_extensions: List[str],
+    forbidden_paths: List[str] = None,
+) -> List[Path]:
+    """recursively get all files with the given extensions in a folder while avoiding forbidden paths"""
+    source_files = []
+    if forbidden_paths is None:
+        forbidden_paths = []
+    for path in root_folder.iterdir():
+        if path.is_dir() and path.name.lower() not in forbidden_paths:
+            paths = get_files(path, file_extensions, forbidden_paths)
+            source_files.extend(paths)
+        elif path.is_file() and path.suffix.lstrip(".").lower() in file_extensions:
+            source_files.append(path)
+    return source_files
+
+
 @dataclass(frozen=True, eq=True)
 class Dependency:
     name: str
@@ -78,6 +96,15 @@ class ProjectData:
     dependencies: List[Dependency]
     source_folders: List[Path]
     source_files: List[Path] = None
+
+    def populate_source_files(
+        self, project_type: ProjectType, forbidden_paths: List[str] = None
+    ):
+        self.source_files = []
+        for folder in self.source_folders:
+            extensions = project_type.source_file_extensions
+            files = get_files(folder, extensions, forbidden_paths)
+            self.source_files.extend(files)
 
 
 @dataclass
