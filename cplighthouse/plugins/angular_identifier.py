@@ -1,19 +1,16 @@
 import json
-import re
-from abc import abstractmethod
 from collections import defaultdict
 from dataclasses import dataclass, field
 from json import JSONDecodeError
 from pathlib import Path
-from typing import Any, Generator, List
+from typing import Generator, List
 
 from cplighthouse.core.build_systems.package_json import PackageJson
 from cplighthouse.core.stack_identifiers import (
     BuildInfoProvider,
-    IdentifierPlugin,
+    FilesAndFoldersIdentifierPlugin,
     ProjectData,
     ProjectType,
-    compile_file_names_regex,
 )
 
 PATHS_TO_AVOID = ["node_modules", ".git", ".angular"]
@@ -62,80 +59,6 @@ class AngularWorkspace(BuildInfoProvider):
             "source_folders": [project.sourceRoot for project in self.projects],
         }
         return angular_workspace_dict
-
-
-class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
-    FORBIDDEN_PATHS = ["node_modules", ".git", ".angular"]
-
-    def __init__(self):
-        super().__init__()
-        self.forbidden_regex = compile_file_names_regex(self.FORBIDDEN_PATHS)
-
-    @abstractmethod
-    def load_metadata_object(self, path: Path) -> Any | None:
-        """
-        load metadata file from a file path or None (either if the file is
-        malformed or target stack is not found after loading the file)
-        @param path:
-        @return:
-        """
-
-    @abstractmethod
-    def get_projects_from_metadata(
-        self, metadata_object: Any
-    ) -> Generator[ProjectData, None, None]:
-        """
-        get an arbitrary number of projects from a metadata file
-        @param metadata_object:
-        @return:
-        """
-
-    def identify_specific_stack(
-        self, folder: str
-    ) -> Generator[ProjectData, None, None]:
-        """
-        identify all projects nested in a folder
-        """
-        folder_path = Path(folder)
-
-        for metadata_object in self.get_metadata_objects(folder_path):
-            for project in self.get_projects_from_metadata(metadata_object):
-                project_type = self.get_project_type()
-                project.populate_source_files(project_type, self.FORBIDDEN_PATHS)
-                yield project
-
-    def get_metadata_objects(
-        self, folder: Path
-    ) -> Generator[Any, None, None]:  # TODO deduplicate with get_files()
-        for path in folder.iterdir():
-            if self.is_metadata_file(path):
-                metadata_object = self.load_metadata_object(path)
-                if metadata_object:
-                    yield metadata_object
-            elif self.is_valid_sub_folder(path):
-                yield from self.get_metadata_objects(path)
-
-    def is_metadata_file(self, path: Path) -> bool:
-        is_metadata_found = False
-        if path.is_file():
-            metadata_pattern = self.get_project_type().metadata_regex
-            name = path.name.lower()
-            regex_result = metadata_pattern.search(name)
-            is_metadata_found = isinstance(regex_result, re.Match)
-        return is_metadata_found
-
-    def is_valid_sub_folder(self, path):
-        if path.is_dir():
-            is_valid = not self.is_forbidden_path(path)
-        else:
-            is_valid = False
-        return is_valid
-
-    def is_forbidden_path(self, path):
-        escaped_name = re.escape(path.name.lower())
-        regex_result = self.forbidden_regex.search(escaped_name)
-        result = isinstance(regex_result, re.Match)
-        return result
 
 
 class AngularIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
