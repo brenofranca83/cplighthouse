@@ -76,7 +76,8 @@ class ProjectData:
     name: str
     path: Path
     dependencies: List[Dependency]
-    source_files: List[Path]
+    source_folders: List[Path]
+    source_files: List[Path] = None
 
 
 @dataclass

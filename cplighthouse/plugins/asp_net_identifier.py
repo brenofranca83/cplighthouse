@@ -43,6 +43,7 @@ class ASPNetIdentifierPlugin(IdentifierPlugin):
                 name=path.name,
                 path=path,
                 dependencies=self.extract_asp_net_dependencies(csproj_content),
+                source_folders=[path.parent],
                 source_files=self.get_csproj_files(path),
             )
             yield project

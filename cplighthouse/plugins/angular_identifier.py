@@ -79,7 +79,10 @@ class AngularWorkspace(BuildInfoProvider):
         return source_files
 
     def get_info(self) -> dict:
-        angular_workspace_dict = {"source_files": self.get_all_source_files()}
+        angular_workspace_dict = {
+            "source_files": self.get_all_source_files(),
+            "source_folders": [project.sourceRoot for project in self.projects],
+        }
         return angular_workspace_dict
 
 
