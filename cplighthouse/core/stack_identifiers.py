@@ -11,7 +11,8 @@ def get_files(
     file_extensions: List[str],
     forbidden_paths: List[str] = None,
 ) -> List[Path]:
-    """recursively get all files with the given extensions in a folder while avoiding forbidden paths"""
+    """recursively get all files with the given extensions in a folder
+    while avoiding forbidden paths"""
     source_files = []
     if forbidden_paths is None:
         forbidden_paths = []
