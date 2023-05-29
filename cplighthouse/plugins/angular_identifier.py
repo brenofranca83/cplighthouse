@@ -1,6 +1,6 @@
 import json
 import re
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections import defaultdict
 from dataclasses import dataclass, field
 from json import JSONDecodeError
@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Dict, Generator, List, Set
 
 from cplighthouse.core.stack_identifiers import (
+    BuildInfoProvider,
     Dependency,
     IdentifierPlugin,
     ProjectData,
@@ -21,24 +22,8 @@ SOURCE_EXTENSIONS = [".ts", ".js", ".html", ".css"]
 dependency_set_factory = Dependency.set_factory_from_dict
 
 
-class InfoProvider(ABC):
-    def get_id(self) -> str:
-        if hasattr(self, "path"):
-            return str(self.path.parent)
-        return ""
-
-    def update_info(self, info: dict):
-        info.update(self.get_info())
-
-    @abstractmethod
-    def get_info(self) -> dict:
-        """
-        a dictionary with the information that the plugin wants to provide
-        """
-
-
 @dataclass
-class PackageJson(InfoProvider):
+class PackageJson(BuildInfoProvider):
     name: str
     version: str
     scripts: dict = field(default_factory=dict)
@@ -143,7 +128,7 @@ class AngularProject:
 
 
 @dataclass
-class AngularWorkspace(InfoProvider):
+class AngularWorkspace(BuildInfoProvider):
     name: str
     path: Path
     projects: List[AngularProject]
@@ -256,7 +241,7 @@ class AngularIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
         )
 
     def get_projects_from_metadata(
-        self, metadata_object: InfoProvider
+        self, metadata_object: BuildInfoProvider
     ) -> Generator[ProjectData, None, None]:
         project_root_folder = metadata_object.get_id()
         project_dict = self.projects[project_root_folder]
@@ -267,7 +252,7 @@ class AngularIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
         except TypeError:
             pass
 
-    def load_metadata_object(self, path: Path) -> InfoProvider | None:
+    def load_metadata_object(self, path: Path) -> BuildInfoProvider | None:
         try:
             if path.name == self.PACKAGE_JSON:
                 metadata_object = self.load_angular_package_json(path)

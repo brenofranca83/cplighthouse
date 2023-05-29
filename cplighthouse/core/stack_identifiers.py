@@ -233,3 +233,19 @@ class IdentificationProcessPlugin(Plugin):
         @param resources:
         @return:
         """
+
+
+class BuildInfoProvider(ABC):
+    def get_id(self) -> str:
+        if hasattr(self, "path"):
+            return str(self.path.parent)
+        return ""
+
+    def update_info(self, info: dict):
+        info.update(self.get_info())
+
+    @abstractmethod
+    def get_info(self) -> dict:
+        """
+        a dictionary with the information that the plugin wants to provide
+        """
