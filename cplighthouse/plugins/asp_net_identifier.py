@@ -3,50 +3,60 @@ from typing import Generator, List
 from xml.dom.minidom import Element, Text, parseString
 
 from cplighthouse.core.stack_identifiers import (
+    BuildInfoProvider,
     Dependency,
-    IdentifierPlugin,
+    FilesAndFoldersIdentifierPlugin,
     ProjectData,
+    ProjectDataBuildProvider,
     ProjectType,
 )
 
 
-class ASPNetIdentifierPlugin(IdentifierPlugin):
+class ASPNetIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
+    NAME, VERSION = "aspnet", "^8"
+    METADATA_EXTENSIONS = ["csproj"]
+    SOURCE_EXTENSIONS = [
+        "cs",
+        "css",
+        "htm",
+        "html",
+        "xhtml",
+        "cshtml",
+        "asp",
+        "aspx",
+    ]
+
     @staticmethod
     def get_project_type() -> ProjectType:
+        cls = ASPNetIdentifierPlugin
         return ProjectType(
-            name="aspnet",
-            version="^8",
-            metadata_file_extensions=["csproj"],
-            source_file_extensions=[
-                "cs",
-                "css",
-                "htm",
-                "html",
-                "xhtml",
-                "cshtml",
-                "asp",
-                "aspx",
-            ],
+            name=cls.NAME,
+            version=cls.VERSION,
+            metadata_file_extensions=cls.METADATA_EXTENSIONS,
+            source_file_extensions=cls.SOURCE_EXTENSIONS,
         )
 
-    def identify_specific_stack(
-        self, folder: str
-    ) -> Generator[ProjectData, None, None]:
-        """
-        iteratively identify ASP.NET core projects in a folder
-        """
-        folder_path = Path(folder)
-
-        for path in folder_path.rglob("*.csproj"):
-            csproj_content = path.read_text(encoding="UTF-8")
-            project = ProjectData(
+    def load_metadata_object(self, path: Path) -> BuildInfoProvider | None:
+        csproj_content = path.read_text(encoding="UTF-8")
+        try:
+            build_object = ProjectDataBuildProvider(
                 name=path.name,
                 path=path,
                 dependencies=self.extract_asp_net_dependencies(csproj_content),
                 source_folders=[path.parent],
-                source_files=self.get_csproj_files(path),
             )
+        except Exception:
+            build_object = None
+        return build_object
+
+    def get_projects_from_metadata(
+        self, metadata_object: BuildInfoProvider
+    ) -> Generator[ProjectData, None, None]:
+        try:
+            project = ProjectData(**metadata_object.get_info())
             yield project
+        except TypeError:
+            pass
 
     def extract_asp_net_dependencies(self, csproj_content) -> List[Dependency]:
         packages = []
@@ -69,16 +79,6 @@ class ASPNetIdentifierPlugin(IdentifierPlugin):
             if item.localName == "ItemGroup":
                 for element in item.childNodes:
                     yield element
-
-    def get_csproj_files(self, csproj_file: Path) -> List[Path]:
-        """
-        get the list of c# files in an ASP.NET Core project
-        """
-        csharp_files = []
-        csproj_folder = csproj_file.parent
-        for path in csproj_folder.rglob("*.cs"):
-            csharp_files.append(path)
-        return csharp_files
 
     def parse_project_reference_element(self, project_reference) -> Dependency:
         project_name = ""

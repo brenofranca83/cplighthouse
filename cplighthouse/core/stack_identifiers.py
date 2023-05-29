@@ -280,6 +280,16 @@ class BuildInfoProvider(ABC):
         """
 
 
+class ProjectDataBuildProvider(ProjectData, BuildInfoProvider):
+    def get_info(self) -> dict:
+        return {
+            "name": self.name,
+            "path": self.path,
+            "dependencies": self.dependencies,
+            "source_folders": self.source_folders,
+        }
+
+
 class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
     FORBIDDEN_PATHS = ["node_modules", ".git", ".angular"]
 
