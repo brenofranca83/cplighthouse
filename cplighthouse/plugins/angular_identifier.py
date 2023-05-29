@@ -13,9 +13,6 @@ from cplighthouse.core.stack_identifiers import (
     ProjectType,
 )
 
-PATHS_TO_AVOID = ["node_modules", ".git", ".angular"]
-SOURCE_EXTENSIONS = [".ts", ".js", ".html", ".css"]
-
 
 @dataclass
 class AngularProject:
