@@ -2,6 +2,8 @@ from test.base_fixtures import make_dependency
 
 from cplighthouse.plugins.asp_net_identifier import ASPNetIdentifierPlugin
 
+from .base_fixtures import create_project
+
 asp_net_package_reference_dependency_file_content = r"""
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
@@ -179,21 +181,13 @@ def make_simple_asp_net_project_with_3_nested_cs_files(folder_path=None):
 
 
 def make_asp_net_project_with_3_cs_files_and_reference_csproj(folder_path):
-    project_files = ["Program01.cs", "Program02.cs", "Program03.cs"]
-    return make_asp_net_project_with_reference_dependency_file_content(
-        project_files, folder_path
-    )
-
-
-def make_asp_net_project_with_reference_dependency_file_content(
-    csharp_files, folder_path
-):
-    csproj_file = "test.csproj"
-    csproj_content = asp_net_reference_dependency_file_content
-
-    return make_asp_net_project_with_empty_source_files(
-        folder_path, csharp_files, csproj_content, csproj_file
-    )
+    project_files = {
+        "test.csproj": asp_net_reference_dependency_file_content,
+        "Program01.cs": None,
+        "Program02.cs": None,
+        "Program03.cs": None,
+    }
+    return create_project(folder_path, project_files)
 
 
 def make_asp_net_project_with_3_cs_files_and_project_reference_csproj(folder_path):
