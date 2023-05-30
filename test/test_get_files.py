@@ -25,6 +25,19 @@ def build_java_project_with_files_to_be_ignored(project_builder):
     return java_project
 
 
+def build_simple_javascript_project(project_builder):
+    java_project = project_builder(
+        {
+            "package.json": None,
+            "src/main/index.html": None,
+            "src/main/index.css": None,
+            "src/main/mycompany/app/App.js": None,
+            "src/test/mycompany/app/AppTest.js": None,
+        }
+    )
+    return java_project
+
+
 def test_should_return_nothing_when_empty_folder(data_folder_fixture):
     # given
     extensions = [".java"]
@@ -81,3 +94,15 @@ def test_should_return_2_files_ignoring_forbidden_paths(
     files = get_files(java_project, extensions, forbidden_paths)
     # then
     assert len(files) == 2
+
+
+def test_should_return_4_files_that_match_all_extensions(
+    project_builder,
+):
+    # given
+    extensions = ["js", ".html", "CSS"]
+    java_project = build_simple_javascript_project(project_builder)
+    # when
+    files = get_files(java_project, extensions)
+    # then
+    assert len(files) == 4
