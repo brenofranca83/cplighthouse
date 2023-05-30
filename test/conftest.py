@@ -177,4 +177,4 @@ def project_builder(data_folder_fixture):
     def build_project(project_files):
         return create_project(data_folder_fixture, project_files)
 
-    return build_project
+    yield build_project
