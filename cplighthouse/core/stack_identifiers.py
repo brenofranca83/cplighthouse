@@ -13,17 +13,17 @@ def get_files(
 ) -> List[Path]:
     """recursively get all files with the given extensions in a folder
     while avoiding forbidden paths"""
-    source_files = []
+    files = []
     extensions = [extension.lstrip(".").lower() for extension in file_extensions]
     if forbidden_paths is None:
         forbidden_paths = []
     for path in root_folder.iterdir():
         if path.is_dir() and path.name.lower() not in forbidden_paths:
             paths = get_files(path, file_extensions, forbidden_paths)
-            source_files.extend(paths)
+            files.extend(paths)
         elif path.is_file() and path.suffix.lstrip(".").lower() in extensions:
-            source_files.append(path)
-    return source_files
+            files.append(path)
+    return files
 
 
 @dataclass(frozen=True, eq=True)
