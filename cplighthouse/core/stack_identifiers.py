@@ -282,12 +282,11 @@ class BuildInfoProvider(ABC):
 
 class ProjectDataBuildProvider(ProjectData, BuildInfoProvider):
     def get_info(self) -> dict:
-        return {
-            "name": self.name,
-            "path": self.path,
-            "dependencies": self.dependencies,
-            "source_folders": self.source_folders,
-        }
+        info = asdict(self)
+        info[
+            "dependencies"
+        ] = self.dependencies  # this preserves dependencies instances
+        return info
 
 
 class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
