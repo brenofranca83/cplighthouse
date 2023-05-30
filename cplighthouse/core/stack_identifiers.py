@@ -14,16 +14,26 @@ def get_files(
     """recursively get all files with the given extensions in a folder
     while avoiding forbidden paths"""
     files = []
+    for file in get_files_generator(root_folder, file_extensions, forbidden_paths):
+        files.append(file)
+    return files
+
+
+def get_files_generator(
+    root_folder: Path,
+    file_extensions: List[str],
+    forbidden_paths: List[str] = None,
+) -> Generator[Path, None, None]:
+    """recursively get all files with the given extensions in a folder
+    while avoiding forbidden paths"""
     extensions = [extension.lstrip(".").lower() for extension in file_extensions]
     if forbidden_paths is None:
         forbidden_paths = []
     for path in root_folder.iterdir():
         if path.is_dir() and path.name not in forbidden_paths:
-            paths = get_files(path, file_extensions, forbidden_paths)
-            files.extend(paths)
+            yield from get_files_generator(path, file_extensions, forbidden_paths)
         elif path.is_file() and path.suffix.lstrip(".").lower() in extensions:
-            files.append(path)
-    return files
+            yield path
 
 
 @dataclass(frozen=True, eq=True)
