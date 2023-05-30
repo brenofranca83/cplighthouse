@@ -58,6 +58,18 @@ def test_should_return_2_files_even_with_dotted_extension(
     assert len(files) == 2
 
 
+def test_should_return_2_files_even_with_uppercase_extension(
+    project_builder,
+):
+    # given
+    extensions = ["JAVA"]
+    java_project = build_simple_java_project(project_builder)
+    # when
+    files = get_files(java_project, extensions)
+    # then
+    assert len(files) == 2
+
+
 def test_should_return_2_files_ignoring_forbidden_paths(
     project_builder,
 ):
