@@ -136,3 +136,18 @@ def test_should_ignore_forbidden_paths_case_sensitive(
     files = get_files(java_project, extensions, forbidden_paths)
     # then
     assert len(files) == 2
+
+
+def test_should_not_ignore_forbidden_paths_with_wrong_case(
+    project_builder,
+):
+    # given
+    extensions = ["java"]
+    forbidden_paths = ["pathtobeignored"]
+    java_project = build_java_project_with_camel_case_path_to_be_ignored(
+        project_builder
+    )
+    # when
+    files = get_files(java_project, extensions, forbidden_paths)
+    # then
+    assert len(files) == 4
