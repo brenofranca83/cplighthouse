@@ -39,11 +39,11 @@ class ASPNetIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
     def load_metadata_object(self, path: Path) -> BuildInfoProvider | None:
         csproj_content = path.read_text(encoding="UTF-8")
         try:
-            build_object = ProjectDataBuildProvider(
+            build_object = CSProj(
                 name=path.name,
                 path=path,
-                dependencies=self.extract_asp_net_dependencies(csproj_content),
                 source_folders=[path.parent],
+                content=csproj_content,
             )
         except Exception:
             build_object = None
@@ -57,6 +57,17 @@ class ASPNetIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
             yield project
         except TypeError:
             pass
+
+
+class CSProj(ProjectDataBuildProvider):
+    def __init__(self, name: str, path: Path, source_folders: List[Path], content: str):
+        dependencies = self.extract_asp_net_dependencies(content)
+        super().__init__(
+            name=name,
+            path=path,
+            dependencies=dependencies,
+            source_folders=source_folders,
+        )
 
     def extract_asp_net_dependencies(self, csproj_content) -> List[Dependency]:
         packages = []
