@@ -12,6 +12,19 @@ def build_simple_java_project(project_builder):
     return java_project
 
 
+def build_java_project_with_files_to_be_ignored(project_builder):
+    java_project = project_builder(
+        {
+            "pom.xml": None,
+            "src/main/java/com/mycompany/app/App.java": None,
+            "src/test/java/com/mycompany/app/AppTest.java": None,
+            "path_to_be_ignored/src/main/java/app/App2.java": None,
+            "path_to_be_ignored/src/test/java/app/AppTest2.java": None,
+        }
+    )
+    return java_project
+
+
 def test_should_return_nothing_when_empty_folder(data_folder_fixture):
     # given
     extensions = [".java"]
@@ -41,5 +54,18 @@ def test_should_return_2_files_even_with_dotted_extension(
     java_project = build_simple_java_project(project_builder)
     # when
     files = get_files(java_project, extensions)
+    # then
+    assert len(files) == 2
+
+
+def test_should_return_2_files_ignoring_forbidden_paths(
+    project_builder,
+):
+    # given
+    extensions = ["java"]
+    forbidden_paths = ["path_to_be_ignored"]
+    java_project = build_java_project_with_files_to_be_ignored(project_builder)
+    # when
+    files = get_files(java_project, extensions, forbidden_paths)
     # then
     assert len(files) == 2
