@@ -11,7 +11,6 @@ from .angular_fixtures import (
     make_rxjs_dependency,
 )
 from .asp_net_fixtures import (
-    asp_net_package_reference_dependency_file_content,
     get_asp_net_identifier,
     make_another_project_dependency,
     make_asp_net_core_dependency,
@@ -36,11 +35,6 @@ def data_folder_fixture():
     fixture_data_folder = create_fixture_data_folder()
     yield fixture_data_folder
     remove_fixture_data_folder()
-
-
-@pytest.fixture
-def asp_net_content_package_reference_fixture():
-    return asp_net_package_reference_dependency_file_content
 
 
 @pytest.fixture
