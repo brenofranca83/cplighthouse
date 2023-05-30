@@ -106,7 +106,9 @@ def test_should_return_2_files_ignoring_forbidden_paths(
         project_builder
     )
     # when
-    files = get_files(java_project, extensions, forbidden_paths)
+    files = get_files(
+        folder=java_project, patterns=extensions, forbidden_paths=forbidden_paths
+    )
     # then
     assert len(files) == 2
 
@@ -133,7 +135,7 @@ def test_should_ignore_forbidden_paths_case_sensitive(
         project_builder
     )
     # when
-    files = get_files(java_project, extensions, forbidden_paths)
+    files = get_files(java_project, extensions, forbidden_paths=forbidden_paths)
     # then
     assert len(files) == 2
 
@@ -148,6 +150,16 @@ def test_should_not_ignore_forbidden_paths_with_wrong_case(
         project_builder
     )
     # when
-    files = get_files(java_project, extensions, forbidden_paths)
+    files = get_files(java_project, extensions, forbidden_paths=forbidden_paths)
     # then
     assert len(files) == 4
+
+
+def test_should_find_exact_file_name(project_builder):
+    # given
+    patterns = ["pom.xml"]
+    java_project = build_simple_java_project(project_builder)
+    # when
+    files = get_files(java_project, patterns, exact_name=True)
+    # then
+    assert len(files) == 1
