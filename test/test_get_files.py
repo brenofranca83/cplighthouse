@@ -1,6 +1,17 @@
 from cplighthouse.core.stack_identifiers import get_files
 
 
+def build_simple_java_project(project_builder):
+    java_project = project_builder(
+        {
+            "pom.xml": None,
+            "src/main/java/com/mycompany/app/App.java": None,
+            "src/test/java/com/mycompany/app/AppTest.java": None,
+        }
+    )
+    return java_project
+
+
 def test_should_return_nothing_when_empty_folder(data_folder_fixture):
     # given
     extensions = [".java"]
@@ -15,13 +26,7 @@ def test_should_return_only_2_files_that_match_with_extension(
 ):
     # given
     extensions = ["java"]
-    java_project = project_builder(
-        {
-            "pom.xml": None,
-            "src/main/java/com/mycompany/app/App.java": None,
-            "src/test/java/com/mycompany/app/AppTest.java": None,
-        }
-    )
+    java_project = build_simple_java_project(project_builder)
     # when
     files = get_files(java_project, extensions)
     # then
@@ -33,13 +38,7 @@ def test_should_return_2_files_even_with_dotted_extension(
 ):
     # given
     extensions = [".java"]
-    java_project = project_builder(
-        {
-            "pom.xml": None,
-            "src/main/java/com/mycompany/app/App.java": None,
-            "src/test/java/com/mycompany/app/AppTest.java": None,
-        }
-    )
+    java_project = build_simple_java_project(project_builder)
     # when
     files = get_files(java_project, extensions)
     # then
