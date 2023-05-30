@@ -5,7 +5,7 @@ from json import JSONDecodeError
 from pathlib import Path
 from typing import Generator, List
 
-from cplighthouse.core.build_systems.package_json import PackageJson
+from cplighthouse.core.build_systems.npm import PackageJson
 from cplighthouse.core.stack_identifiers import (
     BuildInfoProvider,
     FilesAndFoldersIdentifierPlugin,
