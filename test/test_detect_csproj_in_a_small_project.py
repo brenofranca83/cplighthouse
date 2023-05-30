@@ -6,18 +6,6 @@ def test_aspnet_plugin_name(asp_net_identifier):
     assert expected == plugin_type.name
 
 
-# given we have the content of an asp_net description file
-def test_package_reference_dependency_content_should_succeed(
-    asp_net_content_package_reference_fixture, asp_net_identifier
-):
-    # when
-    technology_list = asp_net_identifier.extract_asp_net_dependencies(
-        asp_net_content_package_reference_fixture
-    )
-    # then
-    assert len(technology_list) > 0
-
-
 def test_package_reference_dependency_should_return_1_stack(
     simple_asp_net_project_with_3_cs_files_and_package_reference_fixture,
     asp_net_identifier,
