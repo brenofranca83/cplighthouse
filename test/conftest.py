@@ -24,6 +24,7 @@ from .asp_net_fixtures import (
 )
 from .base_fixtures import (
     create_fixture_data_folder,
+    create_project,
     get_path_from_str,
     remove_fixture_data_folder,
     remove_path,
@@ -169,3 +170,11 @@ def ckeditor_dependency_fixture():
 def another_project_fixture():
     dependency = make_another_project_dependency()
     yield dependency
+
+
+@pytest.fixture
+def project_builder(data_folder_fixture):
+    def build_project(project_files):
+        return create_project(data_folder_fixture, project_files)
+
+    return build_project
