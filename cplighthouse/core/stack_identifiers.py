@@ -18,7 +18,7 @@ def get_files(
     if forbidden_paths is None:
         forbidden_paths = []
     for path in root_folder.iterdir():
-        if path.is_dir() and path.name.lower() not in forbidden_paths:
+        if path.is_dir() and path.name not in forbidden_paths:
             paths = get_files(path, file_extensions, forbidden_paths)
             files.extend(paths)
         elif path.is_file() and path.suffix.lstrip(".").lower() in extensions:

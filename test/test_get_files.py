@@ -12,7 +12,7 @@ def build_simple_java_project(project_builder):
     return java_project
 
 
-def build_java_project_with_files_to_be_ignored(project_builder):
+def build_java_project_with_lower_case_path_to_be_ignored(project_builder):
     java_project = project_builder(
         {
             "pom.xml": None,
@@ -20,6 +20,19 @@ def build_java_project_with_files_to_be_ignored(project_builder):
             "src/test/java/com/mycompany/app/AppTest.java": None,
             "path_to_be_ignored/src/main/java/app/App2.java": None,
             "path_to_be_ignored/src/test/java/app/AppTest2.java": None,
+        }
+    )
+    return java_project
+
+
+def build_java_project_with_camel_case_path_to_be_ignored(project_builder):
+    java_project = project_builder(
+        {
+            "pom.xml": None,
+            "src/main/java/com/mycompany/app/App.java": None,
+            "src/test/java/com/mycompany/app/AppTest.java": None,
+            "PathToBeIgnored/src/main/java/app/App2.java": None,
+            "PathToBeIgnored/src/test/java/app/AppTest2.java": None,
         }
     )
     return java_project
@@ -89,7 +102,9 @@ def test_should_return_2_files_ignoring_forbidden_paths(
     # given
     extensions = ["java"]
     forbidden_paths = ["path_to_be_ignored"]
-    java_project = build_java_project_with_files_to_be_ignored(project_builder)
+    java_project = build_java_project_with_lower_case_path_to_be_ignored(
+        project_builder
+    )
     # when
     files = get_files(java_project, extensions, forbidden_paths)
     # then
@@ -106,3 +121,18 @@ def test_should_return_4_files_that_match_all_extensions(
     files = get_files(java_project, extensions)
     # then
     assert len(files) == 4
+
+
+def test_should_ignore_forbidden_paths_case_sensitive(
+    project_builder,
+):
+    # given
+    extensions = ["java"]
+    forbidden_paths = ["PathToBeIgnored"]
+    java_project = build_java_project_with_camel_case_path_to_be_ignored(
+        project_builder
+    )
+    # when
+    files = get_files(java_project, extensions, forbidden_paths)
+    # then
+    assert len(files) == 2
