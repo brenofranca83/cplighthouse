@@ -1,4 +1,4 @@
-from cplighthouse.core.stack_identifiers import get_files
+from cplighthouse.core.finders import get_files
 
 
 def build_simple_java_project(project_builder):
