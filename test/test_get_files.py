@@ -1,7 +1,7 @@
 from cplighthouse.core.stack_identifiers import get_files
 
 
-def test_empty_folder_java_extension_no_forbidden_path(data_folder_fixture):
+def test_should_return_nothing_when_empty_folder(data_folder_fixture):
     # given
     extensions = [".java"]
     # when
@@ -10,7 +10,7 @@ def test_empty_folder_java_extension_no_forbidden_path(data_folder_fixture):
     assert files == []
 
 
-def test_java_folder_java_extension_no_forbidden_path_should_return_2_files(
+def test_should_return_only_2_files_that_match_with_extension(
     project_builder,
 ):
     # given
