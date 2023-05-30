@@ -138,46 +138,23 @@ asp_net_project_reference_dependency_file_content = r"""<?xml version="1.0" enco
 
 
 def make_asp_net_project_with_3_cs_files_and_package_reference_csproj(folder_path):
-    project_files = ["Program01.cs", "Program02.cs", "Program03.cs"]
-    return make_asp_net_project_with_package_reference_dependency_file_content(
-        project_files, folder_path
-    )
-
-
-def make_asp_net_project_with_package_reference_dependency_file_content(
-    csharp_files, folder_path
-):
-    csproj_file = "test.csproj"
-    csproj_content = asp_net_package_reference_dependency_file_content
-
-    return make_asp_net_project_with_empty_source_files(
-        folder_path, csharp_files, csproj_content, csproj_file
-    )
-
-
-def make_asp_net_project_with_empty_source_files(
-    folder_path, csharp_source_file_name_list, csproj_content, csproj_file
-):
-    csproj_file_path = folder_path / csproj_file
-    csproj_file_path.touch()
-    with open(csproj_file_path, "w", encoding="UTF-8") as file:
-        file.write(csproj_content)
-    for file in csharp_source_file_name_list:
-        file_path = folder_path / file
-        file_path.parent.mkdir(parents=True, exist_ok=True)
-        file_path.touch(exist_ok=True)
-    return folder_path
+    project_files = {
+        "test.csproj": asp_net_package_reference_dependency_file_content,
+        "Program01.cs": None,
+        "Program02.cs": None,
+        "Program03.cs": None,
+    }
+    return create_project(folder_path, project_files)
 
 
 def make_simple_asp_net_project_with_3_nested_cs_files(folder_path=None):
-    project_files = [
-        "folder01/Program01.cs",
-        "folder01/Program02.cs",
-        "folder02/Program03.cs",
-    ]
-    return make_asp_net_project_with_package_reference_dependency_file_content(
-        project_files, folder_path=folder_path
-    )
+    project_files = {
+        "test.csproj": asp_net_package_reference_dependency_file_content,
+        "folder01/Program01.cs": None,
+        "folder01/Program02.cs": None,
+        "folder02/Program03.cs": None,
+    }
+    return create_project(folder_path, project_files)
 
 
 def make_asp_net_project_with_3_cs_files_and_reference_csproj(folder_path):
@@ -191,21 +168,13 @@ def make_asp_net_project_with_3_cs_files_and_reference_csproj(folder_path):
 
 
 def make_asp_net_project_with_3_cs_files_and_project_reference_csproj(folder_path):
-    project_files = ["Program01.cs", "Program02.cs", "Program03.cs"]
-    return make_asp_net_project_with_project_reference_dependency_file_content(
-        project_files, folder_path
-    )
-
-
-def make_asp_net_project_with_project_reference_dependency_file_content(
-    csharp_files, folder_path
-):
-    csproj_file = "test.csproj"
-    csproj_content = asp_net_project_reference_dependency_file_content
-
-    return make_asp_net_project_with_empty_source_files(
-        folder_path, csharp_files, csproj_content, csproj_file
-    )
+    project_files = {
+        "test.csproj": asp_net_project_reference_dependency_file_content,
+        "Program01.cs": None,
+        "Program02.cs": None,
+        "Program03.cs": None,
+    }
+    return create_project(folder_path, project_files)
 
 
 def get_asp_net_identifier():
