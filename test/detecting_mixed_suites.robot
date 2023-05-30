@@ -19,3 +19,8 @@ Test Detect evidence of 1 angular project in root folder and 2 aspnet in subolde
     When The user runs Stack Identification
     Then The folder should have "1" "angular" projects
     And The folder should have "2" "aspnet" projects
+
+Test Detect no evidence of angular in an aspnet root folder
+    Given There is a simple "aspnet" project in "root" folder
+    When The user runs Stack Identification
+    Then The folder should have "0" "angular" project
