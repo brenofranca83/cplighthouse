@@ -1,11 +1,10 @@
-import re
 from abc import ABC, abstractmethod
 from collections import defaultdict
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, ContextManager, Generator, List, Set
 
-from cplighthouse.core.finders import get_paths
+from cplighthouse.core.finders import get_paths_generator
 
 
 @dataclass(frozen=True, eq=True)
@@ -28,21 +27,6 @@ class Dependency:
         return dependencies_set
 
 
-def compile_file_extensions_regex(file_extensions_list):
-    file_extensions = "|".join(file_extensions_list)
-    pattern_str = rf"\.({file_extensions})$"
-    pattern = re.compile(pattern_str, re.IGNORECASE)
-    return pattern
-
-
-def compile_file_names_regex(file_names_list):
-    escaped_filenames = [re.escape(filename) for filename in file_names_list]
-    file_names = "|".join(escaped_filenames)
-    pattern_str = rf"^({file_names})$"
-    pattern = re.compile(pattern_str, re.IGNORECASE)
-    return pattern
-
-
 @dataclass
 class ProjectType:
     name: str
@@ -58,16 +42,39 @@ class ProjectType:
                 "exclusive. you must exclusively pick one of them."
             )
 
-        if self.metadata_file_extensions:
-            self.metadata_regex = compile_file_extensions_regex(
-                self.metadata_file_extensions
+    def metadata_path(
+        self, folder: Path, forbidden_paths: List[str] = None
+    ) -> Generator[Path, None, None]:
+        if self.metadata_file_names:
+            yield from get_paths_generator(
+                folder=folder,
+                patterns=self.metadata_file_names,
+                exact_name=True,
+                forbidden_paths=forbidden_paths,
             )
-        elif self.metadata_file_names:
-            self.metadata_regex = compile_file_names_regex(self.metadata_file_names)
+        else:
+            yield from get_paths_generator(
+                folder=folder,
+                patterns=self.metadata_file_extensions,
+                exact_name=False,
+                forbidden_paths=forbidden_paths,
+            )
 
-        self.source_file_regex = compile_file_extensions_regex(
-            self.source_file_extensions
+    def metadata_path_list(self, folder: Path, forbidden_paths: List[str] = None):
+        return list(self.metadata_path(folder, forbidden_paths))
+
+    def source_paths(
+        self, folder: Path, forbidden_paths: List[str] = None
+    ) -> Generator[Path, None, None]:
+        yield from get_paths_generator(
+            folder=folder,
+            patterns=self.source_file_extensions,
+            exact_name=False,
+            forbidden_paths=forbidden_paths,
         )
+
+    def source_paths_list(self, folder: Path, forbidden_paths: List[str] = None):
+        return list(self.source_paths(folder, forbidden_paths))
 
     def get_id(self):
         return f"{self.name} {self.version}"
@@ -86,14 +93,8 @@ class ProjectData:
     ):
         self.source_files = []
         for folder in self.source_folders:
-            extensions = project_type.source_file_extensions
-            files = get_paths(
-                folder=folder,
-                patterns=extensions,
-                exact_name=False,
-                forbidden_paths=forbidden_paths,
-            )
-            self.source_files.extend(files)
+            for path in project_type.source_paths(folder, forbidden_paths):
+                self.source_files.append(path)
 
 
 @dataclass
@@ -280,10 +281,6 @@ class ProjectDataBuildProvider(ProjectData, BuildInfoProvider):
 class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
     FORBIDDEN_PATHS = ["node_modules", ".git", ".angular"]
 
-    def __init__(self):
-        super().__init__()
-        self.forbidden_regex = compile_file_names_regex(self.FORBIDDEN_PATHS)
-
     @abstractmethod
     def load_metadata_object(self, path: Path) -> Any | None:
         """
@@ -317,35 +314,12 @@ class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
                 project.populate_source_files(project_type, self.FORBIDDEN_PATHS)
                 yield project
 
-    def get_metadata_objects(
-        self, folder: Path
-    ) -> Generator[Any, None, None]:  # TODO deduplicate with get_files()
-        for path in folder.iterdir():
-            if self.is_metadata_file(path):
-                metadata_object = self.load_metadata_object(path)
-                if metadata_object:
-                    yield metadata_object
-            elif self.is_valid_sub_folder(path):
-                yield from self.get_metadata_objects(path)
+    def get_metadata_objects(self, folder: Path) -> Generator[Any, None, None]:
+        for path in self.metadata_path_generator(folder):
+            metadata_object = self.load_metadata_object(path)
+            if metadata_object:
+                yield metadata_object
 
-    def is_metadata_file(self, path: Path) -> bool:
-        is_metadata_found = False
-        if path.is_file():
-            metadata_pattern = self.get_project_type().metadata_regex
-            name = path.name.lower()
-            regex_result = metadata_pattern.search(name)
-            is_metadata_found = isinstance(regex_result, re.Match)
-        return is_metadata_found
-
-    def is_valid_sub_folder(self, path):
-        if path.is_dir():
-            is_valid = not self.is_forbidden_path(path)
-        else:
-            is_valid = False
-        return is_valid
-
-    def is_forbidden_path(self, path):
-        escaped_name = re.escape(path.name.lower())
-        regex_result = self.forbidden_regex.search(escaped_name)
-        result = isinstance(regex_result, re.Match)
-        return result
+    def metadata_path_generator(self, folder: Path) -> Generator[Path, None, None]:
+        project_type = self.get_project_type()
+        yield from project_type.metadata_path(folder, self.FORBIDDEN_PATHS)
