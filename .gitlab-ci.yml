@@ -67,7 +67,9 @@ version_bump:
     - 'exists=`git show-ref refs/heads/main` && if [ -n "$exists" ]; then git branch -D main; fi'
     - git checkout -b main
     - poetry run cz bump --yes # execute auto bump and push to main
+    - TAG=$(echo "v$(poetry run cz version -p)")
     - git push origin main:$CI_COMMIT_REF_NAME
+    - git push origin $TAG
   only:
     refs:
       - main
