@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Callable, Generator, List
 
 
-def get_files(
+def get_paths(
     folder: Path,
     patterns: List[str],
     exact_name: bool = False,
@@ -19,12 +19,12 @@ def get_files(
     @return: a list of files
     """
     files = []
-    for file in get_files_generator(folder, patterns, exact_name, forbidden_paths):
+    for file in get_paths_generator(folder, patterns, exact_name, forbidden_paths):
         files.append(file)
     return files
 
 
-def get_files_generator(
+def get_paths_generator(
     folder: Path,
     patterns: List[str],
     exact_name: bool = False,

@@ -5,7 +5,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, ContextManager, Generator, List, Set
 
-from cplighthouse.core.finders import get_files
+from cplighthouse.core.finders import get_paths
 
 
 @dataclass(frozen=True, eq=True)
@@ -87,7 +87,7 @@ class ProjectData:
         self.source_files = []
         for folder in self.source_folders:
             extensions = project_type.source_file_extensions
-            files = get_files(
+            files = get_paths(
                 folder=folder,
                 patterns=extensions,
                 exact_name=False,
