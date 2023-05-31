@@ -1,3 +1,22 @@
+## v0.2.0 (2023-05-31)
+
+### Fix
+
+- **get_files**: can find exact file names
+
+### Refactor
+
+- **IdentifierPlugin**: get_project_type is now an instance method
+- **FilesAndFoldersIdentifierPlugin**: rewriting load_metadata_object type hint
+- **AngularIdentifierPlugin**: package json load moved to workspace build system
+- **AngularIdentifierPlugin**: moved to angular_identifiers submodule
+- **FilesAndFoldersIdentifierPlugin**: load_metadata_object is now a generator
+- **ASPNetIdentifierPlugin**: identify project using one method
+- **FilesAndFoldersIdentifierPlugin**: path lookup using finders functions
+- **get_files**: renamed to get_paths
+- **get_files**: moved to core finders submodule
+- **get_files**: now implemented by a generator
+
 ## v0.1.0 (2023-05-11)
 
 ### Feat

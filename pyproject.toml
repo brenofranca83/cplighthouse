@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "cplighthouse"
-version = "0.1.0"
+version = "0.2.0"
 description = "a tool to detect technical challenges to continuous practices adoption"
 authors = ["Andre Portela <a220102@dac.unicamp.br>"]
 readme = "README.md"
@@ -28,7 +28,7 @@ profile = "black"
 
 [tool.commitizen]
 name = "cz_conventional_commits"
-version = "0.1.0"
+version = "0.2.0"
 tag_format = "v$major.$minor.$patch$prerelease"
 update_changelog_on_bump = true
 annotated_tags = true
