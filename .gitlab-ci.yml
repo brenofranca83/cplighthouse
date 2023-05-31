@@ -18,8 +18,7 @@ stages:
     - caching
     - lint
     - test
-    - version_bump
-    - publishing
+    - release
 
 cache dependencies:
   stage: caching
@@ -51,8 +50,8 @@ tests:
         coverage_format: cobertura
         path: coverage.xml
 
-version_bump:
-  stage: version_bump
+release:
+  stage: release
   before_script:
     - "which ssh-agent || ( apt-get update -qy && apt-get install openssh-client git -qqy )"
     - eval `ssh-agent -s`
@@ -70,13 +69,6 @@ version_bump:
     - TAG=$(echo "v$(poetry run cz version -p)")
     - git push origin main:$CI_COMMIT_REF_NAME
     - git push origin $TAG
-  only:
-    refs:
-      - main
-
-publishing:
-  stage: publishing
-  script:
     - poetry config repositories.gitlab https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/packages/pypi
     - poetry build
     - poetry publish --repository gitlab -u $PUBLISHING_DEPLOY_USER -p $PUBLISHING_DEPLOY_TOKEN
