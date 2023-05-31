@@ -33,9 +33,7 @@ class ASPNetIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
             source_file_extensions=cls.SOURCE_EXTENSIONS,
         )
 
-    def load_metadata_object(
-        self, path: Path
-    ) -> Generator[ProjectData | None, None, None]:
+    def load_metadata_object(self, path: Path) -> Generator[ProjectData, None, None]:
         csproj_content = path.read_text(encoding="UTF-8")
         build_object = CSProj(
             name=path.name,

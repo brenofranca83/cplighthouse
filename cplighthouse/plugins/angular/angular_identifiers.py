@@ -41,7 +41,7 @@ class AngularIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
 
     def load_metadata_object(
         self, path: Path
-    ) -> Generator[BuildInfoProvider | None, None, None]:
+    ) -> Generator[BuildInfoProvider, None, None]:
         if path.name == self.PACKAGE_JSON:
             metadata_object = AngularPackageJson.factory(path)
         else:

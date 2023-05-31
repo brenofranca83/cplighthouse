@@ -284,7 +284,7 @@ class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
     @abstractmethod
     def load_metadata_object(
         self, path: Path
-    ) -> Generator[BuildInfoProvider | ProjectData | None, None, None]:
+    ) -> Generator[BuildInfoProvider | ProjectData, None, None]:
         """
         load metadata objects from a file path
         @param path:
