@@ -48,3 +48,7 @@ class AngularWorkspace(BuildInfoProvider):
             "source_folders": [project.sourceRoot for project in self.projects],
         }
         return angular_workspace_dict
+
+
+class AngularPackageJsonError(Exception):
+    pass

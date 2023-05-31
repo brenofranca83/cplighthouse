@@ -284,10 +284,9 @@ class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
     @abstractmethod
     def load_metadata_object(
         self, path: Path
-    ) -> BuildInfoProvider | ProjectData | None:
+    ) -> Generator[BuildInfoProvider | ProjectData | None, None, None]:
         """
-        load metadata file from a file path or None (either if the file is
-        malformed or target stack is not found after loading the file)
+        load metadata objects from a file path
         @param path:
         @return:
         """
@@ -311,16 +310,23 @@ class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
         folder_path = Path(folder)
 
         for metadata_object in self.get_metadata_objects(folder_path):
+            yield from self.project_generator(metadata_object)
+
+    def project_generator(self, metadata_object) -> Generator[ProjectData, None, None]:
+        try:
             for project in self.get_projects_from_metadata(metadata_object):
                 project_type = self.get_project_type()
                 project.populate_source_files(project_type, self.FORBIDDEN_PATHS)
                 yield project
+        except Exception:
+            pass
 
     def get_metadata_objects(self, folder: Path) -> Generator[Any, None, None]:
         for path in self.metadata_path_generator(folder):
-            metadata_object = self.load_metadata_object(path)
-            if metadata_object:
-                yield metadata_object
+            try:
+                yield from self.load_metadata_object(path)
+            except Exception:
+                pass
 
     def metadata_path_generator(self, folder: Path) -> Generator[Path, None, None]:
         project_type = self.get_project_type()

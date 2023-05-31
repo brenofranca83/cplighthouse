@@ -1,5 +1,4 @@
 from collections import defaultdict
-from json import JSONDecodeError
 from pathlib import Path
 from typing import Generator
 
@@ -10,7 +9,10 @@ from cplighthouse.core.stack_identifiers import (
     ProjectData,
     ProjectType,
 )
-from cplighthouse.plugins.angular.workspace import AngularWorkspace
+from cplighthouse.plugins.angular.workspace import (
+    AngularPackageJsonError,
+    AngularWorkspace,
+)
 
 
 class AngularIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
@@ -38,25 +40,20 @@ class AngularIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
         project_root_folder = metadata_object.get_id()
         project_dict = self.projects[project_root_folder]
         metadata_object.update_info(project_dict)
-        try:
-            project = ProjectData(**project_dict)
-            yield project
-        except TypeError:
-            pass
+        project = ProjectData(**project_dict)
+        yield project
 
-    def load_metadata_object(self, path: Path) -> BuildInfoProvider | None:
-        try:
-            if path.name == self.PACKAGE_JSON:
-                metadata_object = self.load_angular_package_json(path)
-            else:
-                metadata_object = AngularWorkspace.factory(path)
-        except (JSONDecodeError, KeyError):
-            metadata_object = None
-        return metadata_object
+    def load_metadata_object(
+        self, path: Path
+    ) -> Generator[BuildInfoProvider | None, None, None]:
+        if path.name == self.PACKAGE_JSON:
+            metadata_object = self.load_angular_package_json(path)
+        else:
+            metadata_object = AngularWorkspace.factory(path)
+        yield metadata_object
 
-    def load_angular_package_json(self, path) -> PackageJson | None:
-        result = None
+    def load_angular_package_json(self, path) -> PackageJson:
         package_json = PackageJson.factory(path)
         if package_json.has_dependency(self.NAME):
-            result = package_json
-        return result
+            return package_json
+        raise AngularPackageJsonError()
