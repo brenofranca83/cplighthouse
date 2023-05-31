@@ -1,16 +1,14 @@
 from pathlib import Path
-from typing import Generator
 
 from cplighthouse.core.build_systems.msbuild import CSProj
 from cplighthouse.core.stack_identifiers import (
-    BuildInfoProvider,
-    FilesAndFoldersIdentifierPlugin,
     ProjectData,
     ProjectType,
+    SimpleFilesAndFoldersIdentifierPlugin,
 )
 
 
-class ASPNetIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
+class ASPNetIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
     NAME, VERSION = "aspnet", "^8"
     METADATA_EXTENSIONS = ["csproj"]
     SOURCE_EXTENSIONS = [
@@ -34,7 +32,7 @@ class ASPNetIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
             source_file_extensions=cls.SOURCE_EXTENSIONS,
         )
 
-    def load_metadata_object(self, path: Path) -> BuildInfoProvider | None:
+    def load_metadata_object(self, path: Path) -> ProjectData | None:
         csproj_content = path.read_text(encoding="UTF-8")
         try:
             build_object = CSProj(
@@ -46,12 +44,3 @@ class ASPNetIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
         except Exception:
             build_object = None
         return build_object
-
-    def get_projects_from_metadata(
-        self, metadata_object: BuildInfoProvider
-    ) -> Generator[ProjectData, None, None]:
-        try:
-            project = ProjectData(**metadata_object.get_info())
-            yield project
-        except TypeError:
-            pass

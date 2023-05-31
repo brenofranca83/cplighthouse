@@ -282,7 +282,9 @@ class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
     FORBIDDEN_PATHS = ["node_modules", ".git", ".angular"]
 
     @abstractmethod
-    def load_metadata_object(self, path: Path) -> Any | None:
+    def load_metadata_object(
+        self, path: Path
+    ) -> BuildInfoProvider | ProjectData | None:
         """
         load metadata file from a file path or None (either if the file is
         malformed or target stack is not found after loading the file)
@@ -292,7 +294,7 @@ class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
 
     @abstractmethod
     def get_projects_from_metadata(
-        self, metadata_object: Any
+        self, metadata_object: BuildInfoProvider | ProjectData
     ) -> Generator[ProjectData, None, None]:
         """
         get an arbitrary number of projects from a metadata file
@@ -323,3 +325,16 @@ class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
     def metadata_path_generator(self, folder: Path) -> Generator[Path, None, None]:
         project_type = self.get_project_type()
         yield from project_type.metadata_path(folder, self.FORBIDDEN_PATHS)
+
+
+class SimpleFilesAndFoldersIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
+    def get_projects_from_metadata(
+        self, metadata_object: BuildInfoProvider | ProjectData
+    ) -> Generator[ProjectData, None, None]:
+        """
+        get an arbitrary number of projects from a metadata file
+        @param metadata_object:
+        @return:
+        """
+        if isinstance(metadata_object, ProjectData):
+            yield metadata_object
