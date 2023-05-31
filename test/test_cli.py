@@ -1,4 +1,5 @@
 import json
+import re
 
 from typer.testing import CliRunner
 
@@ -9,15 +10,21 @@ runner = CliRunner()
 SUCCESS_EXIT_CODE = 0
 
 
+def remove_color_codes(text):
+    color_pattern = re.compile(r"\x1b\[[;\d]*m")
+    return color_pattern.sub("", text)
+
+
 def test_smoke_version_command():
     # given
     command_line_arguments = ["version"]
     # when
     result = runner.invoke(app, command_line_arguments)
     # then
+    escaped_stdout = remove_color_codes(result.stdout)
     assert result.exit_code == SUCCESS_EXIT_CODE
-    assert "Version" in result.stdout
-    assert __version__ in result.stdout
+    assert "Version" in escaped_stdout
+    assert __version__ in escaped_stdout
 
 
 def test_smoke_identify_stack_command(
