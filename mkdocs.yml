@@ -1,0 +1,16 @@
+site_name: CP Light House
+repo_url: https://gitlab.com/unicamp_laser/cplighthouse/
+repo_name: unicamp_laser/cplighthouse
+
+theme:
+  name: material
+  logo: assets/logo.png
+  favicon: assets/logo.png
+  icon:
+    repo: fontawesome/brands/gitlab
+
+markdown_extensions:
+  - attr_list
+
+extra_css:
+  - stylesheets/extra.css
