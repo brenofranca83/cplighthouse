@@ -2,17 +2,13 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Generator
 
-from cplighthouse.core.build_systems.npm import PackageJson
 from cplighthouse.core.stack_identifiers import (
     BuildInfoProvider,
     FilesAndFoldersIdentifierPlugin,
     ProjectData,
     ProjectType,
 )
-from cplighthouse.plugins.angular.workspace import (
-    AngularPackageJsonError,
-    AngularWorkspace,
-)
+from cplighthouse.plugins.angular.workspace import AngularPackageJson, AngularWorkspace
 
 
 class AngularIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
@@ -47,13 +43,7 @@ class AngularIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
         self, path: Path
     ) -> Generator[BuildInfoProvider | None, None, None]:
         if path.name == self.PACKAGE_JSON:
-            metadata_object = self.load_angular_package_json(path)
+            metadata_object = AngularPackageJson.factory(path)
         else:
             metadata_object = AngularWorkspace.factory(path)
         yield metadata_object
-
-    def load_angular_package_json(self, path) -> PackageJson:
-        package_json = PackageJson.factory(path)
-        if package_json.has_dependency(self.NAME):
-            return package_json
-        raise AngularPackageJsonError()

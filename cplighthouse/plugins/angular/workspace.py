@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import List
 
+from cplighthouse.core.build_systems.npm import PackageJson
 from cplighthouse.core.stack_identifiers import BuildInfoProvider
 
 
@@ -52,3 +53,12 @@ class AngularWorkspace(BuildInfoProvider):
 
 class AngularPackageJsonError(Exception):
     pass
+
+
+class AngularPackageJson(PackageJson):
+    @classmethod
+    def factory(cls, path: Path) -> "PackageJson":
+        package_json = super().factory(path)
+        if package_json.has_dependency("angular"):
+            return package_json
+        raise AngularPackageJsonError()
