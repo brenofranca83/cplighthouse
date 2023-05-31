@@ -1,42 +1,58 @@
-import os
 import subprocess
+from pathlib import Path
 
 
-def git_clone():
-    repo_url = input("Digite a URL do repositório: ")
-    clone_path = input(
-        "Digite o caminho de destino para clonar o repositório (deixe em branco para usar o padrão): "
-    )
+def verifica_caminho(repo_name, clone_path):
+    if not clone_path:
+        clone_path = Path(repo_name).resolve()
+    else:
+        clone_path = Path(clone_path).resolve() / repo_name
 
+    return clone_path
+
+
+def executa_comando(repo_url, clone_path):
+    command = ["git", "clone", repo_url, str(clone_path)]
+    result = subprocess.run(command, capture_output=True, text=True, check=True)
+    return result
+
+
+def verifica_repo_clonado(clone_path):
+    git_folder = clone_path / ".git"
+    if not git_folder.exists() or not git_folder.is_dir():
+        raise subprocess.CalledProcessError(
+            1, "git clone", "A subpasta .git não foi encontrada."
+        )
+
+
+def git_clone(repo_url, clone_path=""):
     # Obter o nome do repositório
-    repo_name = repo_url.split("/")[-1].replace(".git", "")
+    repo_name = Path(repo_url).stem
 
     # Verificar se o caminho de clonagem personalizado foi fornecido
-    if clone_path == "":
-        clone_path = os.path.abspath(repo_name)
-    else:
-        clone_path = os.path.abspath(os.path.join(clone_path, repo_name))
+    clone_path = verifica_caminho(repo_name, clone_path)
 
     try:
         # Verificar se o diretório de destino já existe
-        if os.path.exists(clone_path):
-            print(f"O repositório já existe em: {clone_path}")
-            return
+        if clone_path.exists():
+            raise FileExistsError(f"O repositório já existe em: {clone_path}")
 
         # Executar o comando de clonagem
-        command = ["git", "clone", repo_url, clone_path]
-        result = subprocess.run(command, capture_output=True, text=True, check=True)
+        result = executa_comando(repo_url, clone_path)
 
         # Verificar se a clonagem foi bem-sucedida
         if result.returncode == 0:
+            # Verificar a existência da subpasta .git
+            verifica_repo_clonado(clone_path)
+
             # Reportar o caminho local
             print(f"Repositório clonado em: {clone_path}")
         else:
-            print("Falha ao clonar o repositório.")
+            raise subprocess.CalledProcessError(
+                result.returncode, "git clone", result.stdout, result.stderr
+            )
 
     except subprocess.CalledProcessError as e:
-        print(f"Erro ao clonar o repositório: {e.stderr}")
-
-
-# Chamada da função
-git_clone()
+        raise subprocess.CalledProcessError(
+            e.returncode, f"Erro ao clonar o repositório: {e.stderr}"
+        ) from e
