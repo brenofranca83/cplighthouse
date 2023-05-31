@@ -144,9 +144,8 @@ class IdentifierPlugin(Plugin):
     technology stack. Plugins must provide implementation for
     """
 
-    @staticmethod
     @abstractmethod
-    def get_project_type() -> ProjectType:
+    def get_project_type(self) -> ProjectType:
         """
         Returns the project type that the plugin identifies
         @return:

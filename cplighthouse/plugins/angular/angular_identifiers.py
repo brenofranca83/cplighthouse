@@ -20,14 +20,12 @@ class AngularIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
         super().__init__()
         self.projects = defaultdict(dict)
 
-    @staticmethod
-    def get_project_type() -> ProjectType:
-        cls = AngularIdentifierPlugin
+    def get_project_type(self) -> ProjectType:
         return ProjectType(
-            name=cls.NAME,
-            version=cls.VERSION,
-            metadata_file_names=[cls.PACKAGE_JSON, cls.ANGULAR_JSON],
-            source_file_extensions=cls.EXTENSIONS,
+            name=self.NAME,
+            version=self.VERSION,
+            metadata_file_names=[self.PACKAGE_JSON, self.ANGULAR_JSON],
+            source_file_extensions=self.EXTENSIONS,
         )
 
     def get_projects_from_metadata(
