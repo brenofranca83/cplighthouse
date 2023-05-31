@@ -19,6 +19,7 @@ stages:
     - lint
     - test
     - version_bump
+    - publishing
 
 cache dependencies:
   stage: caching
@@ -67,6 +68,16 @@ version_bump:
     - git checkout -b main
     - poetry run cz bump --yes # execute auto bump and push to main
     - git push origin main:$CI_COMMIT_REF_NAME
+  only:
+    refs:
+      - main
+
+publishing:
+  stage: publishing
+  script:
+    - poetry config repositories.gitlab https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/packages/pypi
+    - poetry build
+    - poetry publish --repository gitlab -u $PUBLISHING_DEPLOY_USER -p $PUBLISHING_DEPLOY_TOKEN
   only:
     refs:
       - main
