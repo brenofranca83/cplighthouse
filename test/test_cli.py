@@ -61,7 +61,7 @@ def test_smoke_identify_stack_command_with_verbose(
     result = runner.invoke(app, command_line_arguments)
     # then
     assert result.exit_code == SUCCESS_EXIT_CODE
-    assert "Project Index asp_net" in result.stdout
+    assert "Project Index aspnet" in result.stdout
 
 
 def test_identify_stack_command_with_json_output(
@@ -79,7 +79,7 @@ def test_identify_stack_command_with_json_output(
     result = runner.invoke(app, command_line_arguments)
     # then
     [project_results] = extract_tech_stack_results_from_json(
-        "asp_net", json_output_file_path_fixture
+        "aspnet", json_output_file_path_fixture
     )
     dependencies = project_results["dependencies"]
     assert result.exit_code == SUCCESS_EXIT_CODE
@@ -89,5 +89,6 @@ def test_identify_stack_command_with_json_output(
 def extract_tech_stack_results_from_json(project_stack, json_path):
     with open(json_path, "r", encoding="UTF-8") as json_file:
         json_dict = json.load(json_file)
-    dependencies = json_dict[project_stack]
-    return dependencies
+    for stack_key, stack_value in json_dict.items():
+        if project_stack in stack_key:
+            return stack_value

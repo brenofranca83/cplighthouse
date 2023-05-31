@@ -1,9 +1,191 @@
 from abc import ABC, abstractmethod
 from collections import defaultdict
-from typing import ContextManager, List
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any, ContextManager, Generator, List, Set
+
+from cplighthouse.core.finders import get_paths_generator
 
 
-class IdentificationProcessPlugin(ABC):
+@dataclass(frozen=True, eq=True)
+class Dependency:
+    name: str
+    version: str
+
+    @classmethod
+    def list_factory_from_dict(cls, dependencies_dict: dict) -> List["Dependency"]:
+        dependencies = []
+        for dependency_name, dependency_version in dependencies_dict.items():
+            dependency = cls(name=dependency_name, version=dependency_version)
+            dependencies.append(dependency)
+        return dependencies
+
+    @classmethod
+    def set_factory_from_dict(cls, dependencies_dict: dict) -> Set["Dependency"]:
+        dependencies = cls.list_factory_from_dict(dependencies_dict)
+        dependencies_set = set(dependencies)
+        return dependencies_set
+
+
+@dataclass
+class ProjectType:
+    name: str
+    version: str
+    source_file_extensions: List[str]
+    metadata_file_extensions: List[str] = None
+    metadata_file_names: List[str] = None
+
+    def __post_init__(self):
+        if bool(self.metadata_file_extensions) == bool(self.metadata_file_names):
+            raise ValueError(
+                "metadata_file_extensions and metadata_file_names are mutually "
+                "exclusive. you must exclusively pick one of them."
+            )
+
+    def metadata_path(
+        self, folder: Path, forbidden_paths: List[str] = None
+    ) -> Generator[Path, None, None]:
+        if self.metadata_file_names:
+            yield from get_paths_generator(
+                folder=folder,
+                patterns=self.metadata_file_names,
+                exact_name=True,
+                forbidden_paths=forbidden_paths,
+            )
+        else:
+            yield from get_paths_generator(
+                folder=folder,
+                patterns=self.metadata_file_extensions,
+                exact_name=False,
+                forbidden_paths=forbidden_paths,
+            )
+
+    def metadata_path_list(self, folder: Path, forbidden_paths: List[str] = None):
+        return list(self.metadata_path(folder, forbidden_paths))
+
+    def source_paths(
+        self, folder: Path, forbidden_paths: List[str] = None
+    ) -> Generator[Path, None, None]:
+        yield from get_paths_generator(
+            folder=folder,
+            patterns=self.source_file_extensions,
+            exact_name=False,
+            forbidden_paths=forbidden_paths,
+        )
+
+    def source_paths_list(self, folder: Path, forbidden_paths: List[str] = None):
+        return list(self.source_paths(folder, forbidden_paths))
+
+    def get_id(self):
+        return f"{self.name} {self.version}"
+
+
+@dataclass
+class ProjectData:
+    name: str
+    path: Path
+    dependencies: List[Dependency]
+    source_folders: List[Path]
+    source_files: List[Path] = None
+
+    def populate_source_files(
+        self, project_type: ProjectType, forbidden_paths: List[str] = None
+    ):
+        self.source_files = []
+        for folder in self.source_folders:
+            for path in project_type.source_paths(folder, forbidden_paths):
+                self.source_files.append(path)
+
+
+@dataclass
+class ProjectMetadata:
+    project_type: ProjectType
+    project_data: ProjectData
+
+    @staticmethod
+    def list_to_dict(project_list: List["ProjectMetadata"]) -> dict:
+        projects_dict = defaultdict(list)
+        for project in project_list:
+            data = asdict(project.project_data)
+            projects_dict[project.project_type.get_id()].append(data)
+        return projects_dict
+
+
+def flatten(string: str):
+    return string.lower().replace("_", "").replace("-", "").replace(" ", "")
+
+
+class Plugin(ABC):  # noqa: B024
+    def __init__(self):
+        self.plugin_name = self._get_plugin_name()
+
+    def _get_plugin_name(self):
+        base_classes_names = self._get_base_classes_names()
+        plugin_name = flatten(self.__class__.__name__)
+        for name in base_classes_names:
+            plugin_name = plugin_name.replace(name, "")
+        return plugin_name
+
+    def _get_base_classes_names(self):
+        self_name = flatten(self.__class__.__name__)
+        object_name = "object"
+        names_to_remove = {self_name, object_name}
+        classes_names = [
+            flatten(cls.__name__)
+            for cls in self.__class__.__mro__
+            if flatten(cls.__name__) not in names_to_remove
+        ]
+        return classes_names
+
+
+class IdentifierPlugin(Plugin):
+    """
+    Abstract class that implements the base logic to plugins that identify a specific
+    technology stack. Plugins must provide implementation for
+    """
+
+    @abstractmethod
+    def get_project_type(self) -> ProjectType:
+        """
+        Returns the project type that the plugin identifies
+        @return:
+        """
+
+    @abstractmethod
+    def identify_specific_stack(
+        self, folder: str
+    ) -> Generator[ProjectData, None, None]:
+        """
+        Identify a specific technology stack on a given folder and its subfolders.
+        Implementation should identify all the projects of the specific stack on the
+        given folder. It is expected that it will also scan all the subfolders.
+        It should return a list of dictionaries, where each dictionary represents a
+        project and its data.
+        @param folder:
+        @return:
+        """
+
+    def identify_stack(self, folder: str) -> List[ProjectMetadata]:
+        """
+        Identify a specific technology stack on a given folder and its subfolders
+        @param folder:
+        @return:
+        """
+        projects_list = []
+        for metadata in self.identify_stack_metadata(folder):
+            projects_list.append(metadata)
+        return projects_list
+
+    def identify_stack_metadata(
+        self, folder: str
+    ) -> Generator[ProjectMetadata, None, None]:
+        for project in self.identify_specific_stack(folder):
+            project_type = self.get_project_type()
+            metadata = ProjectMetadata(project_type=project_type, project_data=project)
+            yield metadata
+
+
+class IdentificationProcessPlugin(Plugin):
     @abstractmethod
     def process_started(self, manager_obj: ContextManager, resources: dict):
         """
@@ -25,14 +207,14 @@ class IdentificationProcessPlugin(ABC):
     @abstractmethod
     def stack_identification_started(
         self,
-        identifier_function,
+        plugin: IdentifierPlugin,
         context_manager_obj: ContextManager,
         resources: dict,
     ):
         """
         Callback function that is called when the identification
         process starts for a specific tech stack
-        @param identifier_function:
+        @param plugin:
         @param context_manager_obj:
         @param resources:
         @return:
@@ -41,14 +223,14 @@ class IdentificationProcessPlugin(ABC):
     @abstractmethod
     def stack_identification_ended(
         self,
-        identifier_function,
+        plugin: IdentifierPlugin,
         context_manager_obj: ContextManager,
         resources: dict,
     ):
         """
         Callback function that is called when the identification
         process ends for a specific tech stack
-        @param identifier_function:
+        @param plugin:
         @param context_manager_obj:
         @param resources:
         @return:
@@ -56,7 +238,10 @@ class IdentificationProcessPlugin(ABC):
 
     @abstractmethod
     def project_identified(
-        self, project, context_manager_obj: ContextManager, resources: dict
+        self,
+        project: ProjectMetadata,
+        context_manager_obj: ContextManager,
+        resources: dict,
     ):
         """
         Callback function that is called when a project has been identified
@@ -67,70 +252,94 @@ class IdentificationProcessPlugin(ABC):
         """
 
 
-class IdentifierPlugin(ABC):
-    """
-    Abstract class that implements the base logic to plugins that identify a specific
-    technology stack. Plugins must provide implementation for
-    """
+class BuildInfoProvider(ABC):
+    def get_id(self) -> str:
+        if hasattr(self, "path"):
+            return str(self.path.parent)
+        return ""
 
-    def __init__(self, dispatcher):
-        """
-        Constructor that receives a MiddlewareDispatcher object
-        @param dispatcher:
-        @return:
-        """
-        self.dispatcher = dispatcher
-
-    @property
-    def project_type(self) -> str:
-        """
-        This property is a textual representation of the name of
-        the stack to be identified. It can be used to identify the
-        stack by the middlewares.
-        @return: the name of the stack to be identified
-        """
-        error_msg = (
-            "IdentifierPlugin subclasses must implement "
-            "get_project_type() to return a non-empty string"
-        )
-        project_str = self.get_project_type()
-        if not project_str or not isinstance(project_str, str):
-            raise ValueError(error_msg)
-        return project_str
+    def update_info(self, info: dict):
+        info.update(self.get_info())
 
     @abstractmethod
-    def get_project_type(self) -> str:
+    def get_info(self) -> dict:
         """
-        Implementation must return a non-empty string that represents the name of the
-        stack to be identified
+        a dictionary with the information that the plugin wants to provide
+        """
+
+
+class ProjectDataBuildProvider(ProjectData, BuildInfoProvider):
+    def get_info(self) -> dict:
+        info = asdict(self)
+        info[
+            "dependencies"
+        ] = self.dependencies  # this preserves dependencies instances
+        return info
+
+
+class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
+    FORBIDDEN_PATHS = ["node_modules", ".git", ".angular"]
+
+    @abstractmethod
+    def load_metadata_object(
+        self, path: Path
+    ) -> Generator[BuildInfoProvider | ProjectData, None, None]:
+        """
+        load metadata objects from a file path
+        @param path:
         @return:
         """
 
     @abstractmethod
-    def identify_specific_stack(self, folder: str) -> List[dict]:
+    def get_projects_from_metadata(
+        self, metadata_object: BuildInfoProvider | ProjectData
+    ) -> Generator[ProjectData, None, None]:
         """
-        Identify a specific technology stack on a given folder and its subfolders.
-        Implementation should identify all the projects of the specific stack on the
-        given folder. It is expected that it will also scan all the subfolders.
-        It should return a list of dictionaries, where each dictionary represents a
-        project and its metadata.
-        @param folder:
+        get an arbitrary number of projects from a metadata file
+        @param metadata_object:
         @return:
         """
 
-    def identify_stack(self, folder: str) -> List[dict]:
+    def identify_specific_stack(
+        self, folder: str
+    ) -> Generator[ProjectData, None, None]:
         """
-        Identify a specific technology stack on a given folder and its subfolders
-        @param folder:
+        identify all projects nested in a folder
+        """
+        folder_path = Path(folder)
+
+        for metadata_object in self.get_metadata_objects(folder_path):
+            yield from self.project_generator(metadata_object)
+
+    def project_generator(self, metadata_object) -> Generator[ProjectData, None, None]:
+        try:
+            for project in self.get_projects_from_metadata(metadata_object):
+                project_type = self.get_project_type()
+                project.populate_source_files(project_type, self.FORBIDDEN_PATHS)
+                yield project
+        except Exception:
+            pass
+
+    def get_metadata_objects(self, folder: Path) -> Generator[Any, None, None]:
+        for path in self.metadata_path_generator(folder):
+            try:
+                yield from self.load_metadata_object(path)
+            except Exception:
+                pass
+
+    def metadata_path_generator(self, folder: Path) -> Generator[Path, None, None]:
+        project_type = self.get_project_type()
+        yield from project_type.metadata_path(folder, self.FORBIDDEN_PATHS)
+
+
+class SimpleFilesAndFoldersIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
+    def get_projects_from_metadata(
+        self, metadata_object: BuildInfoProvider | ProjectData
+    ) -> Generator[ProjectData, None, None]:
+        """
+        get an arbitrary number of projects from a metadata file
+        @param metadata_object:
         @return:
         """
-        projects_list = []
-        for project in self.identify_specific_stack(folder):
-            projects_list.append(project)
-            self.dispatcher.project_identified(project)
-        return projects_list
-
-    def identify_stack_and_cache(self, folder: str, projects_dict: defaultdict):
-        projects_list = self.identify_stack(folder)
-        if projects_list:
-            projects_dict[self.project_type].extend(projects_list)
+        if isinstance(metadata_object, ProjectData):
+            yield metadata_object

@@ -1,4 +1,5 @@
 import importlib
+import inspect
 import pkgutil
 from collections import defaultdict
 from contextlib import nullcontext
@@ -78,14 +79,14 @@ class PluginManager:
             module = importlib.import_module(module_name)
             for name in dir(module):
                 obj = getattr(module, name)
-                if self._obj_is_strictly_a_subclass(obj):
+                if self._obj_is_strictly_a_concrete_subclass(obj):
                     self.plugins.append(obj)
 
-    def _obj_is_strictly_a_subclass(self, obj):
+    def _obj_is_strictly_a_concrete_subclass(self, obj):
         all_conditions = (
             isinstance(obj, type)
             and issubclass(obj, self.plugin_base_class)
-            and obj is not self.plugin_base_class
+            and inspect.isabstract(obj) is False
         )
         return all_conditions
 
@@ -133,7 +134,8 @@ class IdentifierPluginFactory:
 
         self.plugin_manager = PluginManager(IdentifierPlugin)
         self.plugin_manager.discover_plugins()
-        self.plugin_manager.load_plugins(self.middleware_dispatcher)
+        self.plugin_manager.load_plugins()
+        self._decorate_plugins_identify_specific_stack()
 
     def get_plugins(self):
         """
@@ -144,3 +146,20 @@ class IdentifierPluginFactory:
                 self.middleware_dispatcher.stack_identification_started(plugin)
                 yield plugin
                 self.middleware_dispatcher.stack_identification_ended(plugin)
+
+    def _decorate_plugins_identify_specific_stack(self):
+        for plugin in self.plugin_manager.plugins:
+            plugin.identify_stack_metadata = self._identify_stack_metadata_decorator(
+                plugin.identify_stack_metadata, self.middleware_dispatcher
+            )
+
+    @staticmethod
+    def _identify_stack_metadata_decorator(
+        generator_function, dispatcher: MiddlewareDispatcher
+    ):
+        def generator_wrapper(folder):
+            for result in generator_function(folder):
+                dispatcher.project_identified(result)
+                yield result
+
+        return generator_wrapper

@@ -1,110 +1,42 @@
 from pathlib import Path
-from typing import List
-from xml.dom.minidom import Element, Text, parseString
+from typing import Generator
 
-from cplighthouse.core.stack_identifiers import IdentifierPlugin
+from cplighthouse.core.build_systems.msbuild import CSProj
+from cplighthouse.core.stack_identifiers import (
+    ProjectData,
+    ProjectType,
+    SimpleFilesAndFoldersIdentifierPlugin,
+)
 
 
-class ASPNetIdentifierPlugin(IdentifierPlugin):
-    def get_project_type(self) -> str:
-        return "asp_net"
+class ASPNetIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
+    NAME, VERSION = "aspnet", "^8"
+    METADATA_EXTENSIONS = ["csproj"]
+    SOURCE_EXTENSIONS = [
+        "cs",
+        "css",
+        "htm",
+        "html",
+        "xhtml",
+        "cshtml",
+        "asp",
+        "aspx",
+    ]
 
-    def identify_specific_stack(self, folder: str) -> List[dict]:
-        """
-        iteratively identify ASP.NET core projects in a folder
-        """
-        projects_list = []
-        folder_path = Path(folder)
+    def get_project_type(self) -> ProjectType:
+        return ProjectType(
+            name=self.NAME,
+            version=self.VERSION,
+            metadata_file_extensions=self.METADATA_EXTENSIONS,
+            source_file_extensions=self.SOURCE_EXTENSIONS,
+        )
 
-        for path in folder_path.rglob("*.csproj"):
-            project = {
-                "type": "asp_net",
-                "name": path.name,
-                "path": path,
-                "dependencies": [],
-                "file_list": [],
-            }
-            with open(path, "r", encoding="UTF-8") as file:
-                csproj_content = file.read()
-            project["dependencies"] = self.parse_asp_net_dependencies(csproj_content)
-            project["file_list"] = self.get_csproj_files(path)
-            projects_list.append(project)
-        return projects_list
-
-    def parse_asp_net_dependencies(self, csproj_content) -> List[dict]:
-        packages = []
-        document = parseString(csproj_content)
-        for item in document.documentElement.childNodes:
-            if item.localName == "ItemGroup":
-                for element in item.childNodes:
-                    match element:
-                        case Element(localName="PackageReference"):
-                            package_dict = self.parse_package_reference_element(element)
-                        case Element(localName="Reference"):
-                            package_dict = self.parse_reference_element(element)
-                        case Element(localName="ProjectReference"):
-                            package_dict = self.parse_project_reference_element(element)
-                        case _:
-                            continue
-                    packages.append(package_dict)
-        return packages
-
-    def get_csproj_files(self, csproj_file: Path) -> List[Path]:
-        """
-        get the list of c# files in an ASP.NET Core project
-        """
-        csharp_files = []
-        csproj_folder = csproj_file.parent
-        for path in csproj_folder.rglob("*.cs"):
-            csharp_files.append(path)
-        return csharp_files
-
-    def parse_project_reference_element(self, project_reference):
-        project_name = ""
-        project_version = ""
-
-        for element in project_reference.childNodes:
-            match element:
-                case Element(localName="Name"):
-                    project_name = self.parse_project_reference_name_element(element)
-                    break
-
-        return {"name": project_name, "version": project_version}
-
-    def parse_project_reference_name_element(self, project_reference_name):
-        reference_name = ""
-        for text_element in project_reference_name.childNodes:
-            match text_element:
-                case Text():
-                    reference_name = text_element.nodeValue
-                    break
-        return reference_name
-
-    def parse_package_reference_element(self, package_reference):
-        result_dict = {
-            "name": package_reference.getAttribute("Include"),
-            "version": package_reference.getAttribute("Version"),
-        }
-        return result_dict
-
-    def parse_reference_element(self, package_reference):
-        metadata = package_reference.getAttribute("Include")
-        key_value_pairs = [item.strip() for item in metadata.split(",")]
-
-        if len(key_value_pairs) == 1:
-            package_name = key_value_pairs[0]
-            package_version = ""
-        else:
-            package_name = key_value_pairs.pop(0)
-            package_version = self.get_version_from_reference_metadata(key_value_pairs)
-
-        result_dict = {"name": package_name, "version": package_version}
-        return result_dict
-
-    def get_version_from_reference_metadata(self, metadata_values):
-        version_extraction_dict = {}
-        for item in metadata_values:
-            key, value = item.split("=")
-            version_extraction_dict[key.lower()] = value
-        package_version = version_extraction_dict.get("version", "")
-        return package_version
+    def load_metadata_object(self, path: Path) -> Generator[ProjectData, None, None]:
+        csproj_content = path.read_text(encoding="UTF-8")
+        build_object = CSProj(
+            name=path.name,
+            path=path,
+            source_folders=[path.parent],
+            content=csproj_content,
+        )
+        yield build_object

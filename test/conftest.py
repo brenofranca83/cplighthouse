@@ -1,14 +1,30 @@
 import pytest
 
+from .angular_fixtures import (
+    get_angular_identifier,
+    make_2_angular_projects_with_26_src_files,
+    make_angular_project_with_13_src_files,
+    make_angular_project_with_node_modules,
+    make_generic_project_with_15_files,
+    make_generic_project_with_node_modules,
+    make_malformed_example,
+    make_rxjs_dependency,
+)
 from .asp_net_fixtures import (
-    asp_net_package_reference_dependency_file_content,
-    create_fixture_data_folder,
     get_asp_net_identifier,
-    get_path_from_str,
+    make_another_project_dependency,
+    make_asp_net_core_dependency,
     make_asp_net_project_with_3_cs_files_and_package_reference_csproj,
     make_asp_net_project_with_3_cs_files_and_project_reference_csproj,
     make_asp_net_project_with_3_cs_files_and_reference_csproj,
+    make_ckeditor_dependency,
+    make_csharp_dependency,
     make_simple_asp_net_project_with_3_nested_cs_files,
+)
+from .base_fixtures import (
+    create_fixture_data_folder,
+    create_project,
+    get_path_from_str,
     remove_fixture_data_folder,
     remove_path,
 )
@@ -19,11 +35,6 @@ def data_folder_fixture():
     fixture_data_folder = create_fixture_data_folder()
     yield fixture_data_folder
     remove_fixture_data_folder()
-
-
-@pytest.fixture
-def asp_net_content_package_reference_fixture():
-    return asp_net_package_reference_dependency_file_content
 
 
 @pytest.fixture
@@ -82,3 +93,82 @@ def json_output_file_path_fixture(data_folder_fixture):
 @pytest.fixture
 def asp_net_identifier():
     return get_asp_net_identifier()
+
+
+@pytest.fixture
+def angular_identifier():
+    return get_angular_identifier()
+
+
+@pytest.fixture
+def angular_project_with_13_src_files_fixture(data_folder_fixture):
+    project_path = make_angular_project_with_13_src_files(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def two_angular_project_with_26_src_files_fixture(data_folder_fixture):
+    project_path = make_2_angular_projects_with_26_src_files(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def angular_project_with_node_modules_fixture(data_folder_fixture):
+    project_path = make_angular_project_with_node_modules(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def other_framework_project_fixture(data_folder_fixture):
+    project_path = make_generic_project_with_15_files(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def other_framework_project_with_node_modules_fixture(data_folder_fixture):
+    project_path = make_generic_project_with_node_modules(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def malformed_package_json_fixture(data_folder_fixture):
+    project_path = make_malformed_example(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def rxjs_dependency_fixture():
+    dependency = make_rxjs_dependency()
+    yield dependency
+
+
+@pytest.fixture
+def asp_net_core_dependency_fixture():
+    dependency = make_asp_net_core_dependency()
+    yield dependency
+
+
+@pytest.fixture
+def csharp_dependency_fixture():
+    dependency = make_csharp_dependency()
+    yield dependency
+
+
+@pytest.fixture
+def ckeditor_dependency_fixture():
+    dependency = make_ckeditor_dependency()
+    yield dependency
+
+
+@pytest.fixture
+def another_project_fixture():
+    dependency = make_another_project_dependency()
+    yield dependency
+
+
+@pytest.fixture
+def project_builder(data_folder_fixture):
+    def build_project(project_files):
+        return create_project(data_folder_fixture, project_files)
+
+    yield build_project

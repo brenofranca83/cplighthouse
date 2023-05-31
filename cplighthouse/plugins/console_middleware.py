@@ -2,7 +2,12 @@ from dataclasses import dataclass, field
 
 from rich.progress import Progress
 
-from cplighthouse.core.stack_identifiers import IdentificationProcessPlugin
+from cplighthouse.core.stack_identifiers import (
+    IdentificationProcessPlugin,
+    IdentifierPlugin,
+    ProjectMetadata,
+    ProjectType,
+)
 
 
 @dataclass
@@ -24,13 +29,14 @@ class ConsoleTracker(IdentificationProcessPlugin):
 
     def stack_identification_started(
         self,
-        identifier_function,
+        plugin: IdentifierPlugin,
         context_manager_obj: Progress,
         resources: dict,
     ):
         if isinstance(context_manager_obj, Progress):
-            task_str = f"[green]Processing {identifier_function.project_type} stack"
-            task_key = identifier_function.project_type
+            plugin_type: ProjectType = plugin.get_project_type()
+            task_key = plugin_type.name
+            task_str = f"[green]Processing {task_key} stack"
 
             processing_stacks_task = context_manager_obj.add_task(task_str, total=None)
             tracker_resources = resources[self.name]
@@ -38,24 +44,25 @@ class ConsoleTracker(IdentificationProcessPlugin):
 
     def stack_identification_ended(
         self,
-        identifier_function,
+        plugin: IdentifierPlugin,
         context_manager_obj: Progress,
         resources: dict,
     ):
         if isinstance(context_manager_obj, Progress):
-            task_key = identifier_function.project_type
+            plugin_type: ProjectType = plugin.get_project_type()
+            task_key = plugin_type.name
             tracker_resources = resources[self.name]
             processing_stacks_task = tracker_resources[task_key]
             context_manager_obj.update(processing_stacks_task, completed=100.0)
 
     def project_identified(
         self,
-        project,
+        project: ProjectMetadata,
         context_manager_obj: Progress,
         resources: dict,
     ):
         if isinstance(context_manager_obj, Progress):
-            project_type = project["type"]
+            project_type = project.project_type.name
             tracker_resources = resources[self.name]
             processing_stacks_task = tracker_resources[project_type]
             context_manager_obj.update(processing_stacks_task, advance=1.0)

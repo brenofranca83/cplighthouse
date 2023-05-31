@@ -1,5 +1,5 @@
 import json
-from typing import Optional
+from typing import List, Optional
 
 import typer
 from rich.console import Console
@@ -8,6 +8,7 @@ from rich.table import Table
 
 from cplighthouse.__init__ import __version__
 from cplighthouse.core.detector import identify_stacks
+from cplighthouse.core.stack_identifiers import ProjectMetadata
 
 app = typer.Typer()
 
@@ -19,13 +20,14 @@ def decorated_identify_stacks(
     folder: str,
     verbose: bool = False,
     json_output: str | None = None,
-) -> dict:
-    stacks_dict = identify_stacks(folder, progress_object)
-    process_parameters(progress_object, stacks_dict, verbose, json_output)
-    return stacks_dict
+) -> List[ProjectMetadata]:
+    stacks_list = identify_stacks(folder, progress_object)
+    process_parameters(progress_object, stacks_list, verbose, json_output)
+    return stacks_list
 
 
-def process_parameters(progress_object, stacks_dict, verbose, json_output):
+def process_parameters(progress_object, stacks_list, verbose, json_output):
+    stacks_dict = ProjectMetadata.list_to_dict(stacks_list)
     if verbose:
         print_table(progress_object, stacks_dict)
     if json_output:

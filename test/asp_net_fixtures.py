@@ -1,9 +1,8 @@
-import shutil
-from contextlib import nullcontext
-from pathlib import Path
+from test.base_fixtures import make_dependency
 
-from cplighthouse.core.managers import MiddlewareDispatcher
 from cplighthouse.plugins.asp_net_identifier import ASPNetIdentifierPlugin
+
+from .base_fixtures import create_project
 
 asp_net_package_reference_dependency_file_content = r"""
 <Project Sdk="Microsoft.NET.Sdk.Web">
@@ -138,168 +137,61 @@ asp_net_project_reference_dependency_file_content = r"""<?xml version="1.0" enco
 """  # noqa
 
 
-def get_fixture_data_path():
-    """
-    Returns the path to the test data folder
-    """
-    fixture_folder = Path(__file__).parent
-    fixture_data_path = get_path_from_str(fixture_folder, "test_fixture_data_folder")
-    return fixture_data_path
-
-
-def get_path_from_str(prefix_path: Path, suffix_str: str):
-    return prefix_path / Path(suffix_str)
-
-
-def create_fixture_data_folder():
-    """
-    Creates a temporary folder for test data inside a root folder.
-    Returns the root folder and the temporary folder in a tuple.
-    """
-    fixture_folder = get_fixture_data_path()
-    fixture_folder.mkdir(parents=True, exist_ok=True)
-    return fixture_folder
-
-
-def remove_fixture_data_folder():
-    """
-    Removes the test data folder
-    """
-    fixture_folder = get_fixture_data_path()
-    remove_path(fixture_folder)
-
-
-def remove_path(path):
-    shutil.rmtree(path, ignore_errors=True)
-
-
-def create_test_data_folder(folder: str = None) -> Path:
-    """
-    Creates a temporary folder for test data inside the fixture test data root folder.
-    Returns the test folder Path.
-    """
-    fixture_folder = get_fixture_data_path()
-    if folder is None:
-        test_folder = fixture_folder
-    else:
-        test_folder = fixture_folder / Path(folder)
-    test_folder.mkdir(parents=True, exist_ok=True)
-    return test_folder
-
-
-def create_simple_project_in_folder(project: str, folder: str = None):
-    """
-    Creates a project in a given folder
-    """
-    result_folder = None
-    project_folder = create_test_data_folder(folder)
-    if project == "asp_net":
-        result_folder = (
-            make_asp_net_project_with_3_cs_files_and_package_reference_csproj(
-                project_folder
-            )
-        )
-    return result_folder
-
-
 def make_asp_net_project_with_3_cs_files_and_package_reference_csproj(folder_path):
-    project_files = ["Program01.cs", "Program02.cs", "Program03.cs"]
-    return make_asp_net_project_with_package_reference_dependency_file_content(
-        project_files, folder_path
-    )
-
-
-def make_asp_net_project_with_package_reference_dependency_file_content(
-    csharp_files, folder_path
-):
-    csproj_file = "test.csproj"
-    csproj_content = asp_net_package_reference_dependency_file_content
-
-    return make_asp_net_project_with_empty_source_files(
-        folder_path, csharp_files, csproj_content, csproj_file
-    )
-
-
-def make_asp_net_project_with_empty_source_files(
-    folder_path, csharp_source_file_name_list, csproj_content, csproj_file
-):
-    csproj_file_path = folder_path / csproj_file
-    csproj_file_path.touch()
-    with open(csproj_file_path, "w", encoding="UTF-8") as file:
-        file.write(csproj_content)
-    for file in csharp_source_file_name_list:
-        file_path = folder_path / file
-        file_path.parent.mkdir(parents=True, exist_ok=True)
-        file_path.touch(exist_ok=True)
-    return folder_path
+    project_files = {
+        "test.csproj": asp_net_package_reference_dependency_file_content,
+        "Program01.cs": None,
+        "Program02.cs": None,
+        "Program03.cs": None,
+    }
+    return create_project(folder_path, project_files)
 
 
 def make_simple_asp_net_project_with_3_nested_cs_files(folder_path=None):
-    project_files = [
-        "folder01/Program01.cs",
-        "folder01/Program02.cs",
-        "folder02/Program03.cs",
-    ]
-    return make_asp_net_project_with_package_reference_dependency_file_content(
-        project_files, folder_path=folder_path
-    )
-
-
-def get_list_of_tech_stack_types(stacks):
-    stack_type_list = []
-    for stack_name, projects in stacks.items():
-        number_of_projects = len(projects)
-        stack_name_list = [
-            stack_name,
-        ]
-        stack_type_list.extend(number_of_projects * stack_name_list)
-    return stack_type_list
+    project_files = {
+        "test.csproj": asp_net_package_reference_dependency_file_content,
+        "folder01/Program01.cs": None,
+        "folder01/Program02.cs": None,
+        "folder02/Program03.cs": None,
+    }
+    return create_project(folder_path, project_files)
 
 
 def make_asp_net_project_with_3_cs_files_and_reference_csproj(folder_path):
-    project_files = ["Program01.cs", "Program02.cs", "Program03.cs"]
-    return make_asp_net_project_with_reference_dependency_file_content(
-        project_files, folder_path
-    )
-
-
-def make_asp_net_project_with_reference_dependency_file_content(
-    csharp_files, folder_path
-):
-    csproj_file = "test.csproj"
-    csproj_content = asp_net_reference_dependency_file_content
-
-    return make_asp_net_project_with_empty_source_files(
-        folder_path, csharp_files, csproj_content, csproj_file
-    )
+    project_files = {
+        "test.csproj": asp_net_reference_dependency_file_content,
+        "Program01.cs": None,
+        "Program02.cs": None,
+        "Program03.cs": None,
+    }
+    return create_project(folder_path, project_files)
 
 
 def make_asp_net_project_with_3_cs_files_and_project_reference_csproj(folder_path):
-    project_files = ["Program01.cs", "Program02.cs", "Program03.cs"]
-    return make_asp_net_project_with_project_reference_dependency_file_content(
-        project_files, folder_path
-    )
-
-
-def make_asp_net_project_with_project_reference_dependency_file_content(
-    csharp_files, folder_path
-):
-    csproj_file = "test.csproj"
-    csproj_content = asp_net_project_reference_dependency_file_content
-
-    return make_asp_net_project_with_empty_source_files(
-        folder_path, csharp_files, csproj_content, csproj_file
-    )
-
-
-def get_empty_middleware_dispatcher():
-    return MiddlewareDispatcher()
+    project_files = {
+        "test.csproj": asp_net_project_reference_dependency_file_content,
+        "Program01.cs": None,
+        "Program02.cs": None,
+        "Program03.cs": None,
+    }
+    return create_project(folder_path, project_files)
 
 
 def get_asp_net_identifier():
-    middleware = get_empty_middleware_dispatcher()
-    return ASPNetIdentifierPlugin(middleware)
+    return ASPNetIdentifierPlugin()
 
 
-def get_null_context():
-    return nullcontext()
+def make_asp_net_core_dependency():
+    return make_dependency("NSwag.AspNetCore", "13.18.0")
+
+
+def make_csharp_dependency():
+    return make_dependency("Microsoft.CSharp")
+
+
+def make_ckeditor_dependency():
+    return make_dependency("CKEditor.NET", "3.6.6.2")
+
+
+def make_another_project_dependency():
+    return make_dependency("another_project")
