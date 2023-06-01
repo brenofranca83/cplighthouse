@@ -38,3 +38,24 @@ def test_existing_repository_when_clone_path_empty(tmp_path: Path):
     result = str(error.value)
     # Then
     assert result == expected
+
+
+def test_existing_repository_when_clone_path_is_given(tmp_path: Path):
+    # Given
+    repo_name = "cplighthouse"
+    clone_path = tmp_path / "Documents"
+    clone_path.mkdir()
+
+    # assuming the repository has already been cloned
+    repository_path = clone_path / repo_name
+    repository_path.mkdir()
+    expected = f"O repositório já existe em: {clone_path}"
+
+    # When
+    with pytest.raises(FileExistsError) as error:
+        verify_existing_directory(clone_path)
+
+    result = str(error.value)
+
+    # Then
+    assert result == expected
