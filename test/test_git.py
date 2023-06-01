@@ -1,6 +1,8 @@
 from pathlib import Path
 
-from cplighthouse.git import verifica_caminho
+import pytest
+
+from cplighthouse.git import verifica_caminho, verify_existing_directory
 
 
 def test_empty_clone(tmp_path: Path):
@@ -21,5 +23,18 @@ def test_specific_clone(tmp_path: Path):
     expected = (tmp_path / "Documents").resolve()
     # When
     result = verifica_caminho(repo_url, tmp_path, clone_path)
+    # Then
+    assert result == expected
+
+
+def test_existing_repository_when_clone_path_empty(tmp_path: Path):
+    # Given
+    clone_path = tmp_path / "cplighthouse"
+    clone_path.mkdir()
+    expected = f"O repositório já existe em: {clone_path}"
+    # When
+    with pytest.raises(FileExistsError) as error:
+        verify_existing_directory(clone_path)
+    result = str(error.value)
     # Then
     assert result == expected

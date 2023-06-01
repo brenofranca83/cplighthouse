@@ -26,6 +26,11 @@ def verifica_repo_clonado(clone_path):
         )
 
 
+def verify_existing_directory(clone_path):
+    if clone_path.exists():
+        raise FileExistsError(f"O repositório já existe em: {clone_path}")
+
+
 def git_clone(repo_url, clone_path=""):
     # Obter o nome do repositório
     base_path = Path()
@@ -34,8 +39,7 @@ def git_clone(repo_url, clone_path=""):
 
     try:
         # Verificar se o diretório de destino já existe
-        if clone_path.exists():
-            raise FileExistsError(f"O repositório já existe em: {clone_path}")
+        verify_existing_directory(clone_path)
 
         # Executar o comando de clonagem
         result = executa_comando(repo_url, clone_path)
