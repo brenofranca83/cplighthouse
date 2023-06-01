@@ -2,13 +2,14 @@ import subprocess
 from pathlib import Path
 
 
-def verifica_caminho(repo_name, clone_path):
-    if not clone_path:
-        clone_path = Path(repo_name).resolve()
+def verifica_caminho(repo_url, base_path, clone_path):
+    if clone_path == "":
+        repo_name = repo_url.split("/")[-1].split(".")[0]
+        result_path = base_path / repo_name
     else:
-        clone_path = Path(clone_path).resolve() / repo_name
+        result_path = base_path / clone_path
 
-    return clone_path
+    return result_path
 
 
 def executa_comando(repo_url, clone_path):
@@ -27,10 +28,9 @@ def verifica_repo_clonado(clone_path):
 
 def git_clone(repo_url, clone_path=""):
     # Obter o nome do repositório
-    repo_name = Path(repo_url).stem
-
+    base_path = Path()
     # Verificar se o caminho de clonagem personalizado foi fornecido
-    clone_path = verifica_caminho(repo_name, clone_path)
+    clone_path = verifica_caminho(repo_url, base_path, clone_path)
 
     try:
         # Verificar se o diretório de destino já existe
