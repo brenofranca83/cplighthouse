@@ -4,3 +4,13 @@ def test_java_plugin_name(java_identifier):
     plugin_type = java_identifier.get_project_type()
     # then
     assert expected == plugin_type.name
+
+
+def test_simple_project_should_return_1_stack(
+    java_project_fixture,
+    java_identifier,
+):
+    # when
+    stack_list = java_identifier.identify_stack(java_project_fixture)
+    # then
+    assert len(stack_list) == 1

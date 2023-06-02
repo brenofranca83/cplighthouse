@@ -28,7 +28,7 @@ from .base_fixtures import (
     remove_fixture_data_folder,
     remove_path,
 )
-from .java_fixtures import get_java_identifier
+from .java_fixtures import get_java_identifier, make_maven_project
 
 
 @pytest.fixture
@@ -178,3 +178,9 @@ def project_builder(data_folder_fixture):
         return create_project(data_folder_fixture, project_files)
 
     yield build_project
+
+
+@pytest.fixture
+def java_project_fixture(data_folder_fixture):
+    project_path = make_maven_project(data_folder_fixture)
+    yield project_path

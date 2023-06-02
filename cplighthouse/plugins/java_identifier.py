@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import Generator
 
+from cplighthouse.core.build_systems.maven import Maven
 from cplighthouse.core.stack_identifiers import (
     ProjectData,
     ProjectType,
@@ -24,4 +25,10 @@ class JavaIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
         )
 
     def load_metadata_object(self, path: Path) -> Generator[ProjectData, None, None]:
-        pass
+        pom_xml_content = path.read_text(encoding="UTF-8")
+        build_object = Maven(
+            path=path,
+            source_folders=[path.parent],
+            content=pom_xml_content,
+        )
+        yield build_object
