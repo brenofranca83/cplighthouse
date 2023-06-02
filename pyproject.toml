@@ -5,6 +5,9 @@ description = "a tool to detect technical challenges to continuous practices ado
 authors = ["Andre Portela <a220102@dac.unicamp.br>"]
 readme = "README.md"
 
+[tool.poetry.scripts]
+cplighthouse = "cplighthouse.cli:app"
+
 [tool.poetry.dependencies]
 python = "^3.11"
 rich = "^13.3"
