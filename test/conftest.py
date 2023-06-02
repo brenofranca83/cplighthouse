@@ -30,6 +30,7 @@ from .base_fixtures import (
 )
 from .java_fixtures import (
     get_java_identifier,
+    make_junit_dependency,
     make_lombok_dependency,
     make_maven_project,
 )
@@ -193,4 +194,10 @@ def java_project_fixture(data_folder_fixture):
 @pytest.fixture
 def lombok_dependency_fixture():
     dependency = make_lombok_dependency()
+    yield dependency
+
+
+@pytest.fixture
+def junit_dependency_fixture():
+    dependency = make_junit_dependency()
     yield dependency

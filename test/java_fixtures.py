@@ -80,3 +80,7 @@ def make_maven_project(folder_path):
 
 def make_lombok_dependency():
     return make_dependency("org.projectlombok.lombok")
+
+
+def make_junit_dependency():
+    return make_dependency("junit.junit", "4.12")
