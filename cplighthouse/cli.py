@@ -58,7 +58,7 @@ def version():
 
 folder_argument = typer.Argument(..., help="Folder to scan for tech stacks")
 verbose_option = typer.Option(False, help="Show verbose output")
-json_output_option = typer.Option(None, help="Write output to a JSON file")
+json_output_option = typer.Option("data.json", help="Write output to a JSON file")
 
 
 @app.command()
