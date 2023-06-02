@@ -50,6 +50,9 @@ def print_table(progress_object, object_dict):
 
 @app.command()
 def version():
+    """
+    Print the current version of cplighthouse cli
+    """
     console.print(f"Version [bold green]{__version__}[/bold green]")
 
 
