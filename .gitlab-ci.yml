@@ -19,6 +19,7 @@ stages:
     - lint
     - test
     - release
+    - docs
 
 cache dependencies:
   stage: caching
@@ -72,6 +73,17 @@ release:
     - poetry config repositories.gitlab https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/packages/pypi
     - poetry build
     - poetry publish --repository gitlab -u $PUBLISHING_DEPLOY_USER -p $PUBLISHING_DEPLOY_TOKEN
+  only:
+    refs:
+      - main
+
+pages:
+  stage: docs
+  script:
+    - poetry run mkdocs build --site-dir public
+  artifacts:
+    paths:
+      - public
   only:
     refs:
       - main
