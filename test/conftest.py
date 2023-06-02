@@ -28,6 +28,7 @@ from .base_fixtures import (
     remove_fixture_data_folder,
     remove_path,
 )
+from .java_fixtures import get_java_identifier
 
 
 @pytest.fixture
@@ -98,6 +99,11 @@ def asp_net_identifier():
 @pytest.fixture
 def angular_identifier():
     return get_angular_identifier()
+
+
+@pytest.fixture
+def java_identifier():
+    return get_java_identifier()
 
 
 @pytest.fixture
