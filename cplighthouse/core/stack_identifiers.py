@@ -9,11 +9,54 @@ from cplighthouse.core.finders import get_paths_generator
 
 @dataclass(frozen=True, eq=True)
 class Dependency:
+    """It represents a single dependency of a project.
+
+    A Project Dependency could be another project, a library, a tool, anything
+    really. You can easily create a list of dependencies from a single dictionary.
+    This is by design because many build systems store project metadata info like
+    dependencies in a file such as a xml, json, or something else.
+
+    It is designed to be easy enough to identify whatever metadata your project has
+    and create a dictionary where the dependency name is the key and the value is
+    its version.
+
+    Attributes:
+        name (str): The name of the dependency
+        version (str): The version of the dependency
+
+    Examples:
+        >>> foo = Dependency(name="foo", version="1.0.0")
+        >>> foo
+        Dependency(name='foo', version='1.0.0')
+        >>> from dataclasses import asdict
+        >>> asdict(foo)
+        {'name': 'foo', 'version': '1.0.0'}
+    """
+
     name: str
     version: str
 
     @classmethod
     def list_factory_from_dict(cls, dependencies_dict: dict) -> List["Dependency"]:
+        """
+        Creates a list of dependencies from a dictionary where the key is the dependency
+        name and the value is the dependency version.
+
+        Args:
+            dependencies_dict (dict): A dictionary where the key is the dependency name\
+            and the value is the dependency version.
+
+        Returns:
+            A list of dependencies
+
+        Examples:
+            >>> foo = {'name': 'foo', 'version': '1.0.0'}
+            >>> bar = {'name': 'bar', 'version': '1.0.0'}
+            >>> foo_bar_dict = {'foo': '1.0.0', 'bar': '1.0.0'}
+            >>> dependency_list = Dependency.list_factory_from_dict(foo_bar_dict)
+            >>> dependency_list == [Dependency(**foo), Dependency(**bar)]
+            True
+        """
         dependencies = []
         for dependency_name, dependency_version in dependencies_dict.items():
             dependency = cls(name=dependency_name, version=dependency_version)
