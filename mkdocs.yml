@@ -8,6 +8,10 @@ theme:
   favicon: assets/logo.png
   icon:
     repo: fontawesome/brands/gitlab
+  palette:
+    scheme: slate
+  features:
+    - content.code.copy
 
 markdown_extensions:
   - attr_list
