@@ -10,7 +10,7 @@ from cplighthouse.core.stack_identifiers import (
 
 
 class JavaIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
-    NAME, VERSION = "java", "^8"
+    NAME, VERSION = "java", ">=8"
     POM_XML = "pom.xml"
     SOURCE_EXTENSIONS = [
         "java",
