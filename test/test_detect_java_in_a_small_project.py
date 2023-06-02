@@ -24,3 +24,13 @@ def test_simple_project_should_detect_the_correct_stack(
     [project] = java_identifier.identify_stack(java_project_fixture)
     # then
     assert project.project_type.name == "java"
+
+
+def test_simple_project_should_detect_2_java_files(
+    java_project_fixture,
+    java_identifier,
+):
+    # when
+    [project] = java_identifier.identify_stack(java_project_fixture)
+    # then
+    assert len(project.project_data.source_files) == 2
