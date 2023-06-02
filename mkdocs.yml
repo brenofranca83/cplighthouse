@@ -24,3 +24,7 @@ watch:
 
 plugins:
   search:
+  mkdocstrings:
+    handlers:
+      python:
+        paths: [cplighthouse]
