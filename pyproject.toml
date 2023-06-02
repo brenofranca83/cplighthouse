@@ -5,6 +5,9 @@ description = "a tool to detect technical challenges to continuous practices ado
 authors = ["Andre Portela <a220102@dac.unicamp.br>"]
 readme = "README.md"
 
+[tool.poetry.scripts]
+cplighthouse = "cplighthouse.cli:app"
+
 [tool.poetry.dependencies]
 python = "^3.11"
 rich = "^13.3"
@@ -22,6 +25,13 @@ pip-audit = "^2.5.4"
 pre-commit = "^3.0.3"
 python-semantic-release = "^7.33.1"
 commitizen = "^2.40.0"
+taskipy = "^1.11.0"
+
+
+[tool.poetry.group.doc.dependencies]
+mkdocs-material = "^9.1.15"
+mkdocstrings = "^0.22.0"
+mkdocstrings-python = "^1.1.0"
 
 [tool.isort]
 profile = "black"
@@ -43,7 +53,17 @@ markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "robot: marks tests as from robot framework (deselect with '-m \"not robot\"')",
 ]
+addopts = "--doctest-modules --capture=no --verbose"
 
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.taskipy.tasks]
+lint = {cmd = "isort --check --diff . && flake8 . && black --check --diff . && prospector --no-autodetect && pip-audit", help = "lint code"}
+format = {cmd = "isort . && black .", help = "format code"}
+test = {cmd = "pytest", help = "run tests"}
+test-coverage = {cmd = "coverage run --branch -m pytest && coverage report --show-missing && coverage xml", help = "run tests with coverage"}
+robot = {cmd = "python -m robot test", help = "run robot tests"}
+docs = {cmd = "mkdocs serve", help = "run docs server"}
+cplighthouse = {cmd = "python -m cplighthouse.cli", help = "run cli"}

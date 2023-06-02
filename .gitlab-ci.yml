@@ -19,6 +19,7 @@ stages:
     - lint
     - test
     - release
+    - docs
 
 cache dependencies:
   stage: caching
@@ -40,6 +41,7 @@ lint:
 tests:
   stage: test
   script:
+    - poetry run mkdocs build --strict --verbose --site-dir documentation/test
     - poetry run coverage run --branch -m pytest
     - poetry run coverage report --show-missing
     - poetry run coverage xml
@@ -72,6 +74,17 @@ release:
     - poetry config repositories.gitlab https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/packages/pypi
     - poetry build
     - poetry publish --repository gitlab -u $PUBLISHING_DEPLOY_USER -p $PUBLISHING_DEPLOY_TOKEN
+  only:
+    refs:
+      - main
+
+pages:
+  stage: docs
+  script:
+    - poetry run mkdocs build --site-dir public
+  artifacts:
+    paths:
+      - public
   only:
     refs:
       - main

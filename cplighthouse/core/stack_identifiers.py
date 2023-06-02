@@ -9,11 +9,54 @@ from cplighthouse.core.finders import get_paths_generator
 
 @dataclass(frozen=True, eq=True)
 class Dependency:
+    """It represents a single dependency of a project.
+
+    A Project Dependency could be another project, a library, a tool, anything
+    really. You can easily create a list of dependencies from a single dictionary.
+    This is by design because many build systems store project metadata info like
+    dependencies in a file such as a xml, json, or something else.
+
+    It is designed to be easy enough to identify whatever metadata your project has
+    and create a dictionary where the dependency name is the key and the value is
+    its version.
+
+    Attributes:
+        name (str): The name of the dependency
+        version (str): The version of the dependency
+
+    Examples:
+        >>> foo = Dependency(name="foo", version="1.0.0")
+        >>> foo
+        Dependency(name='foo', version='1.0.0')
+        >>> from dataclasses import asdict
+        >>> asdict(foo)
+        {'name': 'foo', 'version': '1.0.0'}
+    """
+
     name: str
     version: str
 
     @classmethod
     def list_factory_from_dict(cls, dependencies_dict: dict) -> List["Dependency"]:
+        """
+        Creates a list of dependencies from a dictionary where the key is the dependency
+        name and the value is the dependency version.
+
+        Args:
+            dependencies_dict (dict): A dictionary where the key is the dependency name\
+            and the value is the dependency version.
+
+        Returns:
+            A list of dependencies
+
+        Examples:
+            >>> foo = {'name': 'foo', 'version': '1.0.0'}
+            >>> bar = {'name': 'bar', 'version': '1.0.0'}
+            >>> foo_bar_dict = {'foo': '1.0.0', 'bar': '1.0.0'}
+            >>> dependency_list = Dependency.list_factory_from_dict(foo_bar_dict)
+            >>> dependency_list == [Dependency(**foo), Dependency(**bar)]
+            True
+        """
         dependencies = []
         for dependency_name, dependency_version in dependencies_dict.items():
             dependency = cls(name=dependency_name, version=dependency_version)
@@ -29,6 +72,8 @@ class Dependency:
 
 @dataclass
 class ProjectType:
+    """It represents a project type."""
+
     name: str
     version: str
     source_file_extensions: List[str]
@@ -82,6 +127,10 @@ class ProjectType:
 
 @dataclass
 class ProjectData:
+    """
+    It represents the data of a project.
+    """
+
     name: str
     path: Path
     dependencies: List[Dependency]
@@ -99,6 +148,8 @@ class ProjectData:
 
 @dataclass
 class ProjectMetadata:
+    """It represents the metadata of a project."""
+
     project_type: ProjectType
     project_data: ProjectData
 
@@ -116,6 +167,8 @@ def flatten(string: str):
 
 
 class Plugin(ABC):  # noqa: B024
+    """Abstract class that implements the base logic to plugins."""
+
     def __init__(self):
         self.plugin_name = self._get_plugin_name()
 
@@ -186,22 +239,47 @@ class IdentifierPlugin(Plugin):
 
 
 class IdentificationProcessPlugin(Plugin):
+    """It represents a plugin that tracks the whole stack identification life cycle.
+
+    This is an Abstract class (so it is not instantiated) that implements the interface
+    of all the events fired through stack identification life cycle. You have to inherit
+    from it and implement all the abstract methods. Don't worry if you are not interested
+    in a specific method, just provide it an empty implementation.
+    """
+
     @abstractmethod
     def process_started(self, manager_obj: ContextManager, resources: dict):
-        """
-        Callback function that is called when the identification process starts
-        @param manager_obj:
-        @param resources:
-        @return:
+        """Callback function that is called when the identification process starts.
+
+        No plugin has run yet, this is the very beginning of the identification process.
+        The context manager is provided by the cplighthouse tool, in this version it is just
+        a rich console object, so you could write something on the screen. The resource dict
+        is an object that is shared among all IdentificationProcessPlugins, this way you
+        can identify other plugins are installed, you can share information across plugins,
+        and you can pass information across other events along the identification life cycle.
+
+        Args:
+            manager_obj (ContextManager): A rich console context manager.
+            resources (dict): a resource dictionary, you can read and write it to pass\
+            information across life cycle steps.
         """
 
     @abstractmethod
     def process_ended(self, manager_obj: ContextManager, resources: dict):
         """
-        Callback function that is called when the identification process ends
-        @param manager_obj:
-        @param resources:
-        @return:
+        Callback function that is called when the identification process ends.
+
+        All identifiers plugins have already finished, the identification process has ended.
+        The context manager is provided by the cplighthouse tool, in this version it is just
+        a rich console object, so you could write something on the screen. The resource dict
+        is an object that is shared among all IdentificationProcessPlugins, this way you
+        can identify other plugins are installed, you can share information across plugins,
+        and you can pass information across other events along the identification life cycle.
+
+        Args:
+            manager_obj (ContextManager): A rich console context manager.
+            resources (dict): a resource dictionary, you can read and write it to pass\
+            information across life cycle steps.
         """
 
     @abstractmethod
@@ -212,12 +290,22 @@ class IdentificationProcessPlugin(Plugin):
         resources: dict,
     ):
         """
-        Callback function that is called when the identification
-        process starts for a specific tech stack
-        @param plugin:
-        @param context_manager_obj:
-        @param resources:
-        @return:
+        Callback function that is called when the identification process starts for a specific\
+        tech stack.
+
+        A specific identifier plugin has started, it is going to identify a specific tech stack.
+        You can use this event to check what plugin has started its own stack identification
+        process. The context manager is provided by the cplighthouse tool, in this version it is
+        just a rich console object, so you could write something on the screen. The resource
+        dict is an object that is shared among all IdentificationProcessPlugins, this way you
+        can identify other plugins are installed, you can share information across plugins,
+        and you can pass information across other events along the identification life cycle.
+
+        Args:
+            plugin (IdentifierPlugin): The identifier plugin that has started.
+            context_manager_obj (ContextManager): A rich console context manager.
+            resources (dict): a resource dictionary, you can read and write it to pass\
+            information across life cycle steps.
         """
 
     @abstractmethod
@@ -228,12 +316,22 @@ class IdentificationProcessPlugin(Plugin):
         resources: dict,
     ):
         """
-        Callback function that is called when the identification
-        process ends for a specific tech stack
-        @param plugin:
-        @param context_manager_obj:
-        @param resources:
-        @return:
+        Callback function that is called when the identification process ends for a specific\
+        tech stack.
+
+        A specific identifier plugin has ended its tech stack identification process.
+        You can use this event to check what plugin has ended its own stack identification
+        process. The context manager is provided by the cplighthouse tool, in this version it is
+        just a rich console object, so you could write something on the screen. The resource
+        dict is an object that is shared among all IdentificationProcessPlugins, this way you
+        can identify other plugins are installed, you can share information across plugins,
+        and you can pass information across other events along the identification life cycle.
+
+        Args:
+            plugin (IdentifierPlugin): The identifier plugin that has ended.
+            context_manager_obj (ContextManager): A rich console context manager.
+            resources (dict): a resource dictionary, you can read and write it to pass\
+            information across life cycle steps.
         """
 
     @abstractmethod
@@ -244,15 +342,27 @@ class IdentificationProcessPlugin(Plugin):
         resources: dict,
     ):
         """
-        Callback function that is called when a project has been identified
-        @param project:
-        @param context_manager_obj:
-        @param resources:
-        @return:
+        Callback function that is called when a project has been identified.
+
+        This is one of many projects that the current plugin can identify.
+        You can use this event to check metadata about the project that was just identified.
+        The context manager is provided by the cplighthouse tool, in this version it is just
+        a rich console object, so you could write something on the screen. The resource dict
+        is an object that is shared among all IdentificationProcessPlugins, this way you can
+        identify other plugins are installed, you can share information across plugins, and
+        you can pass information across other events along the identification life cycle.
+
+        Args:
+            project (ProjectMetadata): The metadata information about the identified project.
+            context_manager_obj (ContextManager): A rich console context manager.
+            resources (dict): a resource dictionary, you can read and write it to pass\
+            information across life cycle steps.
         """
 
 
 class BuildInfoProvider(ABC):
+    """It represents a plugin that provides information about a specific project."""
+
     def get_id(self) -> str:
         if hasattr(self, "path"):
             return str(self.path.parent)
@@ -269,6 +379,8 @@ class BuildInfoProvider(ABC):
 
 
 class ProjectDataBuildProvider(ProjectData, BuildInfoProvider):
+    """It represents a plugin that provides information about a specific project."""
+
     def get_info(self) -> dict:
         info = asdict(self)
         info[
@@ -278,16 +390,20 @@ class ProjectDataBuildProvider(ProjectData, BuildInfoProvider):
 
 
 class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
+    """This plugin identifies projects by looking for specific files and folders in the"""
+
     FORBIDDEN_PATHS = ["node_modules", ".git", ".angular"]
 
     @abstractmethod
     def load_metadata_object(
         self, path: Path
     ) -> Generator[BuildInfoProvider | ProjectData, None, None]:
-        """
-        load metadata objects from a file path
-        @param path:
-        @return:
+        """Load metadata objects from a file path
+
+        Args:
+             path (Path): The path to the metadata file
+        Returns:
+            A generator of metadata objects
         """
 
     @abstractmethod
@@ -333,13 +449,14 @@ class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
 
 
 class SimpleFilesAndFoldersIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
+    """Inherit from this class if your metadata extraction is simple.
+
+    This class will take care of the boilerplate code for you, so you just
+    have to implement `load_metadata_object`
+    """
+
     def get_projects_from_metadata(
         self, metadata_object: BuildInfoProvider | ProjectData
     ) -> Generator[ProjectData, None, None]:
-        """
-        get an arbitrary number of projects from a metadata file
-        @param metadata_object:
-        @return:
-        """
         if isinstance(metadata_object, ProjectData):
             yield metadata_object
