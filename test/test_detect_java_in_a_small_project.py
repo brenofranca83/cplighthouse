@@ -43,3 +43,12 @@ def test_simple_project_should_detect_lombok_dependency(
     [project] = java_identifier.identify_stack(java_project_fixture)
     # then
     assert lombok_dependency_fixture in project.project_data.dependencies
+
+
+def test_simple_project_should_detect_4_dependencies(
+    java_project_fixture, java_identifier, lombok_dependency_fixture
+):
+    # when
+    [project] = java_identifier.identify_stack(java_project_fixture)
+    # then
+    assert len(project.project_data.dependencies) == 4
