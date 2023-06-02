@@ -27,9 +27,9 @@ Contact us if you need a token.
 ## Running it
 ``` shell
 cplighthouse identify-stack your_project_folder --json-output data.json
-cat data.json
 ```
 
+Now the analysis results are in the `data.json` file, and you can open it with your favorite JSON viewer.
 ## Get the embedded help
 ``` shell
 cplighthouse --help
