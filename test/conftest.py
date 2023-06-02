@@ -28,7 +28,11 @@ from .base_fixtures import (
     remove_fixture_data_folder,
     remove_path,
 )
-from .java_fixtures import get_java_identifier, make_maven_project
+from .java_fixtures import (
+    get_java_identifier,
+    make_lombok_dependency,
+    make_maven_project,
+)
 
 
 @pytest.fixture
@@ -184,3 +188,9 @@ def project_builder(data_folder_fixture):
 def java_project_fixture(data_folder_fixture):
     project_path = make_maven_project(data_folder_fixture)
     yield project_path
+
+
+@pytest.fixture
+def lombok_dependency_fixture():
+    dependency = make_lombok_dependency()
+    yield dependency

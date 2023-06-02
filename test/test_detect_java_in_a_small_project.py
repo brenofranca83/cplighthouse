@@ -34,3 +34,12 @@ def test_simple_project_should_detect_2_java_files(
     [project] = java_identifier.identify_stack(java_project_fixture)
     # then
     assert len(project.project_data.source_files) == 2
+
+
+def test_simple_project_should_detect_lombok_dependency(
+    java_project_fixture, java_identifier, lombok_dependency_fixture
+):
+    # when
+    [project] = java_identifier.identify_stack(java_project_fixture)
+    # then
+    assert lombok_dependency_fixture in project.project_data.dependencies

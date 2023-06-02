@@ -1,6 +1,6 @@
 from cplighthouse.plugins.java_identifier import JavaIdentifierPlugin
 
-from .base_fixtures import create_project
+from .base_fixtures import create_project, make_dependency
 
 maven_file_content = r"""<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -76,3 +76,7 @@ def make_maven_project(folder_path):
         "src/main/resources/application.properties": None,
     }
     return create_project(folder_path, project_files)
+
+
+def make_lombok_dependency():
+    return make_dependency("org.projectlombok.lombok")
