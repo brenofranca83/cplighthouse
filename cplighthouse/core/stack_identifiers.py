@@ -72,6 +72,8 @@ class Dependency:
 
 @dataclass
 class ProjectType:
+    """It represents a project type."""
+
     name: str
     version: str
     source_file_extensions: List[str]
@@ -125,6 +127,10 @@ class ProjectType:
 
 @dataclass
 class ProjectData:
+    """
+    It represents the data of a project.
+    """
+
     name: str
     path: Path
     dependencies: List[Dependency]
@@ -142,6 +148,8 @@ class ProjectData:
 
 @dataclass
 class ProjectMetadata:
+    """It represents the metadata of a project."""
+
     project_type: ProjectType
     project_data: ProjectData
 
@@ -159,6 +167,8 @@ def flatten(string: str):
 
 
 class Plugin(ABC):  # noqa: B024
+    """Abstract class that implements the base logic to plugins."""
+
     def __init__(self):
         self.plugin_name = self._get_plugin_name()
 
@@ -250,7 +260,7 @@ class IdentificationProcessPlugin(Plugin):
 
         Args:
             manager_obj (ContextManager): A rich console context manager.
-            resources (dict): a resource dictionary, you can read and write it to pass
+            resources (dict): a resource dictionary, you can read and write it to pass\
             information across life cycle steps.
         """
 
@@ -268,7 +278,7 @@ class IdentificationProcessPlugin(Plugin):
 
         Args:
             manager_obj (ContextManager): A rich console context manager.
-            resources (dict): a resource dictionary, you can read and write it to pass
+            resources (dict): a resource dictionary, you can read and write it to pass\
             information across life cycle steps.
         """
 
@@ -293,8 +303,8 @@ class IdentificationProcessPlugin(Plugin):
 
         Args:
             plugin (IdentifierPlugin): The identifier plugin that has started.
-            manager_obj (ContextManager): A rich console context manager.
-            resources (dict): a resource dictionary, you can read and write it to pass
+            context_manager_obj (ContextManager): A rich console context manager.
+            resources (dict): a resource dictionary, you can read and write it to pass\
             information across life cycle steps.
         """
 
@@ -319,8 +329,8 @@ class IdentificationProcessPlugin(Plugin):
 
         Args:
             plugin (IdentifierPlugin): The identifier plugin that has ended.
-            manager_obj (ContextManager): A rich console context manager.
-            resources (dict): a resource dictionary, you can read and write it to pass
+            context_manager_obj (ContextManager): A rich console context manager.
+            resources (dict): a resource dictionary, you can read and write it to pass\
             information across life cycle steps.
         """
 
@@ -344,13 +354,15 @@ class IdentificationProcessPlugin(Plugin):
 
         Args:
             project (ProjectMetadata): The metadata information about the identified project.
-            manager_obj (ContextManager): A rich console context manager.
-            resources (dict): a resource dictionary, you can read and write it to pass
+            context_manager_obj (ContextManager): A rich console context manager.
+            resources (dict): a resource dictionary, you can read and write it to pass\
             information across life cycle steps.
         """
 
 
 class BuildInfoProvider(ABC):
+    """It represents a plugin that provides information about a specific project."""
+
     def get_id(self) -> str:
         if hasattr(self, "path"):
             return str(self.path.parent)
@@ -367,6 +379,8 @@ class BuildInfoProvider(ABC):
 
 
 class ProjectDataBuildProvider(ProjectData, BuildInfoProvider):
+    """It represents a plugin that provides information about a specific project."""
+
     def get_info(self) -> dict:
         info = asdict(self)
         info[
@@ -376,16 +390,20 @@ class ProjectDataBuildProvider(ProjectData, BuildInfoProvider):
 
 
 class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
+    """This plugin identifies projects by looking for specific files and folders in the"""
+
     FORBIDDEN_PATHS = ["node_modules", ".git", ".angular"]
 
     @abstractmethod
     def load_metadata_object(
         self, path: Path
     ) -> Generator[BuildInfoProvider | ProjectData, None, None]:
-        """
-        load metadata objects from a file path
-        @param path:
-        @return:
+        """Load metadata objects from a file path
+
+        Args:
+             path (Path): The path to the metadata file
+        Returns:
+            A generator of metadata objects
         """
 
     @abstractmethod
@@ -431,13 +449,14 @@ class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
 
 
 class SimpleFilesAndFoldersIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
+    """Inherit from this class if your metadata extraction is simple.
+
+    This class will take care of the boilerplate code for you, so you just
+    have to implement `load_metadata_object`
+    """
+
     def get_projects_from_metadata(
         self, metadata_object: BuildInfoProvider | ProjectData
     ) -> Generator[ProjectData, None, None]:
-        """
-        get an arbitrary number of projects from a metadata file
-        @param metadata_object:
-        @return:
-        """
         if isinstance(metadata_object, ProjectData):
             yield metadata_object
