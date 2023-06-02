@@ -1,3 +1,9 @@
+## v0.3.0 (2023-06-02)
+
+### Feat
+
+- **cplighthouse**: cli command
+
 ## v0.2.0 (2023-05-31)
 
 ### Fix
