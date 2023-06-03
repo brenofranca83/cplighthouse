@@ -2,7 +2,7 @@ import subprocess
 from pathlib import Path
 
 
-def verifica_caminho(repo_url, base_path, clone_path):
+def verify_path(repo_url, base_path, clone_path):
     if clone_path == "":
         repo_name = repo_url.split("/")[-1].split(".")[0]
         result_path = base_path / repo_name
@@ -12,13 +12,13 @@ def verifica_caminho(repo_url, base_path, clone_path):
     return result_path
 
 
-def executa_comando(repo_url, clone_path):
+def execute_command(repo_url, clone_path):
     command = ["git", "clone", repo_url, str(clone_path)]
     result = subprocess.run(command, capture_output=True, text=True, check=True)
     return result
 
 
-def verifica_repo_clonado(clone_path):
+def verify_cloned_repo(clone_path):
     git_folder = clone_path / ".git"
     if not git_folder.exists() or not git_folder.is_dir():
         raise subprocess.CalledProcessError(
@@ -32,24 +32,24 @@ def verify_existing_directory(clone_path):
 
 
 def git_clone(repo_url, clone_path=""):
-    # Obter o nome do repositório
+    # Get the name of the repository
     base_path = Path()
-    # Verificar se o caminho de clonagem personalizado foi fornecido
-    clone_path = verifica_caminho(repo_url, base_path, clone_path)
+    # Verify that the custom cloning path was given
+    clone_path = verify_path(repo_url, base_path, clone_path)
 
     try:
-        # Verificar se o diretório de destino já existe
+        # Check if destination directory already exists
         verify_existing_directory(clone_path)
 
-        # Executar o comando de clonagem
-        result = executa_comando(repo_url, clone_path)
+        # Run the clone command
+        result = execute_command(repo_url, clone_path)
 
-        # Verificar se a clonagem foi bem-sucedida
+        # Check if cloning was successful
         if result.returncode == 0:
-            # Verificar a existência da subpasta .git
-            verifica_repo_clonado(clone_path)
+            # Check for existence of .git subfolder
+            verify_existing_directory(clone_path)
 
-            # Reportar o caminho local
+            # Report the local path
             print(f"Repositório clonado em: {clone_path}")
         else:
             raise subprocess.CalledProcessError(
