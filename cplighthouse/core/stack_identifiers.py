@@ -273,33 +273,27 @@ class IdentificationProcessPlugin(Plugin):
         """Callback function that is called when the identification process starts.
 
         No plugin has run yet, this is the very beginning of the identification process.
-        The context manager is provided by the cplighthouse tool, in this version it is just
-        a rich console object, so you could write something on the screen. The resource dict
-        is an object that is shared among all IdentificationProcessPlugins, this way you
-        can identify other plugins are installed, you can share information across plugins,
-        and you can pass information across other events along the identification life cycle.
+        The resource object is shared among all IdentificationProcessPlugins, this way you
+        can identify other installed plugins, share information among them, and pass information
+        across other events along the identification life cycle. Here you can set up specific
+        parameters to your plugin and others for the identification process.
 
         Args:
-            manager_obj (ContextManager): A rich console context manager.
-            resources (dict): a resource dictionary, you can read and write it to pass\
+            resource (Resource): a resource object, you can read and write it to pass\
             information across life cycle steps.
         """
 
     @abstractmethod
     def process_ended(self, resource: Resource):
-        """
-        Callback function that is called when the identification process ends.
+        """Callback function that is called when the identification process ends.
 
-        All identifiers plugins have already finished, the identification process has ended.
-        The context manager is provided by the cplighthouse tool, in this version it is just
-        a rich console object, so you could write something on the screen. The resource dict
-        is an object that is shared among all IdentificationProcessPlugins, this way you
-        can identify other plugins are installed, you can share information across plugins,
-        and you can pass information across other events along the identification life cycle.
+        The resource object is shared among all IdentificationProcessPlugins, this way you
+        can identify other installed plugins, share information among them, and pass information
+        across other events along the identification life cycle. Here you can take a pick on
+        many things that happened during the identification process.
 
         Args:
-            manager_obj (ContextManager): A rich console context manager.
-            resources (dict): a resource dictionary, you can read and write it to pass\
+            resource (Resource): a resource object, you can read and write it to pass\
             information across life cycle steps.
         """
 
@@ -309,22 +303,18 @@ class IdentificationProcessPlugin(Plugin):
         plugin: IdentifierPlugin,
         resource: Resource,
     ):
-        """
-        Callback function that is called when the identification process starts for a specific\
-        tech stack.
+        """Callback function that is called when the identification process starts for a\
+        specific tech stack.
 
         A specific identifier plugin has started, it is going to identify a specific tech stack.
         You can use this event to check what plugin has started its own stack identification
-        process. The context manager is provided by the cplighthouse tool, in this version it is
-        just a rich console object, so you could write something on the screen. The resource
-        dict is an object that is shared among all IdentificationProcessPlugins, this way you
-        can identify other plugins are installed, you can share information across plugins,
-        and you can pass information across other events along the identification life cycle.
+        process. The resource object is shared among all IdentificationProcessPlugins, this way
+        you can identify other installed plugins, share information among them, and pass
+        information across other events along the identification life cycle.
 
         Args:
             plugin (IdentifierPlugin): The identifier plugin that has started.
-            context_manager_obj (ContextManager): A rich console context manager.
-            resources (dict): a resource dictionary, you can read and write it to pass\
+            resource (Resource): a resource object, you can read and write it to pass\
             information across life cycle steps.
         """
 
@@ -334,8 +324,7 @@ class IdentificationProcessPlugin(Plugin):
         plugin: IdentifierPlugin,
         resource: Resource,
     ):
-        """
-        Callback function that is called when the identification process ends for a specific\
+        """Callback function that is called when the identification process ends for a specific\
         tech stack.
 
         A specific identifier plugin has ended its tech stack identification process.
@@ -348,8 +337,7 @@ class IdentificationProcessPlugin(Plugin):
 
         Args:
             plugin (IdentifierPlugin): The identifier plugin that has ended.
-            context_manager_obj (ContextManager): A rich console context manager.
-            resources (dict): a resource dictionary, you can read and write it to pass\
+            resource (Resource): a resource object, you can read and write it to pass\
             information across life cycle steps.
         """
 
@@ -372,9 +360,9 @@ class IdentificationProcessPlugin(Plugin):
         you can pass information across other events along the identification life cycle.
 
         Args:
+            plugin (IdentifierPlugin): The identifier plugin that has ended.
             project (ProjectMetadata): The metadata information about the identified project.
-            context_manager_obj (ContextManager): A rich console context manager.
-            resources (dict): a resource dictionary, you can read and write it to pass\
+            resource (Resource): a resource object, you can read and write it to pass\
             information across life cycle steps.
         """
 
