@@ -1,11 +1,18 @@
-fazer uppdate e dps upgrade:
+Passos para conseguir contribuir em nosso projeto:
+Todos os passos são pensados para usuários de Linux
+
+Abra seu terminal e siga as instruções:
+
+fazer update e dps upgrade:
 sudo apt-get update
 sudo apt-get upgrade
 
-Primeiro de tudo é necessário baixar o git, se vc não tiver use:
+1-  Primeiro de tudo é necessário baixar o git, se vc não tiver use:
 sudo apt-get install git
 
-antes de baixar o pyenv, é importante instalar algumas bibliotecas:
+2-  Baixar o Pyenv
+
+antes de baixar o pyenv propriamente dito é importante instalar algumas bibliotecas:
 
 sudo apt update; sudo apt install build-essential libssl-dev zlib1g-dev \
 libbz2-dev libreadline-dev libsqlite3-dev curl \
@@ -29,18 +36,34 @@ se não, instale uma versão de sua preferência e que se encaixe em nossa condi
 pyenv install <versão escolhida>
 
 
-O primeiro passo é baixar o poetry. Para instalar a versão mais recente vai nesse site: https://github.com/python-poetry/poetry e olhe as branches para achar qual é a mais atual. Após isso use:
+3-  Baixar o Poetry
+Para instalar a versão mais recente do poetry vai nesse site: https://github.com/python-poetry/poetry e olhe as branches para achar qual é a mais atual. Após isso use:
 
-curl -sSL https://install.python-poetry.org | python3 - --version (versão mais atual)
+curl -sSL https://install.python-poetry.org | python3 - --version <Versão escolhida>
+
+Lembrando que a versão escolhida tem três números (X.X.X), se no site estiver versões apenas com 2 números use 0 como o último algarítmo
 
 Agora iremos adicionar o poetry no PATH, faça o seguinte comando:
 export PATH=$PATH:$HOME/.local/bin
 
+4- Poetry Install
+Caso desejo utilizar um ambiente virtual sempre use o comando <poetry shell> para ativar seu ambiente virtual (use exit para sair)
 
 Agora iremos usar o poetry para baixar todas as dependências do projeto no diretório do projeto faça:
 poetry install
+5- Pre-commit e Commitizen
 
-sempre use poetry shell para ativar seu ambiente virtual (use exit para sair)
+Para poder contribuir no projeto, é importante saber um pouco sobre pre-commit e commitizen, mas de antemão, os comandos mais utilizados são:
 
-Para testar se está funcionando:
-poetry run python -m cplighthouse.cli identify-stack your_project_folder --json-output data.json
+pre-commit
+
+Esse comando roda todos os testes em que configuramos nesse repositório ( esse comando é automático quando você faz cz commit). Em exceção , na primeira vez que o comando é utilizado será instalado alguns plugins
+
+Para poder commitar alguma mudança, vc pode usar um comando do commitizen:
+    cz commit
+
+Mesmo assim, é importante dar uma olhada nas documentações desses frameworks
+Pre-commit:
+https://pre-commit.com/
+Commitizen:
+https://commitizen-tools.github.io/commitizen/
