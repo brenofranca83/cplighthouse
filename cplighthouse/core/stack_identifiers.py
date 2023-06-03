@@ -1,10 +1,31 @@
 from abc import ABC, abstractmethod
 from collections import defaultdict
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
+from functools import partial
 from pathlib import Path
 from typing import Any, ContextManager, Generator, List, Set
 
 from cplighthouse.core.finders import get_paths_generator
+
+default_dict_of_dicts = partial(defaultdict, dict)
+
+
+@dataclass
+class Resource:
+    context_managers: List[ContextManager]
+    options: defaultdict
+    cache: defaultdict = field(init=False, default_factory=default_dict_of_dicts)
+    context_manager_objects: List[ContextManager] = field(init=False)
+
+    def __enter__(self):
+        self.context_manager_objects = [
+            manager.__enter__() for manager in self.context_managers
+        ]
+        return self
+
+    def __exit__(self, *args):
+        for manager in self.context_managers:
+            manager.__exit__(*args)
 
 
 @dataclass(frozen=True, eq=True)
@@ -248,7 +269,7 @@ class IdentificationProcessPlugin(Plugin):
     """
 
     @abstractmethod
-    def process_started(self, manager_obj: ContextManager, resources: dict):
+    def process_started(self, resource: Resource):
         """Callback function that is called when the identification process starts.
 
         No plugin has run yet, this is the very beginning of the identification process.
@@ -265,7 +286,7 @@ class IdentificationProcessPlugin(Plugin):
         """
 
     @abstractmethod
-    def process_ended(self, manager_obj: ContextManager, resources: dict):
+    def process_ended(self, resource: Resource):
         """
         Callback function that is called when the identification process ends.
 
@@ -286,8 +307,7 @@ class IdentificationProcessPlugin(Plugin):
     def stack_identification_started(
         self,
         plugin: IdentifierPlugin,
-        context_manager_obj: ContextManager,
-        resources: dict,
+        resource: Resource,
     ):
         """
         Callback function that is called when the identification process starts for a specific\
@@ -312,8 +332,7 @@ class IdentificationProcessPlugin(Plugin):
     def stack_identification_ended(
         self,
         plugin: IdentifierPlugin,
-        context_manager_obj: ContextManager,
-        resources: dict,
+        resource: Resource,
     ):
         """
         Callback function that is called when the identification process ends for a specific\
@@ -337,9 +356,9 @@ class IdentificationProcessPlugin(Plugin):
     @abstractmethod
     def project_identified(
         self,
+        plugin: IdentifierPlugin,
         project: ProjectMetadata,
-        context_manager_obj: ContextManager,
-        resources: dict,
+        resource: Resource,
     ):
         """
         Callback function that is called when a project has been identified.
@@ -358,6 +377,36 @@ class IdentificationProcessPlugin(Plugin):
             resources (dict): a resource dictionary, you can read and write it to pass\
             information across life cycle steps.
         """
+
+
+class SimpleIdentificationProcessPlugin(IdentificationProcessPlugin):
+    def process_started(self, resource: Resource):
+        pass
+
+    def process_ended(self, resource: Resource):
+        pass
+
+    def stack_identification_started(
+        self,
+        plugin: IdentifierPlugin,
+        resource: Resource,
+    ):
+        pass
+
+    def stack_identification_ended(
+        self,
+        plugin: IdentifierPlugin,
+        resource: Resource,
+    ):
+        pass
+
+    def project_identified(
+        self,
+        plugin: IdentifierPlugin,
+        project: ProjectMetadata,
+        resource: Resource,
+    ):
+        pass
 
 
 class BuildInfoProvider(ABC):
