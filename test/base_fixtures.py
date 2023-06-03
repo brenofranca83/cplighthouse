@@ -1,12 +1,13 @@
 import shutil
+from collections import defaultdict
 from contextlib import nullcontext
 from pathlib import Path
 
 from cplighthouse.core.stack_identifiers import Dependency
 
 
-def get_null_context():
-    return nullcontext()
+def get_manager_list():
+    return [nullcontext()]
 
 
 def get_fixture_data_path():
@@ -16,6 +17,12 @@ def get_fixture_data_path():
     fixture_folder = Path(__file__).parent
     fixture_data_path = get_path_from_str(fixture_folder, "test_fixture_data_folder")
     return fixture_data_path
+
+
+def get_fixture_options():
+    options = defaultdict(dict)
+    options["folder"] = get_fixture_data_path()
+    return options
 
 
 def get_path_from_str(prefix_path: Path, suffix_str: str):
