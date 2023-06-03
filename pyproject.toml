@@ -66,4 +66,5 @@ test = {cmd = "pytest", help = "run tests"}
 test-coverage = {cmd = "coverage run --branch -m pytest && coverage report --show-missing && coverage xml", help = "run tests with coverage"}
 robot = {cmd = "python -m robot test", help = "run robot tests"}
 docs = {cmd = "mkdocs serve", help = "run docs server"}
+test-doc = {cmd = "mkdocs build --strict --verbose --site-dir documentation/test", help = "run docs server"}
 cplighthouse = {cmd = "python -m cplighthouse.cli", help = "run cli"}
