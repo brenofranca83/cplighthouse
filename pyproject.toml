@@ -55,7 +55,7 @@ markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "robot: marks tests as from robot framework (deselect with '-m \"not robot\"')",
 ]
-addopts = "--doctest-modules --capture=no --verbose"
+addopts = "--doctest-modules --capture=no --verbose --ignore=docs --ignore=documentation"
 
 [build-system]
 requires = ["poetry-core"]
