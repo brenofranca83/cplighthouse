@@ -30,3 +30,12 @@ plugins:
         paths: [cplighthouse]
         options:
           show_signature_annotations: true
+  gen-files:
+    scripts:
+      - docs/auto-gen-doc-files.py
+  literate-nav:
+    nav_file: SUMMARY.md
+
+nav:
+  - Home: index.md
+  - Code Reference: reference/
