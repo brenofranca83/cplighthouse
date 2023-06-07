@@ -41,6 +41,8 @@ markdown_extensions:
       emoji_generator: !!python/name:materialx.emoji.to_svg
   - toc:
       permalink: true
+  - mdx_include:
+      base_path: docs_src/
 
 extra_css:
   - stylesheets/extra.css
@@ -52,6 +54,7 @@ extra_javascript:
 
 watch:
   - cplighthouse
+  - docs_src
 
 plugins:
   search:
@@ -72,6 +75,8 @@ nav:
   - Home: index.md
   - "Getting Started": getting_started.md
   - Code Reference: reference/
+  - Tutorials:
+      - Stack Identification Plugins: tutorials/001_stack_identification.md
 
 extra:
   repo:
