@@ -2371,6 +2371,24 @@ files = [
 tests = ["pytest", "pytest-cov"]
 
 [[package]]
+name = "termynal"
+version = "0.3.0"
+description = ""
+category = "dev"
+optional = false
+python-versions = ">=3.8.1,<4.0.0"
+files = [
+    {file = "termynal-0.3.0-py3-none-any.whl", hash = "sha256:638bc454af492b8cc76dd146ed8ef08d4ba1348af03cba0d114e9b4edec1f3b9"},
+    {file = "termynal-0.3.0.tar.gz", hash = "sha256:a4688e6564a86f4c1c280818ad73dd811919e8bbdc00c02ac2ae1890c4cb12de"},
+]
+
+[package.dependencies]
+markdown = "*"
+
+[package.extras]
+mkdocs = ["mkdocs (>=1.4,<2.0)"]
+
+[[package]]
 name = "toml"
 version = "0.10.2"
 description = "Python Library for Tom's Obvious, Minimal Language"
@@ -2706,4 +2724,4 @@ testing = ["big-O", "flake8 (<5)", "jaraco.functools", "jaraco.itertools", "more
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.11"
-content-hash = "84dea3d9081e18f48e051acbf92c9664f24e447e5eefff9bf417d17a1298590d"
+content-hash = "e729df15a4f8f83ea07053441ae4ae3ab11d5092e57839dda03ccb7e4c38d22c"

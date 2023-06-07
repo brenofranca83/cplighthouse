@@ -26,9 +26,22 @@ theme:
 
 markdown_extensions:
   - attr_list
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.details
 
 extra_css:
   - stylesheets/extra.css
+  - stylesheets/termynal.css
+  - stylesheets/custom.css
+extra_javascript:
+  - js/termynal.js
+  - js/custom.js
 
 watch:
   - cplighthouse
