@@ -87,7 +87,7 @@ Writing JSON output to <span style="color: darkgreen;">{{ commands.default_json_
 </div>
 
 Now a `{{ commands.default_json_file }}` file has been created with the metadata extracted from the repository. You can check the contents of the file:
-```json title="{{ commands.default_json_file }}"
+``` {.json title="{{ commands.default_json_file }}" linenums="1"}
 {
     "java >=8": [ // (1)
         {
