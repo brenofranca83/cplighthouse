@@ -33,6 +33,10 @@ $ pip install {{repo.cli}} --index-url https://__token__:your_personal_token@git
 ```
 </div>
 
+??? tip "your_personal_token"
+
+    Replace `your_personal_token` string with your own personal access token.
+
 That's it! You are ready to go!
 
 You may also want to install shell completion for `{{repo.cli}}` to make your life easier, we have support for `bash`, `zsh`, `fish`, `powershell`, and `pwsh`. To install it, just specify the shell you want to install it on:
