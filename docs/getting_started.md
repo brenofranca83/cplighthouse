@@ -22,3 +22,37 @@ Alternatively, you can use something like [pyenv](https://github.com/pyenv/pyenv
     installed on your system. If you don't know
     what a virtual environment is, you can read
     more about it on [Python's documentation](https://docs.python.org/3/tutorial/venv.html).
+
+## Installation
+
+To install `{{repo.cli}}` you need a personal access token to access the [{{ repo.short_name }} repository]({{ repo.url }}). You can get one by following the instructions on [GitLab's documentation](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html#creating-a-personal-access-token). Once you have your token, you can install `{{repo.cli}}` by running the following command:
+<div class="termy">
+``` console
+$ pip install {{repo.cli}} --index-url https://__token__:your_personal_token@gitlab.com/api/v4/projects/43757621/packages/pypi/simple
+---> 100%
+```
+</div>
+
+That's it! You are ready to go!
+
+You may also want to install shell completion for `{{repo.cli}}` to make your life easier, we have support for `bash`, `zsh`, `fish`, `powershell`, and `pwsh`. To install it, just specify the shell you want to install it on:
+``` {.console .no-copy}
+$ {{ commands.run }} --install-completion zsh # (1)!
+Shells.zsh completion installed in /Users/user/.zfunc/_{{repo.cli}}
+Completion will take effect once you restart the terminal
+```
+
+1. :information_source: installing completion on `zsh` is just an example, you
+    can install it on any shell you want. Try `{{ commands.run }} --help` to see all shell options.
+
+Restart your shell and try it out:
+<div class="termy">
+``` {.console .no-copy}
+$ {{ commands.run }}
+<span style="color: orange;">Usage:</span> {{ commands.run }} [OPTIONS] COMMAND [ARGS]...
+<span style="color: gray;">Try '{{ commands.run }} --help' for help.</span>
+<span style="color: red;">╭─ Error ─────────────────────────────────────────╮</span>
+<span style="color: red;">│ </span><span style="color: white;">Missing command.</span><span style="color: red;">                                │</span>
+<span style="color: red;">╰─────────────────────────────────────────────────╯</span>
+```
+</div>

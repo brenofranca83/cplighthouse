@@ -25,22 +25,22 @@ theme:
     - content.code.annotate
 
 markdown_extensions:
-  - toc:
-      permalink: true
   - attr_list
   - md_in_html
   - admonition
-  - pymdownx.highlight:
-      anchor_linenums: true
-      line_spans: __span
-      pygments_lang_class: true
   - pymdownx.inlinehilite
   - pymdownx.snippets
   - pymdownx.superfences
   - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
   - pymdownx.emoji:
       emoji_index: !!python/name:materialx.emoji.twemoji
       emoji_generator: !!python/name:materialx.emoji.to_svg
+  - toc:
+      permalink: true
 
 extra_css:
   - stylesheets/extra.css
@@ -79,3 +79,5 @@ extra:
     cli: cplighthouse
     short_name: CP Light House
     long_name: Continuous Practices Light House
+  commands:
+    run: cplighthouse
