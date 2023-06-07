@@ -81,3 +81,5 @@ extra:
     long_name: Continuous Practices Light House
   commands:
     run: cplighthouse
+    identify: cplighthouse identify-stack
+    default_json_file: data.json

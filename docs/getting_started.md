@@ -56,3 +56,70 @@ $ {{ commands.run }}
 <span style="color: red;">╰─────────────────────────────────────────────────╯</span>
 ```
 </div>
+
+## Using the CLI
+### Identifying a Technology Stack
+{%set example_folder = "simple_java_folder" %}
+
+Identifying a technology stack is as simple as running `{{commands.identify}}` command. You can identify a single stack, or several stacks in a whole repository. Let's start with a simle example, identifying a single stack:
+
+Imagine you have a simple repository on folder `{{example_folder}}`, and you want to identify it and extract metadata from it. You can do it by running the following command:
+
+<div class="termy">
+``` {.console .no-copy}
+$ {{commands.identify}} {{example_folder}}
+┏━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Project Index java >=8 ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ com.example.demo       │
+└────────────────────────┘
+Writing JSON output to <span style="color: darkgreen;">{{ commands.default_json_file }}</span>
+<span style="color: darkgreen;">Tech Stack identification</span> <span style="color: darkred;">──────────────────────────────</span>
+<span style="color: darkgreen;">Processing angular stack</span>  <span style="color: darkred;">──────────────────────────────</span>
+<span style="color: darkgreen;">Processing aspnet stack</span>   <span style="color: darkred;">──────────────────────────────</span>
+<span style="color: darkgreen;">Processing java stack</span>     <span style="color: darkred;">──────────────────────────────</span>
+<span style="color: lightgreen;">Finished!</span>
+```
+</div>
+
+Now a `{{ commands.default_json_file }}` file has been created with the metadata extracted from the repository. You can check the contents of the file:
+```json title="{{ commands.default_json_file }}"
+{
+    "java >=8": [ // (1)
+        {
+            "name": "com.example.demo", // (2)
+            "path": "{{example_folder}}/demo/pom.xml", // (3)
+            "dependencies": [ // (4)
+                {
+                    "name": "org.springframework.boot.spring-boot-starter-web",
+                    "version": ""
+                },
+                {
+                    "name": "org.projectlombok.lombok",
+                    "version": ""
+                },
+                {
+                    "name": "org.springframework.boot.spring-boot-starter-test",
+                    "version": ""
+                }
+            ],
+            "source_folders": [ // (5)
+                "{{example_folder}}/demo"
+            ],
+            "source_files": [ // (6)
+                "{{example_folder}}/demo/src/test/java/com/example/demo/DemoApplicationTests.java",
+                "{{example_folder}}/demo/src/main/java/com/example/demo/DemoApplication.java"
+            ]
+        }
+    ]
+}
+```
+
+1. The stack name and version compatibility. In this case, the stack name is `java` and the version compatibility is `>=8`.
+   That means the plugin that identified that stack can identify any version of the stack that is greater or equal to `8`.
+   In other words, the plugin can identify `java 8`, `9`, `10`, etc.
+2. The project name. In this case, the project name is `com.example.demo`.
+3. The path to the file that contains the project definition. In this case, the file is `{{example_folder}}/demo/pom.xml`.
+4. The dependencies of the project. In this case, the project has three dependencies: `org.springframework.boot.spring-boot-starter-web`, `org.projectlombok.lombok`, and `org.springframework.boot.spring-boot-starter-test`.
+5. The root source folders of the project. In this case, the project has only one source folder: `{{example_folder}}/demo`.
+6. The source files of the project. In this case, the project has two source files: `DemoApplicationTests.java` and `DemoApplication.java`.
