@@ -65,7 +65,7 @@ $ {{ commands.run }}
 ### Identifying a Technology Stack
 {%set example_folder = "simple_java_folder" %}
 
-Identifying a technology stack is as simple as running `{{commands.identify}}` command. You can identify a single stack, or several stacks in a whole repository. Let's start with a simle example, identifying a single stack:
+Identifying a technology stack is as simple as running `{{commands.identify}}` command. You can identify a single stack, or several stacks in a whole repository. Let's start with a simple example, identifying a single stack:
 
 Imagine you have a simple repository on folder `{{example_folder}}`, and you want to identify it and extract metadata from it. You can do it by running the following command:
 
