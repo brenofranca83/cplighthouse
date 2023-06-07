@@ -127,3 +127,15 @@ Now a `{{ commands.default_json_file }}` file has been created with the metadata
 4. The dependencies of the project. In this case, the project has three dependencies: `org.springframework.boot.spring-boot-starter-web`, `org.projectlombok.lombok`, and `org.springframework.boot.spring-boot-starter-test`.
 5. The root source folders of the project. In this case, the project has only one source folder: `{{example_folder}}/demo`.
 6. The source files of the project. In this case, the project has two source files: `DemoApplicationTests.java` and `DemoApplication.java`.
+
+### Checking the cli version
+
+You can check the version of the cli by running the following command:
+<div class="termy">
+``` {.console .no-copy}
+$ {{ commands.run }} --version
+{{ repo.cli }} <span style="color: darkgreen;">{{ repo.version }}</span>
+```
+</div>
+
+Check the [{{ repo.changelog.name }}]({{ repo.changelog.url }}) to see what's new in each version.
