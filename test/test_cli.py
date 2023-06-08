@@ -99,3 +99,16 @@ def extract_tech_stack_results_from_json(project_stack, json_path):
     for stack_key, stack_value in json_dict.items():
         if project_stack in stack_key:
             return stack_value
+
+
+def test_smoke_plugins_command():
+    # given
+    command_line_arguments = ["plugins"]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    escaped_stdout = remove_color_codes(result.stdout)
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "Available Plugins" in escaped_stdout
+    assert "IdentifierPlugin" in escaped_stdout
+    assert "IdentifierProcessPlugin" in escaped_stdout

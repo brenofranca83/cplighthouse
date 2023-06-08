@@ -4,9 +4,11 @@ from typing import ContextManager, List, Optional
 import typer
 from rich.console import Console
 from rich.progress import Progress
+from rich.table import Table
 
 from cplighthouse.__init__ import __version__
 from cplighthouse.core.detector import identify_stacks
+from cplighthouse.core.managers import IdentifierPluginFactory
 from cplighthouse.core.stack_identifiers import ProjectMetadata
 
 app = typer.Typer()
@@ -52,3 +54,39 @@ def identify_stack(
     )
     progress_obj.console.print("\n[bold green] Finished!")
     return stacks
+
+
+@app.command()
+def plugins():
+    """
+    List all available plugins
+    """
+    empty_options = defaultdict(dict)
+    plugin_factory = IdentifierPluginFactory(empty_options)
+
+    table = get_available_plugins_table()
+
+    for identifier_process_plugin in plugin_factory.middleware_manager.plugins:
+        add_plugin_to_table("IdentifierProcessPlugin", identifier_process_plugin, table)
+    for identifier_plugin in plugin_factory.plugin_manager.plugins:
+        add_plugin_to_table("IdentifierPlugin", identifier_plugin, table)
+
+    console.print(table)
+    return table
+
+
+def add_plugin_to_table(plugin_type, plugin, table):
+    empty_description = "empty docstring"
+    name = plugin.__class__.__name__
+    docstring = plugin.__class__.__doc__ or empty_description
+    first_line = docstring.splitlines()[0]
+    multiple_spaces_escaped_description = " ".join(first_line.split())
+    table.add_row(plugin_type, name, multiple_spaces_escaped_description)
+
+
+def get_available_plugins_table():
+    table = Table(title="Available Plugins")
+    table.add_column("Type", style="cyan", no_wrap=True)
+    table.add_column("Name", style="magenta")
+    table.add_column("Description", style="green")
+    return table

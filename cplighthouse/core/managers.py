@@ -11,6 +11,7 @@ from cplighthouse.core.stack_identifiers import (
     IdentificationProcessPlugin,
     IdentifierPlugin,
     Resource,
+    SimpleIdentificationProcessPlugin,
 )
 
 default_dict_of_dicts = partial(defaultdict, dict)
@@ -61,10 +62,11 @@ class PluginManager:
     cplighthouse.plugins module.
     """
 
-    def __init__(self, plugin_base_class: type):
+    def __init__(self, plugin_base_class: type, classes_to_skip: List[type] = None):
         self.package_name = "cplighthouse.plugins"
         self.plugin_base_class = plugin_base_class
         self.plugins = []
+        self.skip_classes = classes_to_skip or []
 
     def discover_plugins(self):
         """
@@ -85,8 +87,12 @@ class PluginManager:
             isinstance(obj, type)
             and issubclass(obj, self.plugin_base_class)
             and inspect.isabstract(obj) is False
+            and self._is_not_a_class_to_skip(obj)
         )
         return all_conditions
+
+    def _is_not_a_class_to_skip(self, obj):
+        return obj not in self.skip_classes
 
     def _scan_submodules_recursively(self, module_name):
         submodules = []
@@ -126,7 +132,10 @@ class IdentifierPluginFactory:
         self.context_managers = (
             context_managers if context_managers else [nullcontext()]
         )
-        self.middleware_manager = PluginManager(IdentificationProcessPlugin)
+        middleware_manager_to_skip = [SimpleIdentificationProcessPlugin]
+        self.middleware_manager = PluginManager(
+            IdentificationProcessPlugin, middleware_manager_to_skip
+        )
         self.middleware_manager.discover_plugins()
         self.middleware_manager.load_plugins()
         self.resource = Resource(self.context_managers, options)
