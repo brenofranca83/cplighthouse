@@ -92,3 +92,5 @@ extra:
     run: cplighthouse
     identify: cplighthouse identify-stack
     default_json_file: data.json
+  modules:
+    plugins: cplighthouse.plugins
