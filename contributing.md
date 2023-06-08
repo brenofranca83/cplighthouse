@@ -1,94 +1,95 @@
-# Steps to Contribute to Our Project (Linux Users)
+
+# Steps to Contribute to Our Project
+_All steps are intended for Linux users._
 
 Open your terminal and follow the instructions:
 
 ## Update and Upgrade
+First, update and upgrade your system:
 ```bash
 sudo apt-get update
 sudo apt-get upgrade
 ```
 
-## Step 1: Install Git
-If you don't have Git, run the following command:
+## Step 1: Install Git and Clone the Repository
+If you don't have Git installed, run the following command:
 ```bash
 sudo apt-get install git
 ```
 
-## Step 2: Download Pyenv
+Once Git is installed, clone our repository using the following command:
+```bash
+git clone https://gitlab.com/unicamp_laser/cplighthouse.git
+```
+This will create a local copy of the repository on your machine.
 
-Before downloading Pyenv, install the required libraries:
+Remember to **restart your terminal** whenever you make changes to the bashrc file or the PATH variable to ensure the changes take effect.
+
+## Step 2: Download Pyenv
+Before downloading Pyenv itself, install some necessary libraries:
 ```bash
 sudo apt update; sudo apt install build-essential libssl-dev zlib1g-dev \
 libbz2-dev libreadline-dev libsqlite3-dev curl \
 libncursesw5-dev xz-utils tk-dev libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev
 ```
-
-Now, download Pyenv:
+Now, download Pyenv itself:
 ```bash
 curl -L https://github.com/pyenv/pyenv-installer/raw/master/bin/pyenv-installer | bash
 ```
-
-Add commands to the bashrc:
+Add Pyenv commands to the bashrc file:
 ```bash
 echo 'export PYENV_ROOT="$HOME/.pyenv"' >> ~/.bashrc
 echo 'command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"' >> ~/.bashrc
 echo 'eval "$(pyenv init -)"' >> ~/.bashrc
 ```
-
-Check available Python versions:
+To discover the Python versions installed on your machine, use the following command:
 ```bash
 pyenv versions
 ```
-
-Set a Python version equal to or higher than 3.11:
+Make sure to use a version equal to or higher than 3.11. If you already have a valid version, set it as the global version:
 ```bash
 pyenv global <version>
 ```
-
-If the desired version is not available, install it:
+If you don't have a suitable version, install one of your preference using:
 ```bash
 pyenv install <chosen version>
 ```
 
 ## Step 3: Download Poetry
-Go to [Poetry's GitHub repository](https://github.com/python-poetry/poetry) and find the latest version. Then, run:
+To install the latest version of Poetry, visit the following website: https://github.com/python-poetry/poetry and check the branches to find the latest version. Then, use the following command:
 ```bash
 curl -sSL https://install.python-poetry.org | python3 - --version <chosen version>
 ```
-
-Add Poetry to the PATH:
+Remember to replace `<chosen version>` with the actual version number. If the website only provides versions with two numbers, use 0 as the last digit.
+To add Poetry to the PATH, run the following command:
 ```bash
 export PATH=$PATH:$HOME/.local/bin
 ```
 
-## Step 4: Install Dependencies with Poetry
-Activate the virtual environment (optional):
-```bash
-poetry shell
-```
+`Remember to use these commands in the project directory`
 
-Download project dependencies:
+## Step 4: Poetry Install
+If you want to use a virtual environment, always use the command `poetry shell` to activate your virtual environment. Use `exit` to exit the virtual environment.
+
+To download all project dependencies, navigate to the project directory and run:
 ```bash
 poetry install
 ```
 
 ## Step 5: Pre-commit and Commitizen
+To contribute to the project, it's important to know a bit about pre-commit and Commitizen. However, the most commonly used commands are:
 
-To contribute to the project, familiarize yourself with pre-commit and Commitizen. Here are some commonly used commands:
+**pre-commit**
 
-### pre-commit
-Run tests configured in this repository (automatically executed when using `cz commit`). The first time you use this command, plugins will be installed:
-```bash
-pre-commit
-```
+This command runs all the tests configured in this repository. It is automatically executed when you use `cz commit`. Note that the first time you use this command, some plugins will be installed.
 
-### cz commit
-Use Commitizen to commit changes:
+To commit any changes, use the following Commitizen command:
+
 ```bash
 cz commit
 ```
+Make sure to read the documentation of these frameworks for further details:
 
-Refer to the documentation for more information:
-
-Pre-commit: [https://pre-commit.com/](https://pre-commit.com/)
-Commitizen: [https://commitizen-tools.github.io/commitizen/](https://commitizen-tools.github.io/commitizen/)
+Pre-commit: https://pre-commit.com/
+Commitizen: https://commitizen-tools.github.io/commitizen/
+Remember to restart your terminal whenever you make changes to the bashrc file or the PATH variable to ensure the changes take effect.
