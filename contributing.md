@@ -1,68 +1,68 @@
-Passos para conseguir contribuir em nosso projeto:
-Todos os passos são pensados para usuários de Linux
+Steps to contribute to our project:
+All steps are intended for Linux users.
 
-Abra seu terminal e siga as instruções:
+Open your terminal and follow the instructions:
 
-fazer update e dps upgrade:
+Update and then upgrade:
 sudo apt-get update
 sudo apt-get upgrade
 
-1-  Primeiro de tudo é necessário baixar o git, se vc não tiver use:
+1- First of all, you need to download Git. If you don't have it, use:
 sudo apt-get install git
 
-2-  Baixar o Pyenv
+2- Download Pyenv
 
-antes de baixar o pyenv propriamente dito é importante instalar algumas bibliotecas:
+Before downloading Pyenv itself, it's important to install some libraries:
 
 sudo apt update; sudo apt install build-essential libssl-dev zlib1g-dev \
 libbz2-dev libreadline-dev libsqlite3-dev curl \
 libncursesw5-dev xz-utils tk-dev libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev
 
-agora, para baixar o pyenv em si:
+Now, to download Pyenv itself:
 
 curl -L https://github.com/pyenv/pyenv-installer/raw/master/bin/pyenv-installer | bash
 
-agora use esse comando para adicionar comandos no bashrc:
+Now use this command to add commands to the bashrc:
 
 echo 'export PYENV_ROOT="$HOME/.pyenv"' >> ~/.bashrc
 echo 'command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"' >> ~/.bashrc
 echo 'eval "$(pyenv init -)"' >> ~/.bashrc
 
-Agora, use pyenv versions para descobrir as versões de python que sua máquina tem (se aparecer apenas "system" use python3 --version)
-vc precisa utilizar uma versão igual ou superior a 3.11, se vc já tiver uma versão válida, use:
-pyenv global (versão)
+Now, use "pyenv versions" to discover the Python versions that your machine has (if only "system" appears, use "python3 --version").
+You need to use a version equal to or higher than 3.11. If you already have a valid version, use:
+pyenv global (version)
 
-se não, instale uma versão de sua preferência e que se encaixe em nossa condição:
-pyenv install <versão escolhida>
+If not, install a version of your choice that meets our requirement:
+pyenv install <chosen version>
 
+3- Download Poetry
+To install the latest version of Poetry, go to this website: https://github.com/python-poetry/poetry and check the branches to find the latest one. After that, use:
 
-3-  Baixar o Poetry
-Para instalar a versão mais recente do poetry vai nesse site: https://github.com/python-poetry/poetry e olhe as branches para achar qual é a mais atual. Após isso use:
+curl -sSL https://install.python-poetry.org | python3 - --version <chosen version>
 
-curl -sSL https://install.python-poetry.org | python3 - --version <Versão escolhida>
+Note that the chosen version has three numbers (X.X.X). If the website only has versions with two numbers, use 0 as the last digit.
 
-Lembrando que a versão escolhida tem três números (X.X.X), se no site estiver versões apenas com 2 números use 0 como o último algarítmo
-
-Agora iremos adicionar o poetry no PATH, faça o seguinte comando:
+Now we'll add Poetry to the PATH. Use the following command:
 export PATH=$PATH:$HOME/.local/bin
 
 4- Poetry Install
-Caso desejo utilizar um ambiente virtual sempre use o comando <poetry shell> para ativar seu ambiente virtual (use exit para sair)
+If you want to use a virtual environment, always use the command <poetry shell> to activate your virtual environment (use "exit" to exit).
 
-Agora iremos usar o poetry para baixar todas as dependências do projeto no diretório do projeto faça:
+Now we'll use Poetry to download all project dependencies. In the project directory, run:
 poetry install
-5- Pre-commit e Commitizen
 
-Para poder contribuir no projeto, é importante saber um pouco sobre pre-commit e commitizen, mas de antemão, os comandos mais utilizados são:
+5- Pre-commit and Commitizen
+
+To contribute to the project, it's important to know a bit about pre-commit and Commitizen. But beforehand, the most commonly used commands are:
 
 pre-commit
 
-Esse comando roda todos os testes em que configuramos nesse repositório ( esse comando é automático quando você faz cz commit). Em exceção , na primeira vez que o comando é utilizado será instalado alguns plugins
+This command runs all the tests that we've configured in this repository (this command is automatic when you use "cz commit"). Exceptionally, the first time you use the command, some plugins will be installed.
 
-Para poder commitar alguma mudança, vc pode usar um comando do commitizen:
-    cz commit
+To commit any changes, you can use a commitizen command:
+cz commit
 
-Mesmo assim, é importante dar uma olhada nas documentações desses frameworks
+However, it's important to take a look at the documentation of these frameworks:
 Pre-commit:
 https://pre-commit.com/
 Commitizen:
