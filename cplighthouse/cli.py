@@ -52,7 +52,3 @@ def identify_stack(
     )
     progress_obj.console.print("\n[bold green] Finished!")
     return stacks
-
-
-if __name__ == "__main__":
-    app()
