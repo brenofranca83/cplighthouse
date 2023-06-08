@@ -138,4 +138,19 @@ $ {{ commands.run }} --version
 ```
 </div>
 
+### Checking the available plugins
+
+You can check the available plugins by running the following command:
+<div class="termy">
+``` {.console .no-copy}
+$ {{ commands.run }} plugins
+                           Available Plugins
+<span style="color: cyan;">IdentifierProcessPlugin</span>    <span style="color: magenta;">ConsoleTracker</span>            <span style="color: green;">Tracks the pro...</span>
+<span style="color: cyan;">IdentifierProcessPlugin</span>    <span style="color: magenta;">ProjectMetadataTracker</span>    <span style="color: green;">Tracks all the...</span>
+<span style="color: cyan;">IdentifierPlugin</span>           <span style="color: magenta;">AngularIdentifierPlugin</span>   <span style="color: green;">Identifies Angular</span>
+<span style="color: cyan;">IdentifierPlugin</span>           <span style="color: magenta;">ASPNetIdentifierPlugin</span>    <span style="color: green;">Identifies ASPNet</span>
+<span style="color: cyan;">IdentifierPlugin</span>           <span style="color: magenta;">JavaIdentifierPlugin</span>      <span style="color: green;">Identifies Java</span>
+```
+</div>
+
 Check the [{{ repo.changelog.name }}]({{ repo.changelog.url }}) to see what's new in each version.
