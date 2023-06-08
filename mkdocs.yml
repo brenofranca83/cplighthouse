@@ -81,6 +81,8 @@ nav:
 extra:
   repo:
     url: https://gitlab.com/unicamp_laser/cplighthouse/
+    ssh_clone_url: git@gitlab.com:unicamp_laser/cplighthouse.git
+    https_clone_url: https://gitlab.com/unicamp_laser/cplighthouse.git
     cli: cplighthouse
     short_name: CP Light House
     long_name: Continuous Practices Light House
