@@ -32,19 +32,13 @@ cache dependencies:
 lint:
   stage: lint
   script:
-    - poetry run isort --check --diff .
-    - poetry run flake8 .
-    - poetry run black --check --diff .
-    - poetry run prospector --no-autodetect
-    - poetry run pip-audit
+    - poetry run task lint
 
 tests:
   stage: test
   script:
-    - poetry run mkdocs build --strict --verbose --site-dir site/
-    - poetry run coverage run --branch -m pytest
-    - poetry run coverage report --show-missing
-    - poetry run coverage xml
+    - poetry run task test-docs
+    - poetry run task test-coverage
   coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
   artifacts:
     reports:
@@ -81,7 +75,7 @@ release:
 pages:
   stage: docs
   script:
-    - poetry run mkdocs build --site-dir public
+    - poetry run task build-docs
   artifacts:
     paths:
       - public

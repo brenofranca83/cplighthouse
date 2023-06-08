@@ -59,7 +59,7 @@ markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "robot: marks tests as from robot framework (deselect with '-m \"not robot\"')",
 ]
-addopts = "--doctest-modules --capture=no --verbose --ignore=docs --ignore=site"
+addopts = "--doctest-modules --capture=no --verbose --ignore=docs --ignore=site  --ignore=public"
 
 [build-system]
 requires = ["poetry-core"]
@@ -69,8 +69,10 @@ build-backend = "poetry.core.masonry.api"
 lint = {cmd = "isort --check --diff . && flake8 . && black --check --diff . && prospector --no-autodetect && pip-audit", help = "lint code"}
 format = {cmd = "isort . && black .", help = "format code"}
 test = {cmd = "pytest", help = "run tests"}
-test-coverage = {cmd = "coverage run --branch -m pytest && coverage report --show-missing && coverage xml", help = "run tests with coverage"}
+test-coverage = {cmd = "coverage run --branch -m pytest", help = "run tests with coverage"}
+post_test-coverage = "coverage report --show-missing && coverage xml"
 robot = {cmd = "python -m robot test", help = "run robot tests"}
 docs = {cmd = "mkdocs serve", help = "run docs server"}
 test-docs = {cmd = "mkdocs build --strict --verbose --site-dir site/", help = "test documentation bulding"}
+build-docs = {cmd = "mkdocs build --site-dir public/", help = "documentation build"}
 cplighthouse = {cmd = "python -m cplighthouse.cli", help = "run cli"}
