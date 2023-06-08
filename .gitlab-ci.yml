@@ -14,6 +14,22 @@ cache: &global_cache
     - .venv
   policy: pull
 
+.git_setup: &git_setup
+  - "which ssh-agent || ( apt-get update -qy && apt-get install openssh-client git -qqy )"
+  - eval `ssh-agent -s`
+  - echo "${SSH_PRIVATE_KEY}" | tr -d '\r' | ssh-add - > /dev/null
+  - mkdir -p ~/.ssh
+  - chmod 700 ~/.ssh
+  - echo "$SSH_PUBLIC_KEY" >> ~/.ssh/id_rsa.pub
+  - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
+  - git remote set-url origin $REMOTE_URL
+  - git config --global user.email "${CI_EMAIL}" && git config --global user.name "${CI_USERNAME}"
+
+.git_checkout_main: &git_checkout_main
+  - <<:*git_setup
+  - 'exists=`git show-ref refs/heads/main` && if [ -n "$exists" ]; then git branch -D main; fi'
+  - git checkout -b main
+
 stages:
     - caching
     - lint
@@ -49,18 +65,8 @@ tests:
 release:
   stage: release
   before_script:
-    - "which ssh-agent || ( apt-get update -qy && apt-get install openssh-client git -qqy )"
-    - eval `ssh-agent -s`
-    - echo "${SSH_PRIVATE_KEY}" | tr -d '\r' | ssh-add - > /dev/null
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - echo "$SSH_PUBLIC_KEY" >> ~/.ssh/id_rsa.pub
-    - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
+    - <<:*git_checkout_main
   script:
-    - git remote set-url origin $REMOTE_URL # git configuration
-    - git config --global user.email "${CI_EMAIL}" && git config --global user.name "${CI_USERNAME}"
-    - 'exists=`git show-ref refs/heads/main` && if [ -n "$exists" ]; then git branch -D main; fi'
-    - git checkout -b main
     - poetry run cz bump --yes # execute auto bump and push to main
     - TAG=$(echo "v$(poetry run cz version -p)")
     - git push origin main:$CI_COMMIT_REF_NAME
@@ -74,6 +80,8 @@ release:
 
 pages:
   stage: docs
+  before_script:
+    - <<:*git_checkout_main
   script:
     - poetry run task build-docs
   artifacts:
