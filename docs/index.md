@@ -8,59 +8,71 @@ Install the tool and run the analysis on your repository to get feedback about p
 
 ## Installing and Running
 
-### From pip
+=== "From pip"
 
-To install `{{repo.cli}}` you need [Python 3.11](https://docs.python.org/3/whatsnew/3.11.html) and a personal access token to access the [{{ repo.short_name }} repository]({{ repo.url }}). You can get one by following the instructions on [GitLab's documentation](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html#creating-a-personal-access-token). Once you have your token, you can install `{{repo.cli}}` by running the following command:
-<div class="termy">
-``` console
-$ pip install {{repo.cli}} --index-url https://__token__:your_personal_token@gitlab.com/api/v4/projects/43757621/packages/pypi/simple
----> 100%
-```
-</div>
+    To install `{{repo.cli}}` you need [Python 3.11](https://docs.python.org/3/whatsnew/3.11.html) and a personal access token to access the [{{ repo.short_name }} repository]({{ repo.url }}). You can get one by following the instructions on [GitLab's documentation](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html#creating-a-personal-access-token). Once you have your token, you can install `{{repo.cli}}` by running the following command:
+    <div class="termy">
+    ``` console
+    $ pip install {{repo.cli}} --index-url https://__token__:your_personal_token@gitlab.com/api/v4/projects/43757621/packages/pypi/simple
+    ---> 100%
+    $ {{ commands.run }}
+    <span style="color: orange;">Usage:</span> {{ commands.run }} [OPTIONS] COMMAND [ARGS]...
+    <span style="color: gray;">Try '{{ commands.run }} --help' for help.</span>
+    <span style="color: red;">╭─ Error ─────────────────────────────────────────╮</span>
+    <span style="color: red;">│ </span><span style="color: white;">Missing command.</span><span style="color: red;">                                │</span>
+    <span style="color: red;">╰─────────────────────────────────────────────────╯</span>
+    ```
+    </div>
 
-??? note "What's happening here?"
-    1. Make sure you have Python 3.11 installed before you proceed
-    2. Get a personal access token to access the [{{ repo.short_name }} repository]({{ repo.url }})
-    3. Install `{{repo.cli}}` using a regular `pip` command, the only difference is that you have to point to the project package registry instead of the public `pypi` and use your own `personal access token` to authenticate.
+    !!! info "Don't worry about the `Missing command` error"
+        It means the tool is working, but you didn't pass any command to it. Run `cplighthouse --help` to see the available commands.
 
-??? tip "Virtual environment"
-    It's not mandatory, but we highly recommend you to use a virtual environment to install `{{repo.cli}}`. You can find more information about virtual environments [here](https://docs.python.org/3/tutorial/venv.html).
+    ??? note "What's happening here?"
+        1. Make sure you have Python 3.11 installed before you proceed
+        2. Get a personal access token to access the [{{ repo.short_name }} repository]({{ repo.url }})
+        3. Install `{{repo.cli}}` using a regular `pip` command, the only difference is that you have to point to the project package registry instead of the public `pypi` and use your own `personal access token` to authenticate.
+        4. Finally, run the tool
 
-Contact us if you need a token.
+    ??? tip "Virtual environment"
+        It's not mandatory, but we highly recommend you to use a virtual environment to install `{{repo.cli}}`. You can find more information about virtual environments [here](https://docs.python.org/3/tutorial/venv.html).
 
-### From the repository
-You need [Python 3.11](https://docs.python.org/3/whatsnew/3.11.html) and [Poetry](https://python-poetry.org/docs/#installation)
-<div class="termy">
-``` {.console .no-copy}
-$ python --version
-Python <span style="color: green;">3.11.1</span>
-$ poetry --version
-Poetry version <span style="color: green;">1.3.2</span>
-$ git clone {{ repo.ssh_clone_url }}
----> 100%
-$ cd cplighthouse
-$ poetry install
----> 100%
-$ poetry shell
-$ {{ commands.run }}
-<span style="color: orange;">Usage:</span> {{ commands.run }} [OPTIONS] COMMAND [ARGS]...
-<span style="color: gray;">Try '{{ commands.run }} --help' for help.</span>
-<span style="color: red;">╭─ Error ─────────────────────────────────────────╮</span>
-<span style="color: red;">│ </span><span style="color: white;">Missing command.</span><span style="color: red;">                                │</span>
-<span style="color: red;">╰─────────────────────────────────────────────────╯</span>
-```
-</div>
+    Contact us if you need a token.
 
-??? note "What's happening here?"
-    1. Make sure you have Python 3.11 and Poetry installed (prefer latest poetry version, but 1.3.2 is the current minimum)
-    2. Clone the repository using a clone url
-    3. Enter the repository folder
-    4. Use [Poetry](https://python-poetry.org/docs/#installation) to install the dependencies in a fresh virtual environment
-    5. Enter this virtual environment
-    6. Finally, run the tool
 
-!!! info "Don't worry about the `Missing command` error"
-    It means the tool is working, but you didn't pass any command to it. Run `cplighthouse --help` to see the available commands.
+=== "From Repository"
+
+    You need [Python 3.11](https://docs.python.org/3/whatsnew/3.11.html) and [Poetry](https://python-poetry.org/docs/#installation)
+    <div class="termy">
+    ``` {.console .no-copy}
+    $ python --version
+    Python <span style="color: green;">3.11.1</span>
+    $ poetry --version
+    Poetry version <span style="color: green;">1.3.2</span>
+    $ git clone {{ repo.ssh_clone_url }}
+    ---> 100%
+    $ cd cplighthouse
+    $ poetry install
+    ---> 100%
+    $ poetry shell
+    $ {{ commands.run }}
+    <span style="color: orange;">Usage:</span> {{ commands.run }} [OPTIONS] COMMAND [ARGS]...
+    <span style="color: gray;">Try '{{ commands.run }} --help' for help.</span>
+    <span style="color: red;">╭─ Error ─────────────────────────────────────────╮</span>
+    <span style="color: red;">│ </span><span style="color: white;">Missing command.</span><span style="color: red;">                                │</span>
+    <span style="color: red;">╰─────────────────────────────────────────────────╯</span>
+    ```
+    </div>
+
+    !!! info "Don't worry about the `Missing command` error"
+        It means the tool is working, but you didn't pass any command to it. Run `cplighthouse --help` to see the available commands.
+
+    ??? note "What's happening here?"
+        1. Make sure you have Python 3.11 and Poetry installed (prefer latest poetry version, but 1.3.2 is the current minimum)
+        2. Clone the repository using a clone url
+        3. Enter the repository folder
+        4. Use [Poetry](https://python-poetry.org/docs/#installation) to install the dependencies in a fresh virtual environment
+        5. Enter this virtual environment
+        6. Finally, run the tool
 
 ## Running it
 <div class="termy">
