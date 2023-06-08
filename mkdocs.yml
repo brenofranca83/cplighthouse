@@ -23,6 +23,7 @@ theme:
     - navigation.top
     - content.action.edit
     - content.code.annotate
+    - navigation.footer
 
 markdown_extensions:
   - attr_list
@@ -77,8 +78,11 @@ nav:
   - Code Reference: reference/
   - Tutorials:
       - Stack Identification Plugins: tutorials/001_stack_identification.md
-
 extra:
+  social:
+    - icon: fontawesome/brands/gitlab
+      link: https://gitlab.com/unicamp_laser/cplighthouse/
+      name: cplighthouse on GitLab
   repo:
     url: https://gitlab.com/unicamp_laser/cplighthouse/
     ssh_clone_url: git@gitlab.com:unicamp_laser/cplighthouse.git
@@ -96,3 +100,5 @@ extra:
     default_json_file: data.json
   modules:
     plugins: cplighthouse.plugins
+
+copyright: Copyright &copy; 2023 <a href="https://inmetrics.com.br">Inmetrics</a> and <a href="https://laser.ic.unicamp.br">LASER Lab @ Unicamp</a>
