@@ -52,6 +52,7 @@ bump_message = "release $current_version → $new_version [skip ci]"
 version_files = [
     "cplighthouse/__init__.py",
     "pyproject.toml:version",
+    "mkdocs.yml:version:.+Commitizen",
 ]
 
 [tool.pytest.ini_options]

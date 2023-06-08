@@ -84,7 +84,7 @@ extra:
     cli: cplighthouse
     short_name: CP Light House
     long_name: Continuous Practices Light House
-    version: !!python/name:cplighthouse.__version__
+    version: 0.3.0 # automatically updated by Commitizen
     changelog:
       name: CHANGELOG.md
       url: https://gitlab.com/unicamp_laser/cplighthouse/-/blob/main/CHANGELOG.md
