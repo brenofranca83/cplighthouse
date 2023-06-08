@@ -139,9 +139,9 @@ class IdentifierPluginFactory:
         self.plugin_manager.load_plugins()
         self._decorate_plugins_identify_specific_stack()
 
-    def get_plugins(self):
+    def yield_identifier_plugins(self):
         """
-        get the list of plugins that can identify tech stacks
+        yield the list of plugins that can identify tech stacks
         """
         with self.middleware_dispatcher:
             for plugin in self.plugin_manager.plugins:

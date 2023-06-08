@@ -13,9 +13,9 @@ def identify_stacks(
     """
 
     stacks_list = []
-    identifier_factory = IdentifierPluginFactory(options, managers)
+    plugin_factory = IdentifierPluginFactory(options, managers)
     folder = options["folder"]
-    for identifier_plugin in identifier_factory.get_plugins():
+    for identifier_plugin in plugin_factory.yield_identifier_plugins():
         stack = identifier_plugin.identify_stack(folder)
         stacks_list.extend(stack)
     return stacks_list
