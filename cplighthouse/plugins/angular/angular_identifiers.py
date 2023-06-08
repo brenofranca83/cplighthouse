@@ -12,6 +12,8 @@ from cplighthouse.plugins.angular.workspace import AngularPackageJson, AngularWo
 
 
 class AngularIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
+    """Identifies Angular projects"""
+
     NAME, VERSION = "angular", ">=6,^16"
     PACKAGE_JSON, ANGULAR_JSON = "package.json", "angular.json"
     EXTENSIONS = ["ts", "css", "html"]

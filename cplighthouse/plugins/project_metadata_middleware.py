@@ -14,6 +14,10 @@ from cplighthouse.core.stack_identifiers import (
 
 @dataclass
 class ProjectMetadataTracker(SimpleIdentificationProcessPlugin):
+    """Tracks all the project metadata objects that are identified and saves\
+    them to a JSON file
+    """
+
     name: str = field(init=False, default="ProjectMetadataTracker")
 
     def project_identified(

@@ -14,6 +14,8 @@ from cplighthouse.core.stack_identifiers import (
 
 @dataclass
 class ConsoleTracker(IdentificationProcessPlugin):
+    """Tracks the progress of the stack identification process and displays it in the console"""
+
     name: str = field(init=False, default="ConsoleTracker")
 
     def _get_progress_managers(
