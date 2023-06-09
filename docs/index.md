@@ -6,6 +6,8 @@
 ## Too long; Didn't read (TLDR)
 Install the tool and run the analysis on your repository to get feedback about potential challenges to adopting continuous practices.
 
+{% include "templates/cards.html" %}
+
 ## Installing and Running
 
 === "From pip"
