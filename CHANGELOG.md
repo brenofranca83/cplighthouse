@@ -1,3 +1,9 @@
+## v0.4.1 (2023-06-09)
+
+### Fix
+
+- **GitLabCI**: pages job using current version to publish
+
 ## v0.4.0 (2023-06-09)
 
 ### Feat
