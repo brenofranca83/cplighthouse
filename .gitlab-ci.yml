@@ -26,7 +26,6 @@ cache: &global_cache
   - git config --global user.email "${CI_EMAIL}" && git config --global user.name "${CI_USERNAME}"
 
 .git_checkout_main: &git_checkout_main
-  - <<:*git_setup
   - 'exists=`git show-ref refs/heads/main` && if [ -n "$exists" ]; then git branch -D main; fi'
   - git checkout -b main
 
@@ -65,7 +64,8 @@ tests:
 release:
   stage: release
   before_script:
-    - <<:*git_checkout_main
+    - *git_setup
+    - *git_checkout_main
   script:
     - poetry run cz bump --yes # execute auto bump and push to main
     - TAG=$(echo "v$(poetry run cz version -p)")
@@ -81,7 +81,8 @@ release:
 pages:
   stage: docs
   before_script:
-    - <<:*git_checkout_main
+    - *git_setup
+    - *git_checkout_main
   script:
     - poetry run task build-docs
   artifacts:
