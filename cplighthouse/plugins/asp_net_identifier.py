@@ -10,6 +10,8 @@ from cplighthouse.core.stack_identifiers import (
 
 
 class ASPNetIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
+    """Identifies ASPNet projects"""
+
     NAME, VERSION = "aspnet", "^8"
     METADATA_EXTENSIONS = ["csproj"]
     SOURCE_EXTENSIONS = [

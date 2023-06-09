@@ -10,6 +10,8 @@ from typing import ContextManager, List
 from cplighthouse.core.stack_identifiers import (
     IdentificationProcessPlugin,
     IdentifierPlugin,
+    Resource,
+    SimpleIdentificationProcessPlugin,
 )
 
 default_dict_of_dicts = partial(defaultdict, dict)
@@ -21,11 +23,8 @@ class MiddlewareDispatcher:
     A dispatcher for middlewares that implement the IdentificationProcessPlugin interface.
     """
 
-    context_manager: ContextManager = field(default_factory=nullcontext)
+    resource: Resource
     middlewares: List[IdentificationProcessPlugin] = field(default_factory=list)
-
-    context_manager_obj: ContextManager = field(init=False)
-    resources: defaultdict = field(default_factory=default_dict_of_dicts, init=False)
 
     def __getattr__(self, method_name):
         """
@@ -39,7 +38,7 @@ class MiddlewareDispatcher:
         """
 
         def middleware_method_notification_with_resource(*args, **kwargs):
-            args += (self.context_manager_obj, self.resources)
+            args += (self.resource,)
             for middleware in self.middlewares:
                 if hasattr(middleware, method_name):
                     getattr(middleware, method_name)(*args, **kwargs)
@@ -47,13 +46,13 @@ class MiddlewareDispatcher:
         return middleware_method_notification_with_resource
 
     def __enter__(self):
-        self.context_manager_obj = self.context_manager.__enter__()
+        self.resource.__enter__()
         self.process_started()
         return self
 
     def __exit__(self, *args):
         self.process_ended()
-        self.context_manager.__exit__(*args)
+        self.resource.__exit__(*args)
 
 
 class PluginManager:
@@ -63,10 +62,11 @@ class PluginManager:
     cplighthouse.plugins module.
     """
 
-    def __init__(self, plugin_base_class: type):
+    def __init__(self, plugin_base_class: type, classes_to_skip: List[type] = None):
         self.package_name = "cplighthouse.plugins"
         self.plugin_base_class = plugin_base_class
         self.plugins = []
+        self.skip_classes = classes_to_skip or []
 
     def discover_plugins(self):
         """
@@ -87,8 +87,12 @@ class PluginManager:
             isinstance(obj, type)
             and issubclass(obj, self.plugin_base_class)
             and inspect.isabstract(obj) is False
+            and self._is_not_a_class_to_skip(obj)
         )
         return all_conditions
+
+    def _is_not_a_class_to_skip(self, obj):
+        return obj not in self.skip_classes
 
     def _scan_submodules_recursively(self, module_name):
         submodules = []
@@ -122,14 +126,21 @@ class IdentifierPluginFactory:
     stack_identification_started and stack_identification_ended on them.
     """
 
-    def __init__(self, context_manager: ContextManager = None):
-        self.local_context_manager = context_manager
-
-        self.middleware_manager = PluginManager(IdentificationProcessPlugin)
+    def __init__(
+        self, options: defaultdict, context_managers: List[ContextManager] = None
+    ):
+        self.context_managers = (
+            context_managers if context_managers else [nullcontext()]
+        )
+        middleware_manager_to_skip = [SimpleIdentificationProcessPlugin]
+        self.middleware_manager = PluginManager(
+            IdentificationProcessPlugin, middleware_manager_to_skip
+        )
         self.middleware_manager.discover_plugins()
         self.middleware_manager.load_plugins()
+        self.resource = Resource(self.context_managers, options)
         self.middleware_dispatcher = MiddlewareDispatcher(
-            self.local_context_manager, self.middleware_manager.plugins
+            self.resource, self.middleware_manager.plugins
         )
 
         self.plugin_manager = PluginManager(IdentifierPlugin)
@@ -137,9 +148,9 @@ class IdentifierPluginFactory:
         self.plugin_manager.load_plugins()
         self._decorate_plugins_identify_specific_stack()
 
-    def get_plugins(self):
+    def yield_identifier_plugins(self):
         """
-        get the list of plugins that can identify tech stacks
+        yield the list of plugins that can identify tech stacks
         """
         with self.middleware_dispatcher:
             for plugin in self.plugin_manager.plugins:
@@ -150,16 +161,16 @@ class IdentifierPluginFactory:
     def _decorate_plugins_identify_specific_stack(self):
         for plugin in self.plugin_manager.plugins:
             plugin.identify_stack_metadata = self._identify_stack_metadata_decorator(
-                plugin.identify_stack_metadata, self.middleware_dispatcher
+                plugin, self.middleware_dispatcher
             )
 
     @staticmethod
-    def _identify_stack_metadata_decorator(
-        generator_function, dispatcher: MiddlewareDispatcher
-    ):
+    def _identify_stack_metadata_decorator(plugin, dispatcher: MiddlewareDispatcher):
+        generator_function = plugin.identify_stack_metadata
+
         def generator_wrapper(folder):
             for result in generator_function(folder):
-                dispatcher.project_identified(result)
+                dispatcher.project_identified(plugin, result)
                 yield result
 
         return generator_wrapper

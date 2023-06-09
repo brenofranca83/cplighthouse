@@ -15,9 +15,9 @@ There is a simple "${project}" project in "${folder}" folder
 
 The user runs Stack Identification
     Log    Triggering Stack Detection on folder "${test_folder_path}"
-    ${fixture_folder_path}    Get Fixture Data Path
-    ${null_context_obj}    Get Null Context
-    ${result}    Identify Stacks    ${fixture_folder_path}    ${null_context_obj}
+    ${fixture_options}    Get Fixture Options
+    ${managers}    Get Manager List
+    ${result}    Identify Stacks    ${managers}    ${fixture_options}
     Log    ${result}
     Set Test Variable    ${result}
 

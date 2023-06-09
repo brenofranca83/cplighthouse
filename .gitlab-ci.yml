@@ -14,6 +14,21 @@ cache: &global_cache
     - .venv
   policy: pull
 
+.git_setup: &git_setup
+  - "which ssh-agent || ( apt-get update -qy && apt-get install openssh-client git -qqy )"
+  - eval `ssh-agent -s`
+  - echo "${SSH_PRIVATE_KEY}" | tr -d '\r' | ssh-add - > /dev/null
+  - mkdir -p ~/.ssh
+  - chmod 700 ~/.ssh
+  - echo "$SSH_PUBLIC_KEY" >> ~/.ssh/id_rsa.pub
+  - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
+  - git remote set-url origin $REMOTE_URL
+  - git config --global user.email "${CI_EMAIL}" && git config --global user.name "${CI_USERNAME}"
+
+.git_checkout_main: &git_checkout_main
+  - 'exists=`git show-ref refs/heads/main` && if [ -n "$exists" ]; then git branch -D main; fi'
+  - git checkout -b main
+
 stages:
     - caching
     - lint
@@ -32,19 +47,13 @@ cache dependencies:
 lint:
   stage: lint
   script:
-    - poetry run isort --check --diff .
-    - poetry run flake8 .
-    - poetry run black --check --diff .
-    - poetry run prospector --no-autodetect
-    - poetry run pip-audit
+    - poetry run task lint
 
 tests:
   stage: test
   script:
-    - poetry run mkdocs build --strict --verbose --site-dir documentation/test
-    - poetry run coverage run --branch -m pytest
-    - poetry run coverage report --show-missing
-    - poetry run coverage xml
+    - poetry run task test-docs
+    - poetry run task test-coverage
   coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
   artifacts:
     reports:
@@ -55,18 +64,9 @@ tests:
 release:
   stage: release
   before_script:
-    - "which ssh-agent || ( apt-get update -qy && apt-get install openssh-client git -qqy )"
-    - eval `ssh-agent -s`
-    - echo "${SSH_PRIVATE_KEY}" | tr -d '\r' | ssh-add - > /dev/null
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - echo "$SSH_PUBLIC_KEY" >> ~/.ssh/id_rsa.pub
-    - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
+    - *git_setup
+    - *git_checkout_main
   script:
-    - git remote set-url origin $REMOTE_URL # git configuration
-    - git config --global user.email "${CI_EMAIL}" && git config --global user.name "${CI_USERNAME}"
-    - 'exists=`git show-ref refs/heads/main` && if [ -n "$exists" ]; then git branch -D main; fi'
-    - git checkout -b main
     - poetry run cz bump --yes # execute auto bump and push to main
     - TAG=$(echo "v$(poetry run cz version -p)")
     - git push origin main:$CI_COMMIT_REF_NAME
@@ -80,8 +80,11 @@ release:
 
 pages:
   stage: docs
+  before_script:
+    - *git_setup
+    - *git_checkout_main
   script:
-    - poetry run mkdocs build --site-dir public
+    - poetry run task build-docs
   artifacts:
     paths:
       - public

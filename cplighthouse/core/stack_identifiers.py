@@ -1,10 +1,53 @@
+"""
+# Identifier Process Plugin
+
+It might be useful to track the process of identification of a stack. You might track it
+to provide feedback on the screen to the user, you might incrementally save information
+about each identified stack along the way (you want to do that if you have a huge repository)
+on a database, or your on file system, or even send it to a webserver.
+
+**To implement this plugin, you need:**
+
+- Implement a class that inherits from\
+ **cplighthouse.core.stack_identifiers.IdentificationProcessPlugin** abstract class;
+- You class should be anywhere under **cplighthouse.plugins**;
+- YOU. ARE. DONE.
+
+**Let the plugin system do the rest for you:**
+
+- You don't have to do anything else, the dynamic loader will find it and load it for you;
+- You don't need to instantiate the class, the dynamic loader will do it for you;
+- You can implement a constructor, just don't pass it any arguments, as the dynamic loader\
+ doesn't have a way to figure it that out (yet).
+"""
 from abc import ABC, abstractmethod
 from collections import defaultdict
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
+from functools import partial
 from pathlib import Path
 from typing import Any, ContextManager, Generator, List, Set
 
 from cplighthouse.core.finders import get_paths_generator
+
+default_dict_of_dicts = partial(defaultdict, dict)
+
+
+@dataclass
+class Resource:
+    context_managers: List[ContextManager]
+    options: defaultdict
+    cache: defaultdict = field(init=False, default_factory=default_dict_of_dicts)
+    context_manager_objects: List[ContextManager] = field(init=False)
+
+    def __enter__(self):
+        self.context_manager_objects = [
+            manager.__enter__() for manager in self.context_managers
+        ]
+        return self
+
+    def __exit__(self, *args):
+        for manager in self.context_managers:
+            manager.__exit__(*args)
 
 
 @dataclass(frozen=True, eq=True)
@@ -248,37 +291,31 @@ class IdentificationProcessPlugin(Plugin):
     """
 
     @abstractmethod
-    def process_started(self, manager_obj: ContextManager, resources: dict):
+    def process_started(self, resource: Resource):
         """Callback function that is called when the identification process starts.
 
         No plugin has run yet, this is the very beginning of the identification process.
-        The context manager is provided by the cplighthouse tool, in this version it is just
-        a rich console object, so you could write something on the screen. The resource dict
-        is an object that is shared among all IdentificationProcessPlugins, this way you
-        can identify other plugins are installed, you can share information across plugins,
-        and you can pass information across other events along the identification life cycle.
+        The resource object is shared among all IdentificationProcessPlugins, this way you
+        can identify other installed plugins, share information among them, and pass information
+        across other events along the identification life cycle. Here you can set up specific
+        parameters to your plugin and others for the identification process.
 
         Args:
-            manager_obj (ContextManager): A rich console context manager.
-            resources (dict): a resource dictionary, you can read and write it to pass\
+            resource (Resource): a resource object, you can read and write it to pass\
             information across life cycle steps.
         """
 
     @abstractmethod
-    def process_ended(self, manager_obj: ContextManager, resources: dict):
-        """
-        Callback function that is called when the identification process ends.
+    def process_ended(self, resource: Resource):
+        """Callback function that is called when the identification process ends.
 
-        All identifiers plugins have already finished, the identification process has ended.
-        The context manager is provided by the cplighthouse tool, in this version it is just
-        a rich console object, so you could write something on the screen. The resource dict
-        is an object that is shared among all IdentificationProcessPlugins, this way you
-        can identify other plugins are installed, you can share information across plugins,
-        and you can pass information across other events along the identification life cycle.
+        The resource object is shared among all IdentificationProcessPlugins, this way you
+        can identify other installed plugins, share information among them, and pass information
+        across other events along the identification life cycle. Here you can take a pick on
+        many things that happened during the identification process.
 
         Args:
-            manager_obj (ContextManager): A rich console context manager.
-            resources (dict): a resource dictionary, you can read and write it to pass\
+            resource (Resource): a resource object, you can read and write it to pass\
             information across life cycle steps.
         """
 
@@ -286,25 +323,20 @@ class IdentificationProcessPlugin(Plugin):
     def stack_identification_started(
         self,
         plugin: IdentifierPlugin,
-        context_manager_obj: ContextManager,
-        resources: dict,
+        resource: Resource,
     ):
-        """
-        Callback function that is called when the identification process starts for a specific\
-        tech stack.
+        """Callback function that is called when the identification process starts for a\
+        specific tech stack.
 
         A specific identifier plugin has started, it is going to identify a specific tech stack.
         You can use this event to check what plugin has started its own stack identification
-        process. The context manager is provided by the cplighthouse tool, in this version it is
-        just a rich console object, so you could write something on the screen. The resource
-        dict is an object that is shared among all IdentificationProcessPlugins, this way you
-        can identify other plugins are installed, you can share information across plugins,
-        and you can pass information across other events along the identification life cycle.
+        process. The resource object is shared among all IdentificationProcessPlugins, this way
+        you can identify other installed plugins, share information among them, and pass
+        information across other events along the identification life cycle.
 
         Args:
             plugin (IdentifierPlugin): The identifier plugin that has started.
-            context_manager_obj (ContextManager): A rich console context manager.
-            resources (dict): a resource dictionary, you can read and write it to pass\
+            resource (Resource): a resource object, you can read and write it to pass\
             information across life cycle steps.
         """
 
@@ -312,11 +344,9 @@ class IdentificationProcessPlugin(Plugin):
     def stack_identification_ended(
         self,
         plugin: IdentifierPlugin,
-        context_manager_obj: ContextManager,
-        resources: dict,
+        resource: Resource,
     ):
-        """
-        Callback function that is called when the identification process ends for a specific\
+        """Callback function that is called when the identification process ends for a specific\
         tech stack.
 
         A specific identifier plugin has ended its tech stack identification process.
@@ -329,17 +359,16 @@ class IdentificationProcessPlugin(Plugin):
 
         Args:
             plugin (IdentifierPlugin): The identifier plugin that has ended.
-            context_manager_obj (ContextManager): A rich console context manager.
-            resources (dict): a resource dictionary, you can read and write it to pass\
+            resource (Resource): a resource object, you can read and write it to pass\
             information across life cycle steps.
         """
 
     @abstractmethod
     def project_identified(
         self,
+        plugin: IdentifierPlugin,
         project: ProjectMetadata,
-        context_manager_obj: ContextManager,
-        resources: dict,
+        resource: Resource,
     ):
         """
         Callback function that is called when a project has been identified.
@@ -353,9 +382,106 @@ class IdentificationProcessPlugin(Plugin):
         you can pass information across other events along the identification life cycle.
 
         Args:
+            plugin (IdentifierPlugin): The identifier plugin that has ended.
             project (ProjectMetadata): The metadata information about the identified project.
-            context_manager_obj (ContextManager): A rich console context manager.
-            resources (dict): a resource dictionary, you can read and write it to pass\
+            resource (Resource): a resource object, you can read and write it to pass\
+            information across life cycle steps.
+        """
+
+
+class SimpleIdentificationProcessPlugin(IdentificationProcessPlugin):
+    """This plugin does nothing, it is just a placeholder for simple plugins to inherit from."""
+
+    def process_started(self, resource: Resource):
+        """Callback function that is called when the identification process starts.
+
+        No plugin has run yet, this is the very beginning of the identification process.
+        The resource object is shared among all IdentificationProcessPlugins, this way you
+        can identify other installed plugins, share information among them, and pass information
+        across other events along the identification life cycle. Here you can set up specific
+        parameters to your plugin and others for the identification process.
+
+        Args:
+            resource (Resource): a resource object, you can read and write it to pass\
+            information across life cycle steps.
+        """
+
+    def process_ended(self, resource: Resource):
+        """Callback function that is called when the identification process ends.
+
+        The resource object is shared among all IdentificationProcessPlugins, this way you
+        can identify other installed plugins, share information among them, and pass information
+        across other events along the identification life cycle. Here you can take a pick on
+        many things that happened during the identification process.
+
+        Args:
+            resource (Resource): a resource object, you can read and write it to pass\
+            information across life cycle steps.
+        """
+
+    def stack_identification_started(
+        self,
+        plugin: IdentifierPlugin,
+        resource: Resource,
+    ):
+        """Callback function that is called when the identification process starts for a\
+        specific tech stack.
+
+        A specific identifier plugin has started, it is going to identify a specific tech stack.
+        You can use this event to check what plugin has started its own stack identification
+        process. The resource object is shared among all IdentificationProcessPlugins, this way
+        you can identify other installed plugins, share information among them, and pass
+        information across other events along the identification life cycle.
+
+        Args:
+            plugin (IdentifierPlugin): The identifier plugin that has started.
+            resource (Resource): a resource object, you can read and write it to pass\
+            information across life cycle steps.
+        """
+
+    def stack_identification_ended(
+        self,
+        plugin: IdentifierPlugin,
+        resource: Resource,
+    ):
+        """Callback function that is called when the identification process ends for a specific\
+        tech stack.
+
+        A specific identifier plugin has ended its tech stack identification process.
+        You can use this event to check what plugin has ended its own stack identification
+        process. The context manager is provided by the cplighthouse tool, in this version it is
+        just a rich console object, so you could write something on the screen. The resource
+        dict is an object that is shared among all IdentificationProcessPlugins, this way you
+        can identify other plugins are installed, you can share information across plugins,
+        and you can pass information across other events along the identification life cycle.
+
+        Args:
+            plugin (IdentifierPlugin): The identifier plugin that has ended.
+            resource (Resource): a resource object, you can read and write it to pass\
+            information across life cycle steps.
+        """
+
+    def project_identified(
+        self,
+        plugin: IdentifierPlugin,
+        project: ProjectMetadata,
+        resource: Resource,
+    ):
+        """
+        Callback function that is called when a project has been identified.
+
+        This is one of many projects that the current plugin can identify.
+        You can use this event to check metadata about the project that was just identified.
+        The context manager is provided by the cplighthouse tool, in this version it is just
+        a rich console object, so you could write something on the screen. The resource dict
+        is an object that is shared among all IdentificationProcessPlugins, this way you can
+        identify other plugins are installed, you can share information across plugins, and
+        you can pass information across other events along the identification life cycle.
+
+        Args:
+            plugin (IdentifierPlugin): The identifier plugin that has ended.
+            project (ProjectMetadata): The metadata information about the identified project.
+            resource (Resource): a resource object, you can read and write it to pass\
             information across life cycle steps.
         """
 
