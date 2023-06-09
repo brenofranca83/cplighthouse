@@ -29,6 +29,11 @@ cache: &global_cache
   - 'exists=`git show-ref refs/heads/main` && if [ -n "$exists" ]; then git branch -D main; fi'
   - git checkout -b main
 
+.git_update_main: &git_update_main
+  - 'exists=`git show-ref refs/heads/main` && if [ -n "$exists" ]; then git branch -D main; fi'
+  - git fetch origin
+  - git checkout main
+
 stages:
     - caching
     - lint
@@ -82,7 +87,7 @@ pages:
   stage: docs
   before_script:
     - *git_setup
-    - *git_checkout_main
+    - *git_update_main
   script:
     - poetry run task build-docs
   artifacts:
