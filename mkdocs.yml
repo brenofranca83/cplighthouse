@@ -77,9 +77,10 @@ plugins:
 nav:
   - Home: index.md
   - "Getting Started": getting_started.md
-  - Code Reference: reference/
   - Tutorials:
       - Stack Identification Plugins: tutorials/001_stack_identification.md
+  - Code Reference: reference/
+
 extra:
   social:
     - icon: fontawesome/brands/gitlab
