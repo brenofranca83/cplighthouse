@@ -1,3 +1,15 @@
+## v0.4.0 (2023-06-09)
+
+### Feat
+
+- **cli**: plugins command lists all available plugins
+
+### Refactor
+
+- **SimpleIdentificationProcessPlugin**: methods docstrings
+- **IdentifierPluginFactory**: get_plugins renamed to yield_identifier_plugins
+- **cli**: removing unecessary if __main__ clause
+
 ## v0.3.0 (2023-06-02)
 
 ### Feat
