@@ -27,7 +27,7 @@ Install the tool and run the analysis on your repository to get feedback about p
     </div>
 
     !!! info "Don't worry about the `Missing command` error"
-        It means the tool is working, but you didn't pass any command to it. Run `cplighthouse --help` to see the available commands.
+        It means the tool is working, but you didn't pass any command to it. Run `{{ commands.run }} --help` to see the available commands.
 
     ??? note "What's happening here?"
         1. Make sure you have Python 3.11 installed before you proceed

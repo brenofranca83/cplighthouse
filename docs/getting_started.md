@@ -61,6 +61,9 @@ $ {{ commands.run }}
 ```
 </div>
 
+!!! info "Don't worry about the `Missing command` error"
+    It means the tool is working, but you didn't pass any command to it. Run `{{ commands.run }} --help` to see the available commands.
+
 ## Using the CLI
 ### Identifying a Technology Stack
 {%set example_folder = "simple_java_folder" %}
