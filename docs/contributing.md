@@ -4,20 +4,19 @@ _All steps are intended for Linux users._
 
 Open your terminal and follow the instructions:
 
+## Step 1: Clone the Repository
+Clone our repository using the following command:
 
-## Step 1: Install Git and Clone the Repository
-If you don't have Git installed, run the following command:
-```bash
-sudo apt-get install git
+<div class="termy">
+``` console
+$ git clone https://gitlab.com/unicamp_laser/cplighthouse.git
+---> 100%
 ```
+</div>
 
-Once Git is installed, clone our repository using the following command:
-```bash
-git clone https://gitlab.com/unicamp_laser/cplighthouse.git
-```
 This will create a local copy of the repository on your machine.
-
-Remember to **restart your terminal** whenever you make changes to the bashrc file or the PATH variable to ensure the changes take effect.
+??? tip "When installing any tools"
+    Remember to **restart your terminal** whenever you make changes to the `.bashrc` file or any other shell config file, or even the `PATH` variable to ensure the changes take effect.
 
 ## Step 2: Download Pyenv
 Before downloading Pyenv itself, install some necessary libraries:
