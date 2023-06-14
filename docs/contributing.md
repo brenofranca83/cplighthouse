@@ -4,12 +4,6 @@ _All steps are intended for Linux users._
 
 Open your terminal and follow the instructions:
 
-## Update and Upgrade
-First, update and upgrade your system:
-```bash
-sudo apt-get update
-sudo apt-get upgrade
-```
 
 ## Step 1: Install Git and Clone the Repository
 If you don't have Git installed, run the following command:
