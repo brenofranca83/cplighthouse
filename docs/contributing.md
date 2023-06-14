@@ -20,33 +20,55 @@ This will create a local copy of the repository on your machine.
 
 ## Step 2: Download Pyenv
 Before downloading Pyenv itself, install some necessary libraries:
-```bash
-sudo apt update; sudo apt install build-essential libssl-dev zlib1g-dev \
+<div class="termy">
+``` console
+$ sudo apt update; sudo apt install build-essential libssl-dev zlib1g-dev \
 libbz2-dev libreadline-dev libsqlite3-dev curl \
 libncursesw5-dev xz-utils tk-dev libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev
+---> 100%
 ```
+</div>
 Now, download Pyenv itself:
-```bash
-curl -L https://github.com/pyenv/pyenv-installer/raw/master/bin/pyenv-installer | bash
+<div class="termy">
+``` console
+$ curl https://pyenv.run | bash
 ```
-Add Pyenv commands to the bashrc file:
-```bash
-echo 'export PYENV_ROOT="$HOME/.pyenv"' >> ~/.bashrc
-echo 'command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"' >> ~/.bashrc
-echo 'eval "$(pyenv init -)"' >> ~/.bashrc
+</div>
+
+Add Pyenv commands to the `.bashrc` file:
+<div class="termy">
+``` console
+$ echo 'export PYENV_ROOT="$HOME/.pyenv"' >> ~/.bashrc
+$ echo 'command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"' >> ~/.bashrc
+$ echo 'eval "$(pyenv init -)"' >> ~/.bashrc
 ```
+</div>
+
+??? tip "What if using another shell?"
+    Just replace `.bashrc` with whatever config file your shell uses.
+
 To discover the Python versions installed on your machine, use the following command:
-```bash
-pyenv versions
+<div class="termy">
+``` console
+$ pyenv versions
+  system
+  3.10.9
+* 3.11.1
+  miniforge3-4.10.3-10
 ```
-Make sure to use a version equal to or higher than 3.11. If you already have a valid version, set it as the global version:
-```bash
-pyenv global <version>
+</div>
+Make sure to use a version `equal to or higher than 3.11`. If you already have a valid version, set it as the global version:
+<div class="termy">
+``` console
+$ pyenv global chosen-version
 ```
+</div>
 If you don't have a suitable version, install one of your preference using:
-```bash
-pyenv install <chosen version>
+<div class="termy">
+``` console
+$ pyenv install chosen-version
 ```
+</div>
 
 ## Step 3: Download Poetry
 To install the latest version of Poetry, visit the following website: https://github.com/python-poetry/poetry and check the branches to find the latest version. Then, use the following command:
