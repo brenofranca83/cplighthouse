@@ -90,15 +90,22 @@ $ export PATH=$PATH:$HOME/.local/bin
 
 ## Step 4: Poetry Install
 
-`Remember to use these commands in the project directory`
+!!! info
+    Remember to use the following commands in the project directory
 
-## Step 4: Poetry Install
-If you want to use a virtual environment, always use the command `poetry shell` to activate your virtual environment. Use `exit` to exit the virtual environment.
+To download all project dependencies, run:
+<div class="termy">
+``` console
+$ poetry install
+---> 100%
 
-To download all project dependencies, navigate to the project directory and run:
-```bash
-poetry install
 ```
+</div>
+
+!!! info
+    If you want to use the poetry virtual environment, always use the command `poetry shell` to activate it. Use `exit` to exit the virtual environment.
+
+    If you don't want to use the venv, just prefix your commands with `poetry run`.
 
 ## Step 5: Pre-commit and Commitizen
 To contribute to the project, it's important to know a bit about pre-commit and Commitizen. However, the most commonly used commands are:
