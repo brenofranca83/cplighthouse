@@ -71,15 +71,24 @@ $ pyenv install chosen-version
 </div>
 
 ## Step 3: Download Poetry
-To install the latest version of Poetry, visit the following website: https://github.com/python-poetry/poetry and check the branches to find the latest version. Then, use the following command:
-```bash
-curl -sSL https://install.python-poetry.org | python3 - --version <chosen version>
+To install the latest version of [Poetry](https://python-poetry.org/) use the following command:
+<div class="termy">
+``` console
+$ curl -sSL https://install.python-poetry.org | python3 -
+---> 100%
 ```
-Remember to replace `<chosen version>` with the actual version number. If the website only provides versions with two numbers, use 0 as the last digit.
-To add Poetry to the PATH, run the following command:
-```bash
-export PATH=$PATH:$HOME/.local/bin
+</div>
+
+To add Poetry to the `PATH`, run the following command:
+<div class="termy">
+``` console
+$ export PATH=$PATH:$HOME/.local/bin
 ```
+</div>
+!!! warning "About the `PATH` variable"
+    Make sure your shell finds `pyenv` first and `poetry` last in your `PATH` variable.
+
+## Step 4: Poetry Install
 
 `Remember to use these commands in the project directory`
 
