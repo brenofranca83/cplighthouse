@@ -1,3 +1,9 @@
+## v0.4.2 (2023-06-15)
+
+### Fix
+
+- **contributing**: documentation to new contributors
+
 ## v0.4.1 (2023-06-09)
 
 ### Fix
