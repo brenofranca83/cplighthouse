@@ -110,7 +110,7 @@ $ poetry install
 ## Step 5: Pre-commit and Commitizen
 To contribute to the project, it's important to know a bit about [pre-commit](https://pre-commit.com/) and [Commitizen](https://commitizen-tools.github.io/commitizen/).
 
-### pre-commit
+### Pre-commit
 
 The pre-commit tool helps ensuring code quality and consistency. We can automatically run a series of checks and validations on our code before it is committed by integrating the pre-commit tool into our development workflow. This allows us to catch potential issues, such as formatting errors, syntax mistakes, or violations of coding standards early in the development process. With the pre-commit tool in place, we can maintain a higher level of code reliability, readability, and adherence to best practices, ultimately saving time and effort in the long run.
 
@@ -153,3 +153,15 @@ $ cz commit
 </div>
 
 It will guide you to generate a clean commit message that helps us to automatically generate a new release version, and the `CHANGELOG.md` file.
+
+## Step 6: Task commands
+
+The task command is a command-line tool provided by Taskipy, which is a Python library for automating tasks and workflows. Taskipy simplifies the creation, organization, and execution of custom tasks in software development.
+
+When using the task command, you can execute specific tasks defined in the pyproject.toml file under the tool.taskipy.tasks section. To use it, simply run:
+<div class="termy">
+``` console
+$ task task-name
+
+```
+</div>
