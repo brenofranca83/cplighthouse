@@ -179,4 +179,6 @@ selenium-screenshot-*.png
 
 # cplighthouse
 data.json
+#vscode workspace
+cplighthouse.code-workspace
 # End of https://www.toptal.com/developers/gitignore/api/python,robotframework

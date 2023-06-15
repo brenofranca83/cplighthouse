@@ -79,6 +79,7 @@ nav:
   - "Getting Started": getting_started.md
   - Tutorials:
       - Stack Identification Plugins: tutorials/001_stack_identification.md
+  - Contributing: contributing.md
   - Code Reference: reference/
 
 extra:
