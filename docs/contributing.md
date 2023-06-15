@@ -156,12 +156,13 @@ It will guide you to generate a clean commit message that helps us to automatica
 
 ## Step 6: Task commands
 
-The task command is a command-line tool provided by Taskipy, which is a Python library for automating tasks and workflows. Taskipy simplifies the creation, organization, and execution of custom tasks in software development.
+The task command is a command-line tool provided by [Taskipy](https://github.com/taskipy/taskipy), which is a Python library for automating tasks and workflows. This project uses Taskipy to make a lot of useful commands a lot simpler, so new contributors don't have to learn all the commands, they just use a much simpler command from Taskipy.
 
-When using the task command, you can execute specific tasks defined in the pyproject.toml file under the tool.taskipy.tasks section. To use it, simply run:
+For example, new contributors don't have to learn all the parameters to run the documentation server, the automated tests, or lint their code. They just use a simple task command. The task commands are defined in the `pyproject.toml` file under the `[tool.taskipy.tasks]` section.
+
+To use it, simply run:
 <div class="termy">
 ``` console
 $ task task-name
-
 ```
 </div>
