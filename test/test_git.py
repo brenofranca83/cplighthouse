@@ -1,8 +1,9 @@
+import shutil
 from pathlib import Path
 
 import pytest
 
-from cplighthouse.git import verifica_caminho, verify_existing_directory
+from cplighthouse.git import execute_command, sets_path, verify_existing_directory
 
 
 def test_empty_clone(tmp_path: Path):
@@ -11,7 +12,7 @@ def test_empty_clone(tmp_path: Path):
     clone_path = ""
     expected = (tmp_path / "cplighthouse").resolve()
     # When
-    result = verifica_caminho(repo_url, tmp_path, clone_path)
+    result = sets_path(repo_url, tmp_path, clone_path)
     # Then
     assert result == expected
 
@@ -22,7 +23,7 @@ def test_specific_clone(tmp_path: Path):
     clone_path = "Documents"
     expected = (tmp_path / "Documents").resolve()
     # When
-    result = verifica_caminho(repo_url, tmp_path, clone_path)
+    result = sets_path(repo_url, tmp_path, clone_path)
     # Then
     assert result == expected
 
@@ -56,6 +57,41 @@ def test_existing_repository_when_clone_path_is_given(tmp_path: Path):
         verify_existing_directory(clone_path)
 
     result = str(error.value)
+
+    # Then
+    assert result == expected
+
+
+def test_execute_command_clone_path_empty(tmp_path: Path):
+    # Given
+    repo_name = "cplighthouse"
+    clone_path = tmp_path / repo_name
+    repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
+    expected = f"Repository cloned in: {clone_path}"
+
+    # Ensure clone_path is empty
+    shutil.rmtree(clone_path, ignore_errors=True)
+
+    # When
+    result = execute_command(repo_url, clone_path)
+
+    # Then
+    assert result == expected
+
+
+def test_execute_command_clone_path_is_given(tmp_path: Path):
+    # Given
+    clone_path = tmp_path / "Documents"
+    clone_path.mkdir()
+    repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
+    # When the command execute successfully it returns 0
+    expected = f"Repository cloned in: {clone_path}"
+
+    # Ensure clone_path is empty
+    shutil.rmtree(clone_path, ignore_errors=True)
+
+    # When
+    result = execute_command(repo_url, clone_path)
 
     # Then
     assert result == expected
