@@ -1,9 +1,15 @@
 import shutil
+import zipfile
 from pathlib import Path
 
 import pytest
 
 from cplighthouse.git import execute_command, sets_path, verify_existing_directory
+
+
+def extract_zip(zip_path, extract_dir):
+    with zipfile.ZipFile(zip_path, "r") as zip_ref:
+        zip_ref.extractall(extract_dir)
 
 
 def test_empty_clone(tmp_path: Path):
@@ -95,3 +101,18 @@ def test_execute_command_clone_path_is_given(tmp_path: Path):
 
     # Then
     assert result == expected
+
+
+def test_local_clone(tmp_path: Path):
+    # Given
+    extract_zip(Path("test/hello-world.zip"), Path())
+    clone_path = tmp_path / "Documents"
+    clone_path.mkdir()
+    repo_path = Path("hello-world")
+    expected = f"Repository cloned in: {clone_path}"
+
+    # When
+    result = execute_command(repo_path, clone_path)
+
+    # Then
+    assert expected == result
