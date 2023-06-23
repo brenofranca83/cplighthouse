@@ -70,9 +70,9 @@ def test_existing_repository_when_clone_path_is_given(tmp_path: Path):
 
 def test_execute_command_clone_path_empty(tmp_path: Path):
     # Given
-    repo_name = "cplighthouse"
+    repo_name = "hello-world"
     clone_path = tmp_path / repo_name
-    repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
+    repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
     expected = f"Repository cloned in: {clone_path}"
 
     # Ensure clone_path is empty
@@ -89,7 +89,7 @@ def test_execute_command_clone_path_is_given(tmp_path: Path):
     # Given
     clone_path = tmp_path / "Documents"
     clone_path.mkdir()
-    repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
+    repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
     # When the command execute successfully it returns 0
     expected = f"Repository cloned in: {clone_path}"
 
@@ -116,3 +116,31 @@ def test_local_clone(tmp_path: Path):
 
     # Then
     assert expected == result
+
+
+def test_https_clone(tmp_path: Path):
+    # Given
+    clone_path = tmp_path / "Documents"
+    clone_path.mkdir()
+    repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
+    expected = f"Repository cloned in: {clone_path}"
+
+    # When
+    result = execute_command(repo_url, clone_path)
+
+    # Then
+    assert expected == result
+
+
+def test_ssh_clone(tmp_path: Path):
+    # Given
+    repo_url = "git@gitlab.com:Pedro_afb/hello-world.git"
+    clone_path = ""
+    clone_path = sets_path(repo_url, tmp_path, clone_path)
+    expected = f"Repository cloned in: {clone_path}"
+
+    # When
+    result = execute_command(repo_url, clone_path)
+
+    # Then
+    assert result == expected
