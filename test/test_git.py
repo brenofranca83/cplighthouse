@@ -1,4 +1,3 @@
-import shutil
 import zipfile
 from pathlib import Path
 
@@ -49,7 +48,7 @@ def test_existing_repository(tmp_path: Path):
     # Given
     clone_path = tmp_path / "cplighthouse"
     clone_path.mkdir()
-    expected = f"O repositório já existe em: {clone_path}"
+    expected = f"The repository already exists at: {clone_path}"
     # When
     with pytest.raises(FileExistsError) as error:
         sets_path("", "", clone_path)
@@ -79,9 +78,6 @@ def test_execute_clone_when_clone_path_is_given(tmp_path: Path):
     repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
     # When the command execute successfully it returns 0
     expected = f"Repository cloned in: {clone_path}"
-
-    # Ensure clone_path is empty
-    shutil.rmtree(clone_path, ignore_errors=True)
 
     # When
     result = execute_git_clone(repo_url, clone_path)

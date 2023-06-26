@@ -16,7 +16,7 @@ def sets_path(repo_url, base_path, clone_path):
             result_path = base_path / clone_path
 
     if (result_path / repo_name).exists():
-        raise FileExistsError(f"O repositório já existe em: {clone_path}")
+        raise FileExistsError(f"The repository already exists at: {clone_path}")
 
     return result_path
 
@@ -41,7 +41,7 @@ def verify_cloned_repo(clone_path):
     git_folder = clone_path / ".git"
     if not git_folder.exists() or not git_folder.is_dir():
         raise subprocess.CalledProcessError(
-            1, "git clone", "A subpasta .git não foi encontrada."
+            1, "git clone", "The .git subfolder was not found."
         )
 
 
@@ -59,5 +59,5 @@ def git_clone(repo_url, clone_path=""):
 
     except subprocess.CalledProcessError as e:
         raise subprocess.CalledProcessError(
-            e.returncode, f"Erro ao clonar o repositório: {e.stderr}"
+            e.returncode, f"Error cloning the repository: {e.stderr}"
         ) from e
