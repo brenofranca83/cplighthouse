@@ -3,16 +3,25 @@ from pathlib import Path
 
 
 def sets_path(repo_url, base_path, clone_path):
+    repo_name = repo_url.split("/")
+    repo_name = repo_name[-1]  # pick the "repo_name.git" string
+    repo_name = repo_name.split(".")[0]  # split the string and pick the repo name
+
     if clone_path == "":
-        repo_name = repo_url.split("/")[-1].split(".")[0]
         result_path = base_path / repo_name
     else:
-        result_path = base_path / clone_path
+        if str(base_path) == clone_path:
+            result_path = clone_path
+        else:
+            result_path = base_path / clone_path
+
+    if (result_path / repo_name).exists():
+        raise FileExistsError(f"O repositório já existe em: {clone_path}")
 
     return result_path
 
 
-def execute_command(repo_url, clone_path):
+def execute_git_clone(repo_url, clone_path):
     command = ["git", "clone", repo_url, str(clone_path)]
     result = subprocess.run(command, capture_output=True, text=True, check=True)
     # Check if cloning was successful
@@ -36,23 +45,16 @@ def verify_cloned_repo(clone_path):
         )
 
 
-def verify_existing_directory(clone_path):
-    if clone_path.exists():
-        raise FileExistsError(f"O repositório já existe em: {clone_path}")
-
-
 def git_clone(repo_url, clone_path=""):
     # Get the name of the repository
     base_path = Path()
-    # Verify that the custom cloning path was given
-    clone_path = sets_path(repo_url, base_path, clone_path)
-
     try:
+        # Verify that the custom cloning path was given
         # Check if destination directory already exists
-        verify_existing_directory(clone_path)
+        clone_path = sets_path(repo_url, base_path, clone_path)
 
         # Run the clone command
-        result = execute_command(repo_url, clone_path)
+        result = execute_git_clone(repo_url, clone_path)
         print(result)
 
     except subprocess.CalledProcessError as e:
