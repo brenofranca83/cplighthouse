@@ -61,6 +61,7 @@ def test_execute_clone_returns_clone_path(tmp_path: Path):
     # Given
     repo_name = "hello-world"
     clone_path = tmp_path / repo_name
+    clone_path.mkdir()
     repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
     expected = f"Repository cloned in: {clone_path}"
 

@@ -1,11 +1,16 @@
+import shutil
 import subprocess
 from pathlib import Path
 
 
+class GitNotFoundError(Exception):
+    pass
+
+
 def sets_path(repo_url, base_path, clone_path):
-    repo_name = repo_url.split("/")
-    repo_name = repo_name[-1]  # pick the "repo_name.git" string
-    repo_name = repo_name.split(".")[0]  # split the string and pick the repo name
+    url_parts = repo_url.split("/")
+    repo_folder_git = url_parts[-1]
+    repo_name = repo_folder_git.split(".")[0]
 
     if clone_path == "":
         result_path = base_path / repo_name
@@ -22,6 +27,9 @@ def sets_path(repo_url, base_path, clone_path):
 
 
 def execute_git_clone(repo_url, clone_path):
+    if not shutil.which("git"):
+        raise GitNotFoundError("Git command not found. Please install Git.")
+
     command = ["git", "clone", repo_url, str(clone_path)]
     result = subprocess.run(command, capture_output=True, text=True, check=True)
     # Check if cloning was successful
