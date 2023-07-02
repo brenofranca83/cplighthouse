@@ -68,9 +68,13 @@ def test_git_error(tmp_path: Path):
         expected = "Git command not found. Please install Git."
 
         # When
-        with pytest.raises(GitNotFoundError) as error:
+        try:
             execute_git_clone(repo_url, clone_path)
-        result = str(error.value)
+        except GitNotFoundError as error:
+            result = str(error)
+            print(f"Caught exception: {result}")
+        else:
+            print("No exception was raised")
 
         # Then
         assert result == expected
