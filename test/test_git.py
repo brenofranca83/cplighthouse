@@ -1,10 +1,10 @@
-import shutil
+import os
 import zipfile
 from pathlib import Path
 
 import pytest
 
-from cplighthouse.git import GitNotFoundError, execute_git_clone, sets_path
+from cplighthouse.git import execute_git_clone, sets_path
 
 
 def extract_zip(zip_path, extract_dir):
@@ -59,25 +59,27 @@ def test_existing_repository(tmp_path: Path):
 
 
 def test_git_error(tmp_path: Path):
-    if not shutil.which("git"):
-        # Given
-        repo_name = "hello-world"
-        clone_path = tmp_path / repo_name
-        clone_path.mkdir()
-        repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
-        expected = "Git command not found. Please install Git."
+    # Given
+    repo_name = "hello-world"
+    clone_path = tmp_path / repo_name
+    clone_path.mkdir()
+    repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
+    expected = "[Errno 2] No such file or directory: 'git'"
+    original_path = os.environ["PATH"]
 
-        # When
-        try:
-            execute_git_clone(repo_url, clone_path)
-        except GitNotFoundError as error:
-            result = str(error)
-            print(f"Caught exception: {result}")
-        else:
-            print("No exception was raised")
+    # Define the new PATH
+    os.environ["PATH"] = str(tmp_path)
 
-        # Then
-        assert result == expected
+    # When
+    with pytest.raises(FileNotFoundError) as error:
+        execute_git_clone(repo_url, clone_path)
+    result = str(error.value)
+
+    # Restore the original PATH
+    os.environ["PATH"] = original_path
+
+    # Then
+    assert result == expected
 
 
 def test_execute_clone_returns_clone_path(tmp_path: Path):
