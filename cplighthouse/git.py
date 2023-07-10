@@ -10,10 +10,12 @@ def sets_path(repo_url, base_path, clone_path):
     if clone_path == "":
         result_path = base_path / repo_name
     else:
-        if str(base_path) == clone_path:
-            result_path = clone_path
-        else:
-            result_path = base_path / clone_path
+        result_path = base_path / clone_path
+
+    result_path = result_path.resolve()
+
+    if not result_path.is_relative_to(clone_path) and clone_path != "":
+        raise ValueError("The clone path is outside the base directory.")
 
     if (result_path / repo_name).exists():
         raise FileExistsError(f"The repository already exists at: {clone_path}")

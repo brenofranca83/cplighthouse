@@ -17,8 +17,10 @@ def test_empty_clone_path(tmp_path: Path):
     repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
     clone_path = ""
     expected = (tmp_path / "cplighthouse").resolve()
+
     # When
     result = sets_path(repo_url, tmp_path, clone_path)
+
     # Then
     assert result == expected
 
@@ -28,21 +30,30 @@ def test_specific_clone_path(tmp_path: Path):
     repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
     clone_path = tmp_path
     expected = tmp_path
+
     # When
     result = sets_path(repo_url, tmp_path, clone_path)
+
     # Then
     assert result == expected
 
 
-def test_specific_clone_path_with_base_path(tmp_path: Path):
+def test_error_clone_path_outside_base_directory(tmp_path: Path):
     # Given
     repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
-    clone_path = "Documents"
-    expected = tmp_path / clone_path
+    clone_path = Path(".")
+    expected = "The clone path is outside the base directory."
+
     # When
-    result = sets_path(repo_url, tmp_path, clone_path)
+    with pytest.raises(ValueError) as error:
+        sets_path(repo_url, tmp_path, clone_path)
+    result = str(error.value)
+
     # Then
     assert result == expected
+
+
+# def test_path_does_not_exist(tmp_path: Path):
 
 
 def test_existing_repository(tmp_path: Path):
@@ -50,10 +61,12 @@ def test_existing_repository(tmp_path: Path):
     clone_path = tmp_path / "cplighthouse"
     clone_path.mkdir()
     expected = f"The repository already exists at: {clone_path}"
+
     # When
     with pytest.raises(FileExistsError) as error:
-        sets_path("", "", clone_path)
+        sets_path("", tmp_path, clone_path)
     result = str(error.value)
+
     # Then
     assert result == expected
 
