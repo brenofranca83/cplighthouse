@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from cplighthouse.git import execute_git_clone, sets_path
+from cplighthouse.git import GitNotFoundError, execute_git_clone, sets_path
 
 
 def extract_zip(zip_path, extract_dir):
@@ -77,14 +77,14 @@ def test_git_error(tmp_path: Path):
     clone_path = tmp_path / repo_name
     clone_path.mkdir()
     repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
-    expected = "[Errno 2] No such file or directory: 'git'"
+    expected = "Git command not found. Please install Git."
     original_path = os.environ["PATH"]
 
     # Define the new PATH
     os.environ["PATH"] = str(tmp_path)
 
     # When
-    with pytest.raises(FileNotFoundError) as error:
+    with pytest.raises(GitNotFoundError) as error:
         execute_git_clone(repo_url, clone_path)
     result = str(error.value)
 
