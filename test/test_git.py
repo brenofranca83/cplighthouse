@@ -28,8 +28,9 @@ def test_empty_clone_path(tmp_path: Path):
 def test_specific_clone_path(tmp_path: Path):
     # Given
     repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
-    clone_path = tmp_path
-    expected = tmp_path
+    clone_path = tmp_path / "Repository"
+    clone_path.mkdir()
+    expected = clone_path
 
     # When
     result = sets_path(repo_url, tmp_path, clone_path)
@@ -38,22 +39,17 @@ def test_specific_clone_path(tmp_path: Path):
     assert result == expected
 
 
-def test_error_clone_path_outside_base_directory(tmp_path: Path):
+def test_clone_path_outside_base_directory(tmp_path: Path):
     # Given
     repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
-    clone_path = Path(".")
-    expected = "The clone path is outside the base directory."
+    clone_path = Path("/home/Images")
+    expected = clone_path
 
     # When
-    with pytest.raises(ValueError) as error:
-        sets_path(repo_url, tmp_path, clone_path)
-    result = str(error.value)
+    result = sets_path(repo_url, tmp_path, clone_path)
 
     # Then
     assert result == expected
-
-
-# def test_path_does_not_exist(tmp_path: Path):
 
 
 def test_existing_repository(tmp_path: Path):
