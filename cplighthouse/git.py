@@ -1,9 +1,8 @@
-import shutil
 import subprocess
 from pathlib import Path
 
 
-class GitNotFoundError(Exception):
+class GitNotFoundError(OSError):
     def __init__(self):
         super().__init__("Git command not found. Please install Git.")
 
@@ -31,18 +30,22 @@ def sets_path(repo_url, base_path, clone_path):
 
 
 def execute_git_clone(repo_url, clone_path):
-    if shutil.which("git") is None or not shutil.which("git").endswith("git"):
-        raise GitNotFoundError()
-
     command = ["git", "clone", repo_url, str(clone_path)]
-    result = subprocess.run(command, capture_output=True, text=True, check=True)
-    # Check if cloning was successful
-    if result.returncode == 0:
-        # Check for existence of .git subfolder
-        verify_cloned_repo(clone_path)
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, check=True)
+        # Check if cloning was successful
+        if result.returncode == 0:
+            # Check for existence of .git subfolder
+            verify_cloned_repo(clone_path)
 
-        # Report the local path
-        return f"Repository cloned in: {clone_path}"
+            # Report the local path
+            return f"Repository cloned in: {clone_path}"
+
+    except FileNotFoundError as exc:
+        error_message = str(exc)
+
+        if error_message == "[Errno 2] No such file or directory: 'git'":
+            raise GitNotFoundError() from exc
 
     raise subprocess.CalledProcessError(
         result.returncode, "git clone", result.stdout, result.stderr
