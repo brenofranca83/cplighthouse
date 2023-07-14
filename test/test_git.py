@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from cplighthouse.git import GitNotFoundError, execute_git_clone, sets_path
+from cplighthouse.git import GitNotFoundError, execute_git_clone, git_clone, sets_path
 
 
 def extract_zip(zip_path, extract_dir):
@@ -28,9 +28,8 @@ def test_empty_clone_path(tmp_path: Path):
 def test_specific_clone_path(tmp_path: Path):
     # Given
     repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
-    clone_path = tmp_path / "Repository"
-    clone_path.mkdir()
-    expected = clone_path
+    clone_path = "Repository"
+    expected = tmp_path / clone_path
 
     # When
     result = sets_path(repo_url, tmp_path, clone_path)
@@ -71,7 +70,6 @@ def test_git_error(tmp_path: Path):
     # Given
     repo_name = "hello-world"
     clone_path = tmp_path / repo_name
-    clone_path.mkdir()
     repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
     expected = "Git command not found. Please install Git."
     original_path = os.environ["PATH"]
@@ -81,7 +79,7 @@ def test_git_error(tmp_path: Path):
 
     # When
     with pytest.raises(GitNotFoundError) as error:
-        execute_git_clone(repo_url, clone_path)
+        git_clone(repo_url, clone_path)
     result = str(error.value)
 
     # Restore the original PATH
@@ -95,7 +93,6 @@ def test_execute_clone_returns_clone_path(tmp_path: Path):
     # Given
     repo_name = "hello-world"
     clone_path = tmp_path / repo_name
-    clone_path.mkdir()
     repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
     expected = f"Repository cloned in: {clone_path}"
 
@@ -117,7 +114,7 @@ def test_local_clone(tmp_path: Path):
     expected = f"Repository cloned in: {clone_path}"
 
     # When
-    result = execute_git_clone(repo_path, clone_path)
+    result = git_clone(repo_path, clone_path)
 
     # Then
     assert expected == result
@@ -126,12 +123,11 @@ def test_local_clone(tmp_path: Path):
 def test_https_clone(tmp_path: Path):
     # Given
     clone_path = tmp_path / "Documents"
-    clone_path.mkdir()
     repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
     expected = f"Repository cloned in: {clone_path}"
 
     # When
-    result = execute_git_clone(repo_url, clone_path)
+    result = git_clone(repo_url, clone_path)
 
     # Then
     assert expected == result
@@ -145,7 +141,7 @@ def test_ssh_clone(tmp_path: Path):
     expected = f"Repository cloned in: {clone_path}"
 
     # When
-    result = execute_git_clone(repo_url, clone_path)
+    result = git_clone(repo_url, clone_path)
 
     # Then
     assert result == expected

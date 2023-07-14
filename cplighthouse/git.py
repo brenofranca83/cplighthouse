@@ -16,12 +16,15 @@ def sets_path(repo_url, base_path, clone_path):
     if clone_path == "":
         result_path = base_path / repo_name
 
-    else:
+    elif Path(clone_path).is_absolute():
         result_path = clone_path
+
+    else:
+        result_path = base_path / clone_path
 
     result_path = result_path.resolve()
 
-    if (result_path / repo_name).exists():
+    if result_path.exists():
         raise FileExistsError(f"The repository already exists at: {clone_path}")
 
     return result_path
@@ -60,11 +63,12 @@ def git_clone(repo_url, clone_path=""):
     try:
         # Verify that the custom cloning path was given
         # Check if destination directory already exists
-        clone_path = sets_path(repo_url, base_path, clone_path)
+        if not isinstance(repo_url, Path):
+            clone_path = sets_path(repo_url, base_path, clone_path)
 
         # Run the clone command
         result = execute_git_clone(repo_url, clone_path)
-        print(result)
+        return result
 
     except subprocess.CalledProcessError as e:
         raise subprocess.CalledProcessError(
