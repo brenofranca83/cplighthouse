@@ -24,7 +24,7 @@ def sets_path(repo_url, base_path, clone_path):
     result_path = result_path.resolve()
 
     if result_path.exists():
-        raise FileExistsError(f"The repository already exists at: {clone_path}")
+        raise FileExistsError(f"The repository already exists at: {result_path}")
 
     return result_path
 

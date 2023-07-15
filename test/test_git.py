@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from cplighthouse.git import GitNotFoundError, execute_git_clone, git_clone, sets_path
+from cplighthouse.git import GitNotFoundError, git_clone, sets_path
 
 
 def extract_zip(zip_path, extract_dir):
@@ -97,7 +97,7 @@ def test_execute_clone_returns_clone_path(tmp_path: Path):
     expected = f"Repository cloned in: {clone_path}"
 
     # When
-    result = execute_git_clone(repo_url, clone_path)
+    result = git_clone(repo_url, clone_path)
 
     # Then
     assert result == expected
