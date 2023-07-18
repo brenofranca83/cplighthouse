@@ -41,11 +41,13 @@ def test_specific_clone_path(tmp_path: Path):
 def test_clone_path_outside_base_directory(tmp_path: Path):
     # Given
     repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
-    clone_path = Path("/home/Images")
-    expected = clone_path
+    non_existent_absolute_clone_path = tmp_path / "non/existent/path"
+    existent_absolute_base_path = tmp_path / "existent/path"
+    existent_absolute_base_path.mkdir(parents=True)
+    expected = non_existent_absolute_clone_path
 
     # When
-    result = sets_path(repo_url, tmp_path, clone_path)
+    result = sets_path(repo_url, tmp_path, non_existent_absolute_clone_path)
 
     # Then
     assert result == expected
