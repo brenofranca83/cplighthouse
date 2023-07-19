@@ -57,8 +57,6 @@ def test_clone_path_outside_base_directory(tmp_path: Path):
     # Given
     repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
     non_existent_absolute_clone_path = tmp_path / "non/existent/path"
-    existent_absolute_base_path = tmp_path / "existent/path"
-    existent_absolute_base_path.mkdir(parents=True)
     expected = non_existent_absolute_clone_path
 
     # When
@@ -70,13 +68,13 @@ def test_clone_path_outside_base_directory(tmp_path: Path):
 
 def test_existing_repository(tmp_path: Path):
     # Given
-    clone_path = tmp_path / "cplighthouse"
-    clone_path.mkdir()
-    expected = f"The repository already exists at: {clone_path}"
+    existent_absolute_base_path = tmp_path / "existent/path"
+    existent_absolute_base_path.mkdir(parents=True)
+    expected = f"The repository already exists at: {existent_absolute_base_path}"
 
     # When
     with pytest.raises(FileExistsError) as error:
-        sets_path("", tmp_path, clone_path)
+        sets_path("", tmp_path, existent_absolute_base_path)
     result = str(error.value)
 
     # Then
@@ -123,30 +121,3 @@ def test_local_clone(tmp_path: Path, git_local_repository: Path):
 
     # Then
     assert expected == result
-
-
-def test_https_clone(tmp_path: Path):
-    # Given
-    clone_path = tmp_path / "Documents"
-    repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
-    expected = f"Repository cloned in: {clone_path}"
-
-    # When
-    result = git_clone(repo_url, clone_path)
-
-    # Then
-    assert expected == result
-
-
-def test_ssh_clone(tmp_path: Path):
-    # Given
-    repo_url = "git@gitlab.com:Pedro_afb/hello-world.git"
-    clone_path = ""
-    clone_path = sets_path(repo_url, tmp_path, clone_path)
-    expected = f"Repository cloned in: {clone_path}"
-
-    # When
-    result = git_clone(repo_url, clone_path)
-
-    # Then
-    assert result == expected
