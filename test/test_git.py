@@ -7,9 +7,15 @@ import pytest
 from cplighthouse.git import GitNotFoundError, git_clone, sets_path
 
 
-def extract_zip(zip_path, extract_dir):
+@pytest.fixture
+def git_local_repository(tmp_path: Path):
+    repo_name = "hello-world"
+    extract_path = tmp_path / "repository"
+    extract_path.mkdir()
+    zip_path = Path(f"test/{repo_name}.zip")
     with zipfile.ZipFile(zip_path, "r") as zip_ref:
-        zip_ref.extractall(extract_dir)
+        zip_ref.extractall(extract_path)
+    return extract_path / repo_name
 
 
 def test_empty_clone_path(tmp_path: Path):
@@ -105,18 +111,14 @@ def test_execute_clone_returns_clone_path(tmp_path: Path):
     assert result == expected
 
 
-def test_local_clone(tmp_path: Path):
+def test_local_clone(tmp_path: Path, git_local_repository: Path):
     # Given
-    zip_path = tmp_path / "Repository"
-    zip_path.mkdir()
-    extract_zip(Path("test/hello-world.zip"), zip_path)
     clone_path = tmp_path / "Documents"
     clone_path.mkdir()
-    repo_path = zip_path / "hello-world"
     expected = f"Repository cloned in: {clone_path}"
 
     # When
-    result = git_clone(repo_path, clone_path)
+    result = git_clone(git_local_repository, clone_path)
 
     # Then
     assert expected == result
