@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from cplighthouse.git import GitNotFoundError, git_clone, sets_path
+from cplighthouse.git import GitNotFoundError, git_clone, sets_path, url_git
 
 
 @pytest.fixture
@@ -25,6 +25,30 @@ def patched_path(tmp_path: Path):
     os.environ["PATH"] = path
     yield path
     os.environ["PATH"] = original_path
+
+
+def test_url_git():
+    # Given
+    string = "https://gitlab.com/unicamp_laser/cplighthouse.git"
+    expected = True
+
+    # When
+    result = url_git(string)
+
+    # Then
+    assert result == expected
+
+
+def test_not_url_git():
+    # Given
+    string = "Hello"
+    expected = False
+
+    # When
+    result = url_git(string)
+
+    # Then
+    assert result == expected
 
 
 def test_empty_clone_path(tmp_path: Path):

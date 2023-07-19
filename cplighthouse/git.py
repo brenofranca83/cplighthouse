@@ -7,6 +7,16 @@ class GitNotFoundError(OSError):
         super().__init__("Git command not found. Please install Git.")
 
 
+def url_git(url_git: str):
+    url_split = url_git.split(".")
+    git_suffix = url_split[-1]
+
+    if git_suffix == "git":
+        return True
+
+    return False
+
+
 def sets_path(repo_url, base_path, clone_path):
     url_parts = repo_url.split("/")
     repo_folder_git = url_parts[-1]
