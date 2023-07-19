@@ -22,7 +22,7 @@ def sets_path(repo_url, base_path, clone_path):
     repo_folder_git = url_parts[-1]
     repo_name = repo_folder_git.split(".")[0]
 
-    if clone_path == "":
+    if not clone_path:
         result_path = base_path / repo_name
 
     elif Path(clone_path).is_absolute():
