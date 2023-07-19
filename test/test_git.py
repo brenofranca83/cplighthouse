@@ -18,6 +18,15 @@ def git_local_repository(tmp_path: Path):
     return extract_path / repo_name
 
 
+@pytest.fixture
+def patched_path(tmp_path: Path):
+    original_path = os.environ["PATH"]
+    path = str(tmp_path)
+    os.environ["PATH"] = path
+    yield path
+    os.environ["PATH"] = original_path
+
+
 def test_empty_clone_path(tmp_path: Path):
     # Given
     repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
@@ -74,24 +83,16 @@ def test_existing_repository(tmp_path: Path):
     assert result == expected
 
 
-def test_git_error(tmp_path: Path):
+def test_git_error(tmp_path: Path, patched_path: str):
     # Given
-    repo_name = "hello-world"
-    clone_path = tmp_path / repo_name
+    clone_path = tmp_path / "hello-world"
     repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
     expected = "Git command not found. Please install Git."
-    original_path = os.environ["PATH"]
-
-    # Define the new PATH
-    os.environ["PATH"] = str(tmp_path)
 
     # When
     with pytest.raises(GitNotFoundError) as error:
         git_clone(repo_url, clone_path)
     result = str(error.value)
-
-    # Restore the original PATH
-    os.environ["PATH"] = original_path
 
     # Then
     assert result == expected
