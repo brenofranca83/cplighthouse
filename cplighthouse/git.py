@@ -7,8 +7,13 @@ class GitNotFoundError(OSError):
         super().__init__("Git command not found. Please install Git.")
 
 
-def url_git(url_git: str):
-    url_split = url_git.split(".")
+def is_git_url(url: str):
+    if not isinstance(url, str):
+        raise TypeError("The argument must be a string.")
+
+    url = url.strip()
+    url_lower = url.lower()
+    url_split = url_lower.split(".")
     git_suffix = url_split[-1]
 
     if git_suffix == "git":

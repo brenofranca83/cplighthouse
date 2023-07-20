@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from cplighthouse.git import GitNotFoundError, git_clone, sets_path, url_git
+from cplighthouse.git import GitNotFoundError, git_clone, is_git_url, sets_path
 
 
 @pytest.fixture
@@ -33,7 +33,7 @@ def test_url_git():
     expected = True
 
     # When
-    result = url_git(string)
+    result = is_git_url(string)
 
     # Then
     assert result == expected
@@ -45,7 +45,21 @@ def test_not_url_git():
     expected = False
 
     # When
-    result = url_git(string)
+    result = is_git_url(string)
+
+    # Then
+    assert result == expected
+
+
+def test_error_git_url():
+    # Given
+    argument = 1
+    expected = "The argument must be a string."
+
+    # When
+    with pytest.raises(TypeError) as error:
+        is_git_url(argument)
+    result = str(error.value)
 
     # Then
     assert result == expected
