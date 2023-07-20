@@ -1,5 +1,6 @@
 import subprocess
 from pathlib import Path
+from urllib.parse import urlparse
 
 
 class GitNotFoundError(OSError):
@@ -8,16 +9,28 @@ class GitNotFoundError(OSError):
 
 
 def is_git_url(url: str):
+    # String verification
     if not isinstance(url, str):
         raise TypeError("The argument must be a string.")
 
+    # Get the git suffix
     url = url.strip()
     url_lower = url.lower()
     url_split = url_lower.split(".")
     git_suffix = url_split[-1]
 
     if git_suffix == "git":
-        return True
+        # Check for SSH URL format
+        if url.startswith("git@") and ":" in url:
+            return True
+
+        # parse the url
+        parsed_url = urlparse(url)
+        parsed_url_have_scheme = bool(parsed_url.scheme)
+        parsed_url_have_netloc = bool(parsed_url.netloc)
+
+        if parsed_url_have_netloc and parsed_url_have_scheme:
+            return True
 
     return False
 
@@ -92,3 +105,8 @@ def git_clone(repo_url, clone_path=""):
         raise subprocess.CalledProcessError(
             e.returncode, f"Error cloning the repository: {e.stderr}"
         ) from e
+
+
+string = "git@gitlab.com:unicamp_laser/cplighthouse.git"
+result = is_git_url(string)
+print(result)

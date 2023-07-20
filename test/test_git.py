@@ -27,7 +27,7 @@ def patched_path(tmp_path: Path):
     os.environ["PATH"] = original_path
 
 
-def test_url_git():
+def test_https_url_git():
     # Given
     string = "https://gitlab.com/unicamp_laser/cplighthouse.git"
     expected = True
@@ -60,6 +60,42 @@ def test_error_git_url():
     with pytest.raises(TypeError) as error:
         is_git_url(argument)
     result = str(error.value)
+
+    # Then
+    assert result == expected
+
+
+def test_ssh_url_git():
+    # Given
+    string = "git@gitlab.com:unicamp_laser/cplighthouse.git"
+    expected = True
+
+    # When
+    result = is_git_url(string)
+
+    # Then
+    assert result == expected
+
+
+def test_https_url_git_with_only_scheme():
+    # Given
+    string = "https://"
+    expected = False
+
+    # When
+    result = is_git_url(string)
+
+    # Then
+    assert result == expected
+
+
+def test_https_url_git_with_only_netloc():
+    # Given
+    string = "gitlab.com/unicamp_laser/cplighthouse.git"
+    expected = False
+
+    # When
+    result = is_git_url(string)
 
     # Then
     assert result == expected
