@@ -1,3 +1,6 @@
+import zipfile
+from pathlib import Path
+
 import pytest
 
 from .angular_fixtures import (
@@ -201,3 +204,14 @@ def lombok_dependency_fixture():
 def junit_dependency_fixture():
     dependency = make_junit_dependency()
     yield dependency
+
+
+@pytest.fixture
+def git_local_repository(tmp_path: Path):
+    repo_name = "hello-world"
+    extract_path = tmp_path / "repository"
+    extract_path.mkdir()
+    zip_path = Path(f"test/{repo_name}.zip")
+    with zipfile.ZipFile(zip_path, "r") as zip_ref:
+        zip_ref.extractall(extract_path)
+    return extract_path / repo_name

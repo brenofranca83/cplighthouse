@@ -1,21 +1,9 @@
 import os
-import zipfile
 from pathlib import Path
 
 import pytest
 
 from cplighthouse.git import GitNotFoundError, git_clone, is_git_url, sets_path
-
-
-@pytest.fixture
-def git_local_repository(tmp_path: Path):
-    repo_name = "hello-world"
-    extract_path = tmp_path / "repository"
-    extract_path.mkdir()
-    zip_path = Path(f"test/{repo_name}.zip")
-    with zipfile.ZipFile(zip_path, "r") as zip_ref:
-        zip_ref.extractall(extract_path)
-    return extract_path / repo_name
 
 
 @pytest.fixture
