@@ -112,3 +112,16 @@ def test_smoke_plugins_command():
     assert "Available Plugins" in escaped_stdout
     assert "IdentifierPlugin" in escaped_stdout
     assert "IdentifierProcessPlugin" in escaped_stdout
+
+
+def test_identify_stack_command_with_empty_folder(tmp_path):
+    empty_folder = tmp_path / "empty_folder"
+    empty_folder.mkdir()
+    empty_folder_str = str(empty_folder)
+    # given
+    command_line_arguments = ["identify-stack", empty_folder_str]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "No projects found" in result.stdout
