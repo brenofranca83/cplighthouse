@@ -215,3 +215,11 @@ def git_local_repository(tmp_path: Path):
     with zipfile.ZipFile(zip_path, "r") as zip_ref:
         zip_ref.extractall(extract_path)
     return extract_path / repo_name
+
+
+@pytest.fixture
+def empty_folder(tmp_path: Path):
+    empty_folder_path = tmp_path / "empty_folder"
+    empty_folder_path.mkdir()
+    empty_folder_str = str(empty_folder_path)
+    yield empty_folder_str
