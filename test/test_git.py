@@ -93,7 +93,7 @@ def test_empty_clone_path(tmp_path: Path):
     # Given
     repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
     clone_path = ""
-    expected = (tmp_path / "cplighthouse").resolve()
+    expected = str(tmp_path / "cplighthouse")
 
     # When
     result = sets_path(repo_url, tmp_path, clone_path)
@@ -106,7 +106,7 @@ def test_specific_clone_path(tmp_path: Path):
     # Given
     repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
     clone_path = "Repository"
-    expected = tmp_path / clone_path
+    expected = str(tmp_path / clone_path)
 
     # When
     result = sets_path(repo_url, tmp_path, clone_path)
@@ -118,7 +118,7 @@ def test_specific_clone_path(tmp_path: Path):
 def test_clone_path_outside_base_directory(tmp_path: Path):
     # Given
     repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
-    non_existent_absolute_clone_path = tmp_path / "non/existent/path"
+    non_existent_absolute_clone_path = str(tmp_path / "non/existent/path")
     expected = non_existent_absolute_clone_path
 
     # When
@@ -145,7 +145,7 @@ def test_existing_repository(tmp_path: Path):
 
 def test_git_error(tmp_path: Path, patched_path: str):
     # Given
-    clone_path = tmp_path / "hello-world"
+    clone_path = str(tmp_path / "hello-world")
     repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
     expected = "Git command not found. Please install Git."
 
@@ -161,7 +161,7 @@ def test_git_error(tmp_path: Path, patched_path: str):
 def test_execute_clone_returns_clone_path(tmp_path: Path):
     # Given
     repo_name = "hello-world"
-    clone_path = tmp_path / repo_name
+    clone_path = str(tmp_path / repo_name)
     repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
     expected = f"Repository cloned in: {clone_path}"
 
@@ -174,8 +174,9 @@ def test_execute_clone_returns_clone_path(tmp_path: Path):
 
 def test_local_clone(tmp_path: Path, git_local_repository: Path):
     # Given
-    clone_path = tmp_path / "Documents"
-    clone_path.mkdir()
+    folder_path = tmp_path / "Documents"
+    folder_path.mkdir()
+    clone_path = str(folder_path)
     expected = f"Repository cloned in: {clone_path}"
 
     # When
