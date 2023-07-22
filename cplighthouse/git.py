@@ -2,10 +2,18 @@ import subprocess
 from pathlib import Path
 from urllib.parse import urlparse
 
+# Clone_path sempre será uma string
+# lógica do git_clone está falha, clonar localmente n consegue ter um clone_path genérico
+
 
 class GitNotFoundError(OSError):
     def __init__(self):
         super().__init__("Git command not found. Please install Git.")
+
+
+class LinkFormattingError(Exception):
+    def __init__(self):
+        super().__init__("The provided link is not properly formatted as expected.")
 
 
 def is_git_url(url: str):
@@ -36,23 +44,25 @@ def is_git_url(url: str):
 
 
 def sets_path(repo_url, base_path, clone_path):
-    url_parts = repo_url.split("/")
+    url_parts = str(repo_url).split("/")
     repo_folder_git = url_parts[-1]
     repo_name = repo_folder_git.split(".")[0]
 
     if not clone_path:
-        result_path = str(base_path / repo_name)
+        result_path = (base_path / repo_name).resolve()
+        result_path_str = str(result_path)
 
     elif Path(clone_path).is_absolute():
-        result_path = clone_path
+        result_path_str = clone_path
 
     else:
-        result_path = str(base_path / clone_path)
+        result_path = (base_path / clone_path).resolve()
+        result_path_str = str(result_path)
 
-    if Path(result_path).exists():
-        raise FileExistsError(f"The repository already exists at: {result_path}")
+    if Path(result_path_str).exists():
+        raise FileExistsError(f"The repository already exists at: {result_path_str}")
 
-    return result_path
+    return result_path_str
 
 
 def execute_git_clone(repo_url, clone_path):
@@ -86,15 +96,11 @@ def verify_cloned_repo(clone_path):
         )
 
 
-def git_clone(repo_url, clone_path=""):
-    # Get the name of the repository
-    base_path = Path()
-    try:
-        # Verify that the custom cloning path was given
-        # Check if destination directory already exists
-        if not isinstance(repo_url, Path):
-            clone_path = sets_path(repo_url, base_path, clone_path)
+def git_clone(repo_url, clone_path="", base_path=""):
+    base_path = Path(base_path)
 
+    try:
+        clone_path = sets_path(repo_url, base_path, clone_path)
         # Run the clone command
         result = execute_git_clone(repo_url, clone_path)
         return result

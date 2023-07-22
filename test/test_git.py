@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from cplighthouse.git import GitNotFoundError, git_clone, is_git_url, sets_path
+from cplighthouse.git import GitNotFoundError, git_clone, is_git_url
 
 
 @pytest.fixture
@@ -89,45 +89,6 @@ def test_https_url_git_with_only_netloc():
     assert result == expected
 
 
-def test_empty_clone_path(tmp_path: Path):
-    # Given
-    repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
-    clone_path = ""
-    expected = str(tmp_path / "cplighthouse")
-
-    # When
-    result = sets_path(repo_url, tmp_path, clone_path)
-
-    # Then
-    assert result == expected
-
-
-def test_specific_clone_path(tmp_path: Path):
-    # Given
-    repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
-    clone_path = "Repository"
-    expected = str(tmp_path / clone_path)
-
-    # When
-    result = sets_path(repo_url, tmp_path, clone_path)
-
-    # Then
-    assert result == expected
-
-
-def test_clone_path_outside_base_directory(tmp_path: Path):
-    # Given
-    repo_url = "https://gitlab.com/unicamp_laser/cplighthouse.git"
-    non_existent_absolute_clone_path = str(tmp_path / "non/existent/path")
-    expected = non_existent_absolute_clone_path
-
-    # When
-    result = sets_path(repo_url, tmp_path, non_existent_absolute_clone_path)
-
-    # Then
-    assert result == expected
-
-
 def test_existing_repository(tmp_path: Path):
     # Given
     existent_absolute_base_path = tmp_path / "existent/path"
@@ -136,7 +97,7 @@ def test_existing_repository(tmp_path: Path):
 
     # When
     with pytest.raises(FileExistsError) as error:
-        sets_path("", tmp_path, existent_absolute_base_path)
+        git_clone("", existent_absolute_base_path, tmp_path)
     result = str(error.value)
 
     # Then
@@ -158,29 +119,45 @@ def test_git_error(tmp_path: Path, patched_path: str):
     assert result == expected
 
 
-def test_execute_clone_returns_clone_path(tmp_path: Path):
-    # Given
-    repo_name = "hello-world"
-    clone_path = str(tmp_path / repo_name)
-    repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
-    expected = f"Repository cloned in: {clone_path}"
-
-    # When
-    result = git_clone(repo_url, clone_path)
-
-    # Then
-    assert result == expected
-
-
-def test_local_clone(tmp_path: Path, git_local_repository: Path):
+def test_local_clone_with_absolute_clone_path(
+    tmp_path: Path, git_local_repository: Path
+):
     # Given
     folder_path = tmp_path / "Documents"
-    folder_path.mkdir()
     clone_path = str(folder_path)
     expected = f"Repository cloned in: {clone_path}"
 
     # When
-    result = git_clone(git_local_repository, clone_path)
+    result = git_clone(git_local_repository, clone_path, tmp_path)
+
+    # Then
+    assert expected == result
+
+
+def test_local_clone_with_empty_clone_path(tmp_path: Path, git_local_repository: Path):
+    # Given
+    repo_name = "hello-world"
+    clone_path = ""
+    clone_path_expected = str(tmp_path / repo_name)
+    expected = f"Repository cloned in: {clone_path_expected}"
+
+    # When
+    result = git_clone(git_local_repository, clone_path, tmp_path)
+
+    # Then
+    assert expected == result
+
+
+def test_local_clone_with_relative_clone_path(
+    tmp_path: Path, git_local_repository: Path
+):
+    # Given
+    clone_path = "folder"
+    clone_path_expected = str(tmp_path / clone_path)
+    expected = f"Repository cloned in: {clone_path_expected}"
+
+    # When
+    result = git_clone(git_local_repository, clone_path, tmp_path)
 
     # Then
     assert expected == result
