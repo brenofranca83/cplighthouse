@@ -2,18 +2,10 @@ import subprocess
 from pathlib import Path
 from urllib.parse import urlparse
 
-# Clone_path sempre será uma string
-# lógica do git_clone está falha, clonar localmente n consegue ter um clone_path genérico
-
 
 class GitNotFoundError(OSError):
     def __init__(self):
         super().__init__("Git command not found. Please install Git.")
-
-
-class LinkFormattingError(Exception):
-    def __init__(self):
-        super().__init__("The provided link is not properly formatted as expected.")
 
 
 def is_git_url(url: str):
