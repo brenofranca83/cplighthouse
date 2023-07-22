@@ -1,4 +1,5 @@
 import os
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -159,6 +160,20 @@ def test_local_clone_with_relative_clone_path(
 
     # When
     result = git_clone(git_local_repository, clone_path, tmp_path)
+
+    # Then
+    assert expected == result
+
+
+def test_error_repo_url(tmp_path: Path, git_local_repository: Path):
+    # Given
+    wrong_git_local_repository = git_local_repository / "something"
+    expected = f"Command 'Error cloning the repository: fatal: repository '{wrong_git_local_repository}' does not exist\n' returned non-zero exit status 128."
+
+    # When
+    with pytest.raises(subprocess.CalledProcessError) as error:
+        git_clone(wrong_git_local_repository, "", tmp_path)
+    result = str(error.value)
 
     # Then
     assert expected == result
