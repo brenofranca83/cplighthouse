@@ -93,6 +93,7 @@ def test_existing_repository(tmp_path: Path):
     # Given
     existent_absolute_base_path = tmp_path / "existent/path"
     existent_absolute_base_path.mkdir(parents=True)
+    (existent_absolute_base_path / "folder").mkdir(parents=True)
     expected = f"The repository already exists at: {existent_absolute_base_path}"
 
     # When

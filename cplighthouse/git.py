@@ -1,3 +1,4 @@
+import os
 import subprocess
 from pathlib import Path
 from urllib.parse import urlparse
@@ -51,7 +52,8 @@ def sets_path(repo_url, base_path, clone_path):
         result_path = (base_path / clone_path).resolve()
         result_path_str = str(result_path)
 
-    if Path(result_path_str).exists():
+    result_path = Path(result_path_str)
+    if result_path.exists() and os.listdir(result_path):
         raise FileExistsError(f"The repository already exists at: {result_path_str}")
 
     return result_path_str
