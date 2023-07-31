@@ -62,32 +62,13 @@ def sets_path(repo_url, base_path, clone_path):
 def execute_git_clone(repo_url, clone_path):
     command = ["git", "clone", repo_url, clone_path]
     try:
-        result = subprocess.run(command, capture_output=True, text=True, check=True)
-        # Check if cloning was successful
-        if result.returncode == 0:
-            # Check for existence of .git subfolder
-            verify_cloned_repo(clone_path)
-
-            # Report the local path
-            return f"Repository cloned in: {clone_path}"
+        subprocess.run(command, capture_output=True, text=True, check=True)
 
     except FileNotFoundError as exc:
-        error_message = str(exc)
-
-        if error_message == "[Errno 2] No such file or directory: 'git'":
+        if "No such file or directory: 'git'" in str(exc):
             raise GitNotFoundError() from exc
 
-    raise subprocess.CalledProcessError(
-        result.returncode, "git clone", result.stdout, result.stderr
-    )
-
-
-def verify_cloned_repo(clone_path):
-    git_folder = Path(clone_path + "/" + ".git")
-    if not git_folder.exists() or not git_folder.is_dir():
-        raise subprocess.CalledProcessError(
-            1, "git clone", "The .git subfolder was not found."
-        )
+        raise exc
 
 
 def git_clone(repo_url, clone_path="", base_path=""):
@@ -96,8 +77,8 @@ def git_clone(repo_url, clone_path="", base_path=""):
     try:
         clone_path = sets_path(repo_url, base_path, clone_path)
         # Run the clone command
-        result = execute_git_clone(repo_url, clone_path)
-        return result
+        execute_git_clone(repo_url, clone_path)
+        return f"Repository cloned in: {clone_path}"
 
     except subprocess.CalledProcessError as e:
         raise subprocess.CalledProcessError(
