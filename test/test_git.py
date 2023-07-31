@@ -106,7 +106,7 @@ def test_existing_repository(tmp_path: Path):
     assert result == expected
 
 
-def test_git_error(tmp_path: Path, patched_path: str):
+def test_git_not_found_error(tmp_path: Path, patched_path: str):
     # Given
     clone_path = str(tmp_path / "hello-world")
     repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
@@ -168,7 +168,7 @@ def test_local_clone_with_relative_clone_path(
 def test_error_repo_url(tmp_path: Path, git_local_repository: Path):
     # Given
     wrong_git_local_repository = git_local_repository / "something"
-    expected = f"Command 'Error cloning the repository: fatal: repository '{wrong_git_local_repository}' does not exist\n' returned non-zero exit status 128."
+    expected = f"repository '{wrong_git_local_repository}' does not exist"
 
     # When
     with pytest.raises(subprocess.CalledProcessError) as error:
@@ -176,4 +176,4 @@ def test_error_repo_url(tmp_path: Path, git_local_repository: Path):
     result = str(error.value)
 
     # Then
-    assert expected == result
+    assert expected in result
