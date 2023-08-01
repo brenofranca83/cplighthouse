@@ -229,3 +229,10 @@ def empty_folder(tmp_path: Path):
     empty_folder_path.mkdir()
     empty_folder_str = str(empty_folder_path)
     yield empty_folder_str
+
+
+@pytest.fixture
+def populated_folder(empty_folder):
+    file_path = Path(empty_folder) / "file.txt"
+    file_path.touch()
+    yield empty_folder
