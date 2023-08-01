@@ -73,14 +73,15 @@ def execute_git_clone(repo_url, clone_path):
 
 def git_clone(repo_url: str, clone_path="", base_path=""):
     base_path = Path(base_path)
+    clone_path = sets_path(repo_url, base_path, clone_path)
 
     try:
-        clone_path = sets_path(repo_url, base_path, clone_path)
         # Run the clone command
         execute_git_clone(repo_url, clone_path)
-        return f"Repository cloned in: {clone_path}"
 
     except subprocess.CalledProcessError as e:
         raise subprocess.CalledProcessError(
             e.returncode, f"Error cloning the repository: {e.stderr}"
         ) from e
+
+    return f"Repository cloned in: {clone_path}"
