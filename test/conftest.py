@@ -218,6 +218,12 @@ def git_local_repository(tmp_path: Path):
 
 
 @pytest.fixture
+def git_local_repository_str(git_local_repository):
+    project_path = str(git_local_repository)
+    yield project_path
+
+
+@pytest.fixture
 def empty_folder(tmp_path: Path):
     empty_folder_path = tmp_path / "empty_folder"
     empty_folder_path.mkdir()

@@ -122,3 +122,20 @@ def test_identify_stack_command_with_empty_folder(empty_folder):
     # then
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert "No projects found" in result.stdout
+
+
+def test_identify_stack_command_from_empty_repository(
+    empty_folder, git_local_repository_str
+):
+    # given
+    command_line_arguments = [
+        "identify-stack",
+        empty_folder,
+        "--git-url",
+        git_local_repository_str,
+    ]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "No projects found" in result.stdout
