@@ -54,7 +54,7 @@ def sets_path(repo_url, base_path, clone_path):
 
     result_path = Path(result_path_str)
     if result_path.exists() and os.listdir(result_path):
-        raise FileExistsError(f"The repository already exists at: {result_path_str}")
+        raise FileExistsError(f"Clone path is not empty at: {result_path_str}")
 
     return result_path_str
 
