@@ -218,9 +218,18 @@ def git_local_repository(tmp_path: Path):
 
 
 @pytest.fixture
-def git_local_repository_str(git_local_repository):
-    project_path = str(git_local_repository)
-    yield project_path
+def make_git_repo(tmp_path: Path):
+    def _make_git_repo(repo_name: str):
+        extract_path = tmp_path / "repository"
+        extract_path.mkdir()
+        zip_path = Path(f"test/{repo_name}.zip")
+        with zipfile.ZipFile(zip_path, "r") as zip_ref:
+            zip_ref.extractall(extract_path)
+        repo_path = extract_path / repo_name
+        repo_str = str(repo_path)
+        return repo_str
+
+    yield _make_git_repo
 
 
 @pytest.fixture

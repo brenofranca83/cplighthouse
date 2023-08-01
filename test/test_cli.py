@@ -124,15 +124,14 @@ def test_identify_stack_command_with_empty_folder(empty_folder):
     assert "No projects found" in result.stdout
 
 
-def test_identify_stack_command_from_empty_repository(
-    empty_folder, git_local_repository_str
-):
+def test_identify_stack_command_from_empty_repository(empty_folder, make_git_repo):
     # given
+    empty_repo = make_git_repo("hello-world")
     command_line_arguments = [
         "identify-stack",
         empty_folder,
         "--git-url",
-        git_local_repository_str,
+        empty_repo,
     ]
     # when
     result = runner.invoke(app, command_line_arguments)
@@ -142,14 +141,15 @@ def test_identify_stack_command_from_empty_repository(
 
 
 def test_identify_stack_command_from_empty_repository_into_populated_folder_should_fail(
-    populated_folder, git_local_repository_str
+    populated_folder, make_git_repo
 ):
     # given
+    empty_repo = make_git_repo("hello-world")
     command_line_arguments = [
         "identify-stack",
         populated_folder,
         "--git-url",
-        git_local_repository_str,
+        empty_repo,
     ]
     # when
     result = runner.invoke(app, command_line_arguments)
