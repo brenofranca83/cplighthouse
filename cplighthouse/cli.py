@@ -59,9 +59,7 @@ def identify_stack(
     managers = [progress_obj]
     if git_url:
         cloning_result = git_clone(git_url, folder)
-        for manager in managers:
-            if isinstance(manager, Progress):
-                manager.console.print(cloning_result)
+        console.print(cloning_result)
     stacks = decorated_identify_stacks(
         managers,
         folder=folder,
@@ -69,7 +67,7 @@ def identify_stack(
         json_output=json_output,
         git_url=git_url,
     )
-    progress_obj.console.print("\n[bold green] Finished!")
+    console.print("\n[bold green] Finished!")
     return stacks
 
 
