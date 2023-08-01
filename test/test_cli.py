@@ -156,3 +156,21 @@ def test_identify_stack_command_from_empty_repository_into_populated_folder_shou
     # then
     assert result.exit_code != SUCCESS_EXIT_CODE
     assert "Clone path is not empty" in result.exception.args[0]
+
+
+def test_identify_stack_command_from_java_repository_into_empty_folder(
+    empty_folder, make_git_repo
+):
+    # given
+    java_repo = make_git_repo("java_repo")
+    command_line_arguments = [
+        "identify-stack",
+        empty_folder,
+        "--git-url",
+        java_repo,
+    ]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "Project Index java" in result.stdout
