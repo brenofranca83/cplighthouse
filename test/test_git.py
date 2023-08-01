@@ -122,7 +122,7 @@ def test_git_not_found_error(tmp_path: Path, patched_path: str):
 
 
 def test_local_clone_with_absolute_clone_path(
-    tmp_path: Path, git_local_repository: Path
+    tmp_path: Path, git_local_repository_str: Path
 ):
     # Given
     folder_path = tmp_path / "Documents"
@@ -130,13 +130,15 @@ def test_local_clone_with_absolute_clone_path(
     expected = f"Repository cloned in: {clone_path}"
 
     # When
-    result = git_clone(git_local_repository, clone_path, tmp_path)
+    result = git_clone(git_local_repository_str, clone_path, tmp_path)
 
     # Then
     assert expected == result
 
 
-def test_local_clone_with_empty_clone_path(tmp_path: Path, git_local_repository: Path):
+def test_local_clone_with_empty_clone_path(
+    tmp_path: Path, git_local_repository_str: Path
+):
     # Given
     repo_name = "hello-world"
     clone_path = ""
@@ -144,14 +146,14 @@ def test_local_clone_with_empty_clone_path(tmp_path: Path, git_local_repository:
     expected = f"Repository cloned in: {clone_path_expected}"
 
     # When
-    result = git_clone(git_local_repository, clone_path, tmp_path)
+    result = git_clone(git_local_repository_str, clone_path, tmp_path)
 
     # Then
     assert expected == result
 
 
 def test_local_clone_with_relative_clone_path(
-    tmp_path: Path, git_local_repository: Path
+    tmp_path: Path, git_local_repository_str: Path
 ):
     # Given
     clone_path = "folder"
@@ -159,20 +161,21 @@ def test_local_clone_with_relative_clone_path(
     expected = f"Repository cloned in: {clone_path_expected}"
 
     # When
-    result = git_clone(git_local_repository, clone_path, tmp_path)
+    result = git_clone(git_local_repository_str, clone_path, tmp_path)
 
     # Then
     assert expected == result
 
 
-def test_error_repo_url(tmp_path: Path, git_local_repository: Path):
+def test_error_repo_url(tmp_path: Path, git_local_repository_str: Path):
     # Given
-    wrong_git_local_repository = git_local_repository / "something"
+    wrong_git_local_repository = Path(git_local_repository_str) / "something"
+    wrong_git_local_repository_str = str(wrong_git_local_repository)
     expected = f"repository '{wrong_git_local_repository}' does not exist"
 
     # When
     with pytest.raises(subprocess.CalledProcessError) as error:
-        git_clone(wrong_git_local_repository, "", tmp_path)
+        git_clone(wrong_git_local_repository_str, "", tmp_path)
     result = str(error.value)
 
     # Then

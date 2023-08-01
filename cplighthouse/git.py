@@ -37,7 +37,7 @@ def is_git_url(url: str):
 
 
 def sets_path(repo_url, base_path, clone_path):
-    url_parts = str(repo_url).split("/")
+    url_parts = repo_url.split("/")
     repo_folder_git = url_parts[-1]
     repo_name = repo_folder_git.split(".")[0]
 
@@ -71,7 +71,7 @@ def execute_git_clone(repo_url, clone_path):
         raise exc
 
 
-def git_clone(repo_url, clone_path="", base_path=""):
+def git_clone(repo_url: str, clone_path="", base_path=""):
     base_path = Path(base_path)
 
     try:

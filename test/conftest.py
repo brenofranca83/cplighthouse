@@ -207,14 +207,14 @@ def junit_dependency_fixture():
 
 
 @pytest.fixture
-def git_local_repository(tmp_path: Path):
+def git_local_repository_str(tmp_path: Path):
     repo_name = "hello-world"
     extract_path = tmp_path / "repository"
     extract_path.mkdir()
     zip_path = Path(f"test/{repo_name}.zip")
     with zipfile.ZipFile(zip_path, "r") as zip_ref:
         zip_ref.extractall(extract_path)
-    return extract_path / repo_name
+    return str(extract_path / repo_name)
 
 
 @pytest.fixture
