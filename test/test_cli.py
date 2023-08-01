@@ -188,7 +188,7 @@ def test_identify_stack_command_from_invalid_repo(empty_folder, invalid_repo):
     ]
     # when
     result = runner.invoke(app, command_line_arguments)
-    error_message = result.exception.args[1]
+    error_message = result.exception.args
     # then
     assert result.exit_code != SUCCESS_EXIT_CODE
     assert expected_error_message in error_message

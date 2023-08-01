@@ -9,6 +9,11 @@ class GitNotFoundError(OSError):
         super().__init__("Git command not found. Please install Git.")
 
 
+class RepositoryNotFoundError(FileNotFoundError):
+    def __init__(self, repository_name):
+        super().__init__(f"repository '{repository_name}' does not exist")
+
+
 def is_git_url(url: str):
     # String verification
     if not isinstance(url, str):
@@ -62,26 +67,26 @@ def sets_path(repo_url, base_path, clone_path):
 def execute_git_clone(repo_url, clone_path):
     command = ["git", "clone", repo_url, clone_path]
     try:
-        subprocess.run(command, capture_output=True, text=True, check=True)
+        subprocess.run(
+            command, capture_output=True, text=True, check=True, timeout=True
+        )
 
     except FileNotFoundError as exc:
-        if "No such file or directory: 'git'" in str(exc):
+        exc_str = str(exc)
+        if "No such file or directory: 'git'" in exc_str:
             raise GitNotFoundError() from exc
 
         raise exc
+
+    except subprocess.CalledProcessError as exc:
+        if f"repository '{repo_url}'" in exc.stderr:
+            raise RepositoryNotFoundError(repo_url) from exc
 
 
 def git_clone(repo_url: str, clone_path="", base_path=""):
     base_path = Path(base_path)
     clone_path = sets_path(repo_url, base_path, clone_path)
 
-    try:
-        # Run the clone command
-        execute_git_clone(repo_url, clone_path)
-
-    except subprocess.CalledProcessError as e:
-        raise subprocess.CalledProcessError(
-            e.returncode, f"Error cloning the repository: {e.stderr}"
-        ) from e
-
+    # Run the clone command
+    execute_git_clone(repo_url, clone_path)
     return f"Repository cloned in: {clone_path}"

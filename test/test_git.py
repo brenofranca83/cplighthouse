@@ -1,10 +1,14 @@
 import os
-import subprocess
 from pathlib import Path
 
 import pytest
 
-from cplighthouse.git import GitNotFoundError, git_clone, is_git_url
+from cplighthouse.git import (
+    GitNotFoundError,
+    RepositoryNotFoundError,
+    git_clone,
+    is_git_url,
+)
 
 
 @pytest.fixture
@@ -122,7 +126,7 @@ def test_git_not_found_error(tmp_path: Path, patched_path: str):
 
 
 def test_local_clone_with_absolute_clone_path(
-    tmp_path: Path, git_local_repository_str: Path
+    tmp_path: Path, git_local_repository_str: str
 ):
     # Given
     folder_path = tmp_path / "Documents"
@@ -137,7 +141,7 @@ def test_local_clone_with_absolute_clone_path(
 
 
 def test_local_clone_with_empty_clone_path(
-    tmp_path: Path, git_local_repository_str: Path
+    tmp_path: Path, git_local_repository_str: str
 ):
     # Given
     repo_name = "hello-world"
@@ -153,7 +157,7 @@ def test_local_clone_with_empty_clone_path(
 
 
 def test_local_clone_with_relative_clone_path(
-    tmp_path: Path, git_local_repository_str: Path
+    tmp_path: Path, git_local_repository_str: str
 ):
     # Given
     clone_path = "folder"
@@ -167,16 +171,16 @@ def test_local_clone_with_relative_clone_path(
     assert expected == result
 
 
-def test_error_repo_url(tmp_path: Path, git_local_repository_str: Path):
+def test_error_repo_url(tmp_path: Path, git_local_repository_str: str):
     # Given
     wrong_git_local_repository = Path(git_local_repository_str) / "something"
     wrong_git_local_repository_str = str(wrong_git_local_repository)
-    expected = f"repository '{wrong_git_local_repository}' does not exist"
+    expected = f"repository '{wrong_git_local_repository_str}' does not exist"
 
     # When
-    with pytest.raises(subprocess.CalledProcessError) as error:
+    with pytest.raises(RepositoryNotFoundError) as error:
         git_clone(wrong_git_local_repository_str, "", tmp_path)
     result = str(error.value)
 
     # Then
-    assert expected in result
+    assert expected == result
