@@ -175,3 +175,20 @@ def test_identify_stack_command_from_java_repository_into_empty_folder(
     # then
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert "Project Index java" in result.stdout
+
+
+def test_identify_stack_command_from_invalid_repo(empty_folder, invalid_repo):
+    # given
+    expected_error_message = f"repository '{invalid_repo}' does not exist"
+    command_line_arguments = [
+        "identify-stack",
+        empty_folder,
+        "--git-url",
+        invalid_repo,
+    ]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    error_message = result.exception.args[1]
+    # then
+    assert result.exit_code != SUCCESS_EXIT_CODE
+    assert expected_error_message in error_message

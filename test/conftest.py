@@ -245,3 +245,10 @@ def populated_folder(empty_folder):
     file_path = Path(empty_folder) / "file.txt"
     file_path.touch()
     yield empty_folder
+
+
+@pytest.fixture
+def invalid_repo(tmp_path: Path):
+    non_existent_folder_path = tmp_path / "invalid_repo"
+    non_existent_folder_str = str(non_existent_folder_path)
+    yield non_existent_folder_str
