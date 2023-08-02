@@ -42,9 +42,7 @@ def is_git_url(url: str):
 
 
 def sets_path(repo_url, base_path, clone_path):
-    url_parts = repo_url.split("/")
-    repo_folder_git = url_parts[-1]
-    repo_name = repo_folder_git.split(".")[0]
+    repo_name = extract_repo_name_from_url(repo_url)
 
     if not clone_path:
         result_path = (base_path / repo_name).resolve()
@@ -62,6 +60,13 @@ def sets_path(repo_url, base_path, clone_path):
         raise FileExistsError(f"Clone path is not empty at: {result_path_str}")
 
     return result_path_str
+
+
+def extract_repo_name_from_url(repo_url):
+    url_parts = repo_url.split("/")
+    repo_folder_git = url_parts[-1]
+    repo_name = repo_folder_git.split(".")[0]
+    return repo_name
 
 
 def execute_git_clone(repo_url, clone_path):
