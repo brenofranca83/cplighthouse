@@ -1,6 +1,6 @@
 # Continuous Practices Light House
 
-CPLightHouse is a CLI tool that instantiates a method to detect evidence of potential technical challenges to adopting practices like Continuous Integration (CI), Delivery (CDE), and Deployment (CD). Continuous Practices (CP) abbreviates all those practices in a single acronym.
+[CPLightHouse](https://unicamp_laser.gitlab.io/cplighthouse/) is a CLI tool that instantiates a method to detect evidence of potential technical challenges to adopting practices like Continuous Integration (CI), Delivery (CDE), and Deployment (CD). Continuous Practices (CP) abbreviates all those practices in a single acronym.
 
 ### Too long; Didn't read (TLDR): install the tool and run the analysis on your repository to get feedback about potential challenges to adopting continuous practices.
 
