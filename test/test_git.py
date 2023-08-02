@@ -125,55 +125,53 @@ def test_git_not_found_error(tmp_path: Path, patched_path: str):
     assert result == expected
 
 
-def test_local_clone_with_absolute_clone_path(
-    tmp_path: Path, git_local_repository_str: str
-):
+def test_local_clone_with_absolute_clone_path(tmp_path: Path, make_git_repo):
     # Given
+    empty_repo = make_git_repo("hello-world")
     folder_path = tmp_path / "Documents"
     clone_path = str(folder_path)
     expected = f"Repository cloned in: {clone_path}"
 
     # When
-    result = git_clone(git_local_repository_str, clone_path, tmp_path)
+    result = git_clone(empty_repo, clone_path, tmp_path)
 
     # Then
     assert expected == result
 
 
-def test_local_clone_with_empty_clone_path(
-    tmp_path: Path, git_local_repository_str: str
-):
+def test_local_clone_with_empty_clone_path(tmp_path: Path, make_git_repo):
     # Given
     repo_name = "hello-world"
+    empty_repo = make_git_repo(repo_name)
     clone_path = ""
     clone_path_expected = str(tmp_path / repo_name)
     expected = f"Repository cloned in: {clone_path_expected}"
 
     # When
-    result = git_clone(git_local_repository_str, clone_path, tmp_path)
+    result = git_clone(empty_repo, clone_path, tmp_path)
 
     # Then
     assert expected == result
 
 
-def test_local_clone_with_relative_clone_path(
-    tmp_path: Path, git_local_repository_str: str
-):
+def test_local_clone_with_relative_clone_path(tmp_path: Path, make_git_repo):
     # Given
     clone_path = "folder"
+    empty_repo = make_git_repo("hello-world")
     clone_path_expected = str(tmp_path / clone_path)
     expected = f"Repository cloned in: {clone_path_expected}"
 
     # When
-    result = git_clone(git_local_repository_str, clone_path, tmp_path)
+    result = git_clone(empty_repo, clone_path, tmp_path)
 
     # Then
     assert expected == result
 
 
-def test_error_repo_url(tmp_path: Path, git_local_repository_str: str):
+def test_error_repo_url(tmp_path: Path, make_git_repo):
     # Given
-    wrong_git_local_repository = Path(git_local_repository_str) / "something"
+    empty_repo = make_git_repo("hello-world")
+    wrong_git_local_repository = Path(empty_repo) / "something"
     wrong_git_local_repository_str = str(wrong_git_local_repository)
     expected = f"repository '{wrong_git_local_repository_str}' does not exist"
 
