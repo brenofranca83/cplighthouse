@@ -87,6 +87,8 @@ def execute_git_clone(repo_url, clone_path):
         if f"repository '{repo_url}'" in exc.stderr:
             raise RepositoryNotFoundError(repo_url) from exc
 
+        raise exc
+
 
 def git_clone(repo_url: str, clone_path="", base_path=""):
     base_path = Path(base_path)
