@@ -11,6 +11,8 @@ from cplighthouse.core.detector import identify_stacks
 from cplighthouse.core.managers import IdentifierPluginFactory
 from cplighthouse.core.stack_identifiers import ProjectMetadata
 
+from .git import git_clone
+
 app = typer.Typer()
 
 console = Console()
@@ -36,6 +38,11 @@ def version():
 folder_argument = typer.Argument(..., help="Folder to scan for tech stacks")
 verbose_option = typer.Option(False, help="Show verbose output")
 json_output_option = typer.Option("data.json", help="Write output to a JSON file")
+git_url_option = typer.Option(
+    None,
+    help="Git URL to scan for tech stacks, the git repo will "
+    "be cloned to the indicated folder that must be empty",
+)
 
 
 @app.command()
@@ -43,16 +50,24 @@ def identify_stack(
     folder: str = folder_argument,
     verbose: Optional[bool] = verbose_option,
     json_output: Optional[str] = json_output_option,
+    git_url: Optional[str] = git_url_option,
 ):
     """
     Identify all tech stacks in a folder and extract their metadata
     """
     progress_obj = Progress(console=console, auto_refresh=True)
     managers = [progress_obj]
+    if git_url:
+        cloning_result = git_clone(git_url, folder)
+        console.print(cloning_result)
     stacks = decorated_identify_stacks(
-        managers, folder=folder, verbose=verbose, json_output=json_output
+        managers,
+        folder=folder,
+        verbose=verbose,
+        json_output=json_output,
+        git_url=git_url,
     )
-    progress_obj.console.print("\n[bold green] Finished!")
+    console.print("\n[bold green] Finished!")
     return stacks
 
 

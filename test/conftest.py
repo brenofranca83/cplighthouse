@@ -1,3 +1,6 @@
+import zipfile
+from pathlib import Path
+
 import pytest
 
 from .angular_fixtures import (
@@ -201,3 +204,40 @@ def lombok_dependency_fixture():
 def junit_dependency_fixture():
     dependency = make_junit_dependency()
     yield dependency
+
+
+@pytest.fixture
+def make_git_repo(tmp_path: Path):
+    def _make_git_repo(repo_name: str):
+        extract_path = tmp_path / "repository"
+        extract_path.mkdir()
+        zip_path = Path(f"test/{repo_name}.zip")
+        with zipfile.ZipFile(zip_path, "r") as zip_ref:
+            zip_ref.extractall(extract_path)
+        repo_path = extract_path / repo_name
+        repo_str = str(repo_path)
+        return repo_str
+
+    yield _make_git_repo
+
+
+@pytest.fixture
+def empty_folder(tmp_path: Path):
+    empty_folder_path = tmp_path / "empty_folder"
+    empty_folder_path.mkdir()
+    empty_folder_str = str(empty_folder_path)
+    yield empty_folder_str
+
+
+@pytest.fixture
+def populated_folder(empty_folder):
+    file_path = Path(empty_folder) / "file.txt"
+    file_path.touch()
+    yield empty_folder
+
+
+@pytest.fixture
+def invalid_repo(tmp_path: Path):
+    non_existent_folder_path = tmp_path / "invalid_repo"
+    non_existent_folder_str = str(non_existent_folder_path)
+    yield non_existent_folder_str

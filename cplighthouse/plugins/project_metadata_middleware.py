@@ -34,10 +34,15 @@ class ProjectMetadataTracker(SimpleIdentificationProcessPlugin):
 
     def process_ended(self, resource: Resource):
         cache: dict = resource.cache[self.name]
-        project_metadata_list = cache["list"]
-        project_metadata_dict = ProjectMetadata.list_to_dict(project_metadata_list)
-        self._print_table(project_metadata_dict, resource)
-        self._write_json_output(project_metadata_dict, resource)
+        project_metadata_list = cache.get("list")
+        if project_metadata_list:
+            project_metadata_dict = ProjectMetadata.list_to_dict(project_metadata_list)
+            self._print_table(project_metadata_dict, resource)
+            self._write_json_output(project_metadata_dict, resource)
+        else:
+            for manager in resource.context_managers:
+                if isinstance(manager, Progress):
+                    manager.console.print("[bold blue]No projects found![/bold blue]")
 
     def _print_table(self, object_dict, resource: Resource):
         for manager in resource.context_managers:
