@@ -131,6 +131,19 @@ Now a `{{ commands.default_json_file }}` file has been created with the metadata
 5. The root source folders of the project. In this case, the project has only one source folder: `{{example_folder}}/demo`.
 6. The source files of the project. In this case, the project has two source files: `DemoApplicationTests.java` and `DemoApplication.java`.
 
+#### Git-url parameter
+The identify-stack command has a parameter called git-url which, when provided with the correct URL of the repository you want to analyze, will clone the repository to your local machine.
+
+Note: If the URL is incorrect the cloning process may fail. Make sure to provide the correct and accessible Git URL for successful cloning and analysis.
+
+Example:
+Imagine you have a url of a repository on `repository_url`
+<div class="termy">
+``` {.console .no-copy}
+$ {{commands.identify}} {{example_folder}} --git-url repository_url
+```
+</div>
+
 ### Checking the cli version
 
 You can check the version of the cli by running the following command:
