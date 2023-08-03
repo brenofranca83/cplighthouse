@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from cplighthouse.git import (
+    FolderNotEmptyError,
     GitNotFoundError,
     RepositoryNotFoundError,
     git_clone,
@@ -102,7 +103,7 @@ def test_existing_repository(tmp_path: Path):
     expected = f"Clone path is not empty at: {existent_absolute_base_path}"
 
     # When
-    with pytest.raises(FileExistsError) as error:
+    with pytest.raises(FolderNotEmptyError) as error:
         git_clone("", existent_absolute_base_path, tmp_path)
     result = str(error.value)
 

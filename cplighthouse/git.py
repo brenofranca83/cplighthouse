@@ -14,6 +14,11 @@ class RepositoryNotFoundError(FileNotFoundError):
         super().__init__(f"repository '{repository_name}' does not exist")
 
 
+class FolderNotEmptyError(FileExistsError):
+    def __init__(self, clone_path):
+        super().__init__(f"Clone path is not empty at: {clone_path}")
+
+
 def is_git_url(url: str):
     # String verification
     if not isinstance(url, str):
@@ -57,7 +62,7 @@ def sets_path(repo_url, base_path, clone_path):
 
     result_path = Path(result_path_str)
     if result_path.exists() and os.listdir(result_path):
-        raise FileExistsError(f"Clone path is not empty at: {result_path_str}")
+        raise FolderNotEmptyError(result_path_str)
 
     return result_path_str
 
@@ -80,7 +85,6 @@ def execute_git_clone(repo_url, clone_path):
         exc_str = str(exc)
         if "No such file or directory: 'git'" in exc_str:
             raise GitNotFoundError() from exc
-
         raise exc
 
     except subprocess.CalledProcessError as exc:
