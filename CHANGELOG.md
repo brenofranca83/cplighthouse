@@ -1,3 +1,26 @@
+## v0.5.0 (2023-08-03)
+
+### Feat
+
+- **cli**: identify stack can clone from a remote git repository
+
+### Fix
+
+- **git**: reraising CalledProcessError when not related to repository
+
+### Refactor
+
+- **git**: replacing file existing error for a especific exception
+- **git**: git_local_repository fixture replaced by make_git_repo
+- **sets_path**: extracting function to get repo name
+- **git**: exception handling only in execute git function
+- **git**: isolating try and except
+- **git**: repo_url will always be a str
+- **cli**: identify stack console printing code
+- **cli**: making error message explicit in test
+- **conftest**: git_local_repository_str fixture is now the make_git_repo builder
+- **sets_path**: updated exception message when clone path is not empty
+
 ## v0.4.2 (2023-06-15)
 
 ### Fix
