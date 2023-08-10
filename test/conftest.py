@@ -37,7 +37,7 @@ from .java_fixtures import (
     make_lombok_dependency,
     make_maven_project,
 )
-from .react_fixtures import get_react_identifier
+from .react_fixtures import get_react_identifier, make_react_project
 
 
 @pytest.fixture
@@ -118,6 +118,12 @@ def java_identifier():
 @pytest.fixture
 def react_identifier():
     return get_react_identifier()
+
+
+@pytest.fixture
+def react_project_fixture(data_folder_fixture):
+    project_path = make_react_project(data_folder_fixture)
+    yield project_path
 
 
 @pytest.fixture
