@@ -37,6 +37,7 @@ from .java_fixtures import (
     make_lombok_dependency,
     make_maven_project,
 )
+from .react_fixtures import get_react_identifier
 
 
 @pytest.fixture
@@ -112,6 +113,11 @@ def angular_identifier():
 @pytest.fixture
 def java_identifier():
     return get_java_identifier()
+
+
+@pytest.fixture
+def react_identifier():
+    return get_react_identifier()
 
 
 @pytest.fixture
