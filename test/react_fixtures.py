@@ -49,7 +49,7 @@ simple_package_json_content = r"""
 """
 
 
-def make_react_project(folder_path):
+def make_react_project_with_7_src_files(folder_path):
     project_files = {
         "package.json": simple_package_json_content,
         "src/App.css": None,
@@ -62,3 +62,23 @@ def make_react_project(folder_path):
         "src/setupTests.js": None,
     }
     return create_project(folder_path, project_files)
+
+
+def make_nested_react_project(folder_path):
+    project_files = {
+        "nested/package.json": simple_package_json_content,
+        "nested/src/App.css": None,
+        "nested/src/App.js": None,
+        "nested/src/App.test.js": None,
+        "nested/src/index.css": None,
+        "nested/src/index.js": None,
+        "nested/src/logo.svg": None,
+        "nested/src/reportWebVitals.js": None,
+        "nested/src/setupTests.js": None,
+    }
+    return create_project(folder_path, project_files)
+
+
+def make_2_react_projects_with_14_src_files(folder_path):
+    folder = make_nested_react_project(folder_path)
+    return make_react_project_with_7_src_files(folder)

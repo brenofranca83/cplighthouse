@@ -7,10 +7,42 @@ def test_react_plugin_name(react_identifier):
 
 
 def test_react_package_json_should_return_1_stack(
-    react_project_fixture,
+    react_project_with_7_src_files_fixture,
     react_identifier,
 ):
     # when
-    stack_list = react_identifier.identify_stack(react_project_fixture)
+    stack_list = react_identifier.identify_stack(react_project_with_7_src_files_fixture)
     # then
     assert len(stack_list) == 1
+
+
+def test_react_package_json_should_return_2_stack(
+    two_react_project_with_14_src_files_fixture,
+    react_identifier,
+):
+    # when
+    stack_list = react_identifier.identify_stack(
+        two_react_project_with_14_src_files_fixture
+    )
+    # then
+    assert len(stack_list) == 2
+
+
+def test_react_package_json_should_detect_the_correct_stack(
+    react_project_with_7_src_files_fixture,
+    react_identifier,
+):
+    # when
+    [project] = react_identifier.identify_stack(react_project_with_7_src_files_fixture)
+    # then
+    assert project.project_type.name == "react"
+
+
+def test_react_package_json_should_detect_7_source_files(
+    react_project_with_7_src_files_fixture,
+    react_identifier,
+):
+    # when
+    [project] = react_identifier.identify_stack(react_project_with_7_src_files_fixture)
+    # then
+    assert len(project.project_data.source_files) == 7
