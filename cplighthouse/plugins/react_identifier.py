@@ -11,6 +11,10 @@ from cplighthouse.core.stack_identifiers import (
 )
 
 
+class ReactNotFoundError(Exception):
+    pass
+
+
 class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
     """Identifies React projects"""
 
@@ -42,3 +46,5 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
                 source_folders=[path.parent],
             )
             yield project
+
+        raise ReactNotFoundError()

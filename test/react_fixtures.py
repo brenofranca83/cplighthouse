@@ -1,4 +1,4 @@
-from test.base_fixtures import create_project
+from test.base_fixtures import create_project, make_dependency
 
 from cplighthouse.plugins.react_identifier import ReactIdentifierPlugin
 
@@ -82,3 +82,7 @@ def make_nested_react_project(folder_path):
 def make_2_react_projects_with_14_src_files(folder_path):
     folder = make_nested_react_project(folder_path)
     return make_react_project_with_7_src_files(folder)
+
+
+def make_web_vitals_dependency():
+    return make_dependency("web-vitals", "^2.1.4")

@@ -46,3 +46,13 @@ def test_react_package_json_should_detect_7_source_files(
     [project] = react_identifier.identify_stack(react_project_with_7_src_files_fixture)
     # then
     assert len(project.project_data.source_files) == 7
+
+
+def test_other_package_json_should_not_detect_angular(
+    other_framework_project_fixture,
+    react_identifier,
+):
+    # when
+    stack_list = react_identifier.identify_stack(other_framework_project_fixture)
+    # then
+    assert not stack_list
