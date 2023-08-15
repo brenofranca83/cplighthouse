@@ -56,3 +56,14 @@ def test_other_package_json_should_not_detect_angular(
     stack_list = react_identifier.identify_stack(other_framework_project_fixture)
     # then
     assert not stack_list
+
+
+def test_react_package_json_should_detect_a_specific_dependency(
+    react_project_with_7_src_files_fixture,
+    react_identifier,
+    web_vitals_dependency_fixture,
+):
+    # when
+    [project] = react_identifier.identify_stack(react_project_with_7_src_files_fixture)
+    # then
+    assert web_vitals_dependency_fixture in project.project_data.dependencies
