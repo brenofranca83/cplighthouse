@@ -38,7 +38,7 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
                 project = ProjectData(
                     name="example",
                     path=path,
-                    dependencies=[package_json_content.get_dependency_list],
+                    dependencies=package_json_content.get_dependency_list(),
                     source_folders=[path.parent],
                 )
                 yield project
