@@ -1,4 +1,3 @@
-from collections import defaultdict
 from pathlib import Path
 from typing import Generator
 
@@ -22,10 +21,6 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
     PACKAGE_JSON = "package.json"
     EXTENSIONS = ["js", "ts", "tsx", "jsx", "css"]
 
-    def __init__(self):
-        super().__init__()
-        self.projects = defaultdict(dict)
-
     def get_project_type(self) -> ProjectType:
         return ProjectType(
             name=self.NAME,
@@ -37,14 +32,15 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
     def load_metadata_object(
         self, path: Path
     ) -> Generator[BuildInfoProvider, None, None]:
-        package_json_content = PackageJson.factory(path)
-        if package_json_content.has_dependency("react"):
-            project = ProjectData(
-                name="example",
-                path=path,
-                dependencies=[package_json_content.get_dependency_list],
-                source_folders=[path.parent],
-            )
-            yield project
+        if path.name == self.PACKAGE_JSON:
+            package_json_content = PackageJson.factory(path)
+            if package_json_content.has_dependency("react"):
+                project = ProjectData(
+                    name="example",
+                    path=path,
+                    dependencies=[package_json_content.get_dependency_list],
+                    source_folders=[path.parent],
+                )
+                yield project
 
         raise ReactNotFoundError()
