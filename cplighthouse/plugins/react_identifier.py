@@ -36,10 +36,10 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
             package_json_content = PackageJson.factory(path)
             if package_json_content.has_dependency("react"):
                 project = ProjectData(
-                    name="example",
+                    name=package_json_content.get_info()["name"],
                     path=path,
                     dependencies=package_json_content.get_dependency_list(),
-                    source_folders=[path.parent],
+                    source_folders=[path.parent / "src"],
                 )
                 yield project
 
