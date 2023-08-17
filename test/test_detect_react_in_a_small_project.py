@@ -114,3 +114,13 @@ def test_other_package_json_with_node_modules_should_not_detect_react(
     )
     # then
     assert not stack_list
+
+
+def test_react_package_json_should_detect_7_src_files_even_with_node_modules(
+    react_project_with_node_modules_fixture,
+    react_identifier,
+):
+    # when
+    [project] = react_identifier.identify_stack(react_project_with_node_modules_fixture)
+    # then
+    assert len(project.project_data.source_files) == 7

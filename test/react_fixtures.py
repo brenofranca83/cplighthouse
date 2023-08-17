@@ -79,8 +79,28 @@ def make_nested_react_project(folder_path):
     return create_project(folder_path, project_files)
 
 
+def make_node_modules(folder_path):
+    project_files = {
+        "node_modules/nested/package.json": simple_package_json_content,
+        "node_modules/nested/src/App.css": None,
+        "node_modules/nested/src/App.js": None,
+        "node_modules/nested/src/App.test.js": None,
+        "node_modules/nested/src/index.css": None,
+        "node_modules/nested/src/index.js": None,
+        "node_modules/nested/src/logo.svg": None,
+        "node_modules/nested/src/reportWebVitals.js": None,
+        "node_modules/nested/src/setupTests.js": None,
+    }
+    return create_project(folder_path, project_files)
+
+
 def make_2_react_projects_with_14_src_files(folder_path):
     folder = make_nested_react_project(folder_path)
+    return make_react_project_with_7_src_files(folder)
+
+
+def make_react_project_with_node_modules(folder_path):
+    folder = make_node_modules(folder_path)
     return make_react_project_with_7_src_files(folder)
 
 
