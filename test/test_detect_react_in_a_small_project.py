@@ -48,6 +48,21 @@ def test_react_package_json_should_detect_7_source_files(
     assert len(project.project_data.source_files) == 7
 
 
+def test_react_package_json_should_detect_26_source_files(
+    two_react_project_with_14_src_files_fixture,
+    react_identifier,
+):
+    # when
+    [project1, project2] = react_identifier.identify_stack(
+        two_react_project_with_14_src_files_fixture
+    )
+    # then
+    list1 = project1.project_data.source_files
+    list2 = project2.project_data.source_files
+    whole_list = list1 + list2
+    assert len(whole_list) == 14
+
+
 def test_other_package_json_should_not_detect_angular(
     other_framework_project_fixture,
     react_identifier,
