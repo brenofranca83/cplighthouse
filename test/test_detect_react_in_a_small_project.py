@@ -102,3 +102,15 @@ def test_other_package_json_should_not_detect_react(
     stack_list = react_identifier.identify_stack(other_framework_project_fixture)
     # then
     assert not stack_list
+
+
+def test_other_package_json_with_node_modules_should_not_detect_react(
+    other_framework_project_with_node_modules_fixture,
+    react_identifier,
+):
+    # when
+    stack_list = react_identifier.identify_stack(
+        other_framework_project_with_node_modules_fixture
+    )
+    # then
+    assert not stack_list
