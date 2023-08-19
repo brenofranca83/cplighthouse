@@ -32,6 +32,31 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
 
         return sources_absolute_path
 
+    @staticmethod
+    def sets_project_data(content: PackageJson, path: Path) -> ProjectData:
+        if content.workspaces:
+            sources_path = content.workspaces
+            source_folders = ReactIdentifierPlugin.sets_source_folders(
+                path, sources_path
+            )
+
+            project = ProjectData(
+                name=content.name,
+                path=path,
+                dependencies=content.get_dependency_list(),
+                source_folders=source_folders,
+            )
+
+        else:
+            project = ProjectData(
+                name=content.name,
+                path=path,
+                dependencies=content.get_dependency_list(),
+                source_folders=[path.parent / "src"],
+            )
+
+        return project
+
     def get_project_type(self) -> ProjectType:
         return ProjectType(
             name=self.NAME,
@@ -46,25 +71,9 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
         if path.name == self.PACKAGE_JSON:
             package_json_content = PackageJson.factory(path)
             if package_json_content.has_dependency("react"):
-                if package_json_content.workspaces:
-                    sources_path = package_json_content.workspaces
-                    source_folders = ReactIdentifierPlugin.sets_source_folders(
-                        path, sources_path
-                    )
-
-                    project = ProjectData(
-                        name=package_json_content.name,
-                        path=path,
-                        dependencies=package_json_content.get_dependency_list(),
-                        source_folders=source_folders,
-                    )
-                else:
-                    project = ProjectData(
-                        name=package_json_content.name,
-                        path=path,
-                        dependencies=package_json_content.get_dependency_list(),
-                        source_folders=[path.parent / "src"],
-                    )
+                project = ReactIdentifierPlugin.sets_project_data(
+                    package_json_content, path
+                )
                 yield project
 
         raise ReactNotFoundError()
