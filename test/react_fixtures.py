@@ -48,6 +48,48 @@ simple_package_json_content = r"""
 }
 """
 
+package_json_content_with_workspace = r"""
+{
+  "name": "react-project",
+  "version": "0.1.0",
+  "workspaces": ["packages/*"],
+  "private": true,
+  "dependencies": {
+    "@testing-library/jest-dom": "^5.17.0",
+    "@testing-library/react": "^13.4.0",
+    "@testing-library/user-event": "^13.5.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-scripts": "5.0.1",
+    "web-vitals": "^2.1.4"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  },
+  "eslintConfig": {
+    "extends": [
+      "react-app",
+      "react-app/jest"
+    ]
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  }
+}
+"""
+
 
 def make_react_project_with_7_src_files(folder_path):
     project_files = {
@@ -75,6 +117,21 @@ def make_nested_react_project(folder_path):
         "nested/src/logo.svg": None,
         "nested/src/reportWebVitals.js": None,
         "nested/src/setupTests.js": None,
+    }
+    return create_project(folder_path, project_files)
+
+
+def make_react_project_with_source_file_in_packages(folder_path):
+    project_files = {
+        "package.json": package_json_content_with_workspace,
+        "packages/App.css": None,
+        "packages/App.js": None,
+        "packages/App.test.js": None,
+        "packages/index.css": None,
+        "packages/index.js": None,
+        "packages/logo.svg": None,
+        "packages/reportWebVitals.js": None,
+        "packages/setupTests.js": None,
     }
     return create_project(folder_path, project_files)
 
