@@ -53,14 +53,14 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
                     )
 
                     project = ProjectData(
-                        name=package_json_content.get_info()["name"],
+                        name=package_json_content.name,
                         path=path,
                         dependencies=package_json_content.get_dependency_list(),
                         source_folders=source_folders,
                     )
                 else:
                     project = ProjectData(
-                        name=package_json_content.get_info()["name"],
+                        name=package_json_content.name,
                         path=path,
                         dependencies=package_json_content.get_dependency_list(),
                         source_folders=[path.parent / "src"],
