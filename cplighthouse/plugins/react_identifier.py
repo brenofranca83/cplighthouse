@@ -35,12 +35,25 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
         if path.name == self.PACKAGE_JSON:
             package_json_content = PackageJson.factory(path)
             if package_json_content.has_dependency("react"):
-                project = ProjectData(
-                    name=package_json_content.get_info()["name"],
-                    path=path,
-                    dependencies=package_json_content.get_dependency_list(),
-                    source_folders=[path.parent / "src"],
-                )
+                if package_json_content.workspaces:
+                    sources_path = package_json_content.workspaces
+                    for i, source_path in enumerate(sources_path):
+                        source_path = source_path.replace("*", "")
+                        sources_path[i] = path.parent / source_path
+
+                    project = ProjectData(
+                        name=package_json_content.get_info()["name"],
+                        path=path,
+                        dependencies=package_json_content.get_dependency_list(),
+                        source_folders=sources_path,
+                    )
+                else:
+                    project = ProjectData(
+                        name=package_json_content.get_info()["name"],
+                        path=path,
+                        dependencies=package_json_content.get_dependency_list(),
+                        source_folders=[path.parent / "src"],
+                    )
                 yield project
 
         raise ReactNotFoundError()

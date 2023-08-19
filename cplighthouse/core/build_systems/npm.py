@@ -1,7 +1,7 @@
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Set
+from typing import Dict, List, Optional, Set
 
 from cplighthouse.core.stack_identifiers import BuildInfoProvider, Dependency
 
@@ -25,6 +25,7 @@ class PackageJson(BuildInfoProvider):
     eslintConfig: dict = field(default_factory=dict)  # noqa
     resolutions: dict = field(default_factory=dict)
     browserslist: dict = field(default_factory=dict)  # noqa
+    workspaces: Optional[List[str]] = None
 
     def __post_init__(self):
         self.dependencies = dependency_set_factory(self.dependencies)
