@@ -21,6 +21,17 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
     PACKAGE_JSON = "package.json"
     EXTENSIONS = ["js", "ts", "tsx", "jsx", "css"]
 
+    @staticmethod
+    def sets_source_folders(
+        package_json_path: Path, sources_relative_path: list[str]
+    ) -> list:
+        sources_absolute_path = []
+        for tuple_source_path in enumerate(sources_relative_path):
+            source_path = tuple_source_path[1].replace("*", "")
+            sources_absolute_path.append(package_json_path.parent / source_path)
+
+        return sources_absolute_path
+
     def get_project_type(self) -> ProjectType:
         return ProjectType(
             name=self.NAME,
@@ -37,15 +48,15 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
             if package_json_content.has_dependency("react"):
                 if package_json_content.workspaces:
                     sources_path = package_json_content.workspaces
-                    for i, source_path in enumerate(sources_path):
-                        source_path = source_path.replace("*", "")
-                        sources_path[i] = path.parent / source_path
+                    source_folders = ReactIdentifierPlugin.sets_source_folders(
+                        path, sources_path
+                    )
 
                     project = ProjectData(
                         name=package_json_content.get_info()["name"],
                         path=path,
                         dependencies=package_json_content.get_dependency_list(),
-                        source_folders=sources_path,
+                        source_folders=source_folders,
                     )
                 else:
                     project = ProjectData(
