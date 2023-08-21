@@ -136,3 +136,14 @@ def test_react_package_json_with_workspace_should_detect_7_source_files(
     )
     # then
     assert len(project.project_data.source_files) == 7
+
+
+def test_react_package_json_with_source_files_in_the_root_path_should_detect_7_source_files(
+    react_project_with_source_files_in_the_root_path, react_identifier
+):
+    # when
+    [project] = react_identifier.identify_stack(
+        react_project_with_source_files_in_the_root_path
+    )
+    # then
+    assert len(project.project_data.source_files) == 7

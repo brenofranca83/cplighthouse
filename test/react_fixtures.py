@@ -136,6 +136,21 @@ def make_react_project_with_source_file_in_packages(folder_path):
     return create_project(folder_path, project_files)
 
 
+def make_react_project_with_source_files_in_the_root_path(folder_path):
+    project_files = {
+        "package.json": simple_package_json_content,
+        "App.css": None,
+        "App.js": None,
+        "App.test.js": None,
+        "index.css": None,
+        "index.js": None,
+        "logo.svg": None,
+        "reportWebVitals.js": None,
+        "setupTests.js": None,
+    }
+    return create_project(folder_path, project_files)
+
+
 def make_node_modules(folder_path):
     project_files = {
         "node_modules/nested/package.json": simple_package_json_content,

@@ -43,6 +43,7 @@ from .react_fixtures import (
     make_react_project_with_7_src_files,
     make_react_project_with_node_modules,
     make_react_project_with_source_file_in_packages,
+    make_react_project_with_source_files_in_the_root_path,
     make_web_vitals_dependency,
 )
 
@@ -148,6 +149,14 @@ def react_project_with_node_modules_fixture(data_folder_fixture):
 @pytest.fixture
 def react_project_with_source_files_in_packages(data_folder_fixture):
     project_path = make_react_project_with_source_file_in_packages(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def react_project_with_source_files_in_the_root_path(data_folder_fixture):
+    project_path = make_react_project_with_source_files_in_the_root_path(
+        data_folder_fixture
+    )
     yield project_path
 
 
