@@ -126,13 +126,13 @@ def test_react_package_json_should_detect_7_src_files_even_with_node_modules(
     assert len(project.project_data.source_files) == 7
 
 
-def test_react_package_json_with_workspace_should_return_1_stack(
+def test_react_package_json_with_workspace_should_detect_7_source_files(
     react_project_with_source_files_in_packages,
     react_identifier,
 ):
     # when
-    stack_list = react_identifier.identify_stack(
+    [project] = react_identifier.identify_stack(
         react_project_with_source_files_in_packages
     )
     # then
-    assert len(stack_list) == 1
+    assert len(project.project_data.source_files) == 7
