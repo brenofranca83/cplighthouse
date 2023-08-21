@@ -25,10 +25,10 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
     def sets_source_folders(
         package_json_path: Path, sources_relative_path: list[str]
     ) -> list:
-        sources_absolute_path = []
-        for tuple_source_path in enumerate(sources_relative_path):
-            source_path = tuple_source_path[1].replace("*", "")
-            sources_absolute_path.append(package_json_path.parent / source_path)
+        sources_absolute_path = [
+            package_json_path.parent / source_path.replace("*", "")
+            for source_path in sources_relative_path
+        ]
 
         return sources_absolute_path
 
