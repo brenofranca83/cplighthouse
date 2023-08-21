@@ -34,34 +34,23 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
 
     @staticmethod
     def sets_project_data(content: PackageJson, path: Path) -> ProjectData:
+        source_folders = [path.parent]
+
         if content.workspaces:
             sources_path = content.workspaces
             source_folders = ReactIdentifierPlugin.sets_source_folders(
                 path, sources_path
             )
 
-            project = ProjectData(
-                name=content.name,
-                path=path,
-                dependencies=content.get_dependency_list(),
-                source_folders=source_folders,
-            )
-
         elif (path.parent / "src").exists():
-            project = ProjectData(
-                name=content.name,
-                path=path,
-                dependencies=content.get_dependency_list(),
-                source_folders=[path.parent / "src"],
-            )
+            source_folders = ((path.parent / "src"),)
 
-        else:
-            project = ProjectData(
-                name=content.name,
-                path=path,
-                dependencies=content.get_dependency_list(),
-                source_folders=[path.parent],
-            )
+        project = ProjectData(
+            name=content.name,
+            path=path,
+            dependencies=content.get_dependency_list(),
+            source_folders=source_folders,
+        )
 
         return project
 
