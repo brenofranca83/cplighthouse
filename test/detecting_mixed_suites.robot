@@ -24,3 +24,10 @@ Test Detect no evidence of angular in an aspnet root folder
     Given There is a simple "aspnet" project in "root" folder
     When The user runs Stack Identification
     Then The folder should have "0" "angular" project
+
+Test Detect evidence of react and angular in root folder
+    Given There is a simple "angular" project in "root/subfolder1" folder
+    And There is a simple "react" project in "root/subfolder2" folder
+    When The user runs Stack Identification
+    Then The folder should have "1" "angular" project
+    And The folder should have "1" "react" project

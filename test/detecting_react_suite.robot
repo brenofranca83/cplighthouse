@@ -10,13 +10,13 @@ Test Detect evidence of react in root folder
     When The user runs Stack Identification
     Then The folder should have "1" "react" project
 
-Test Detect evidence of 1 react project in root folder and 1 in subolder
+Test Detect evidence of 1 react project in root folder and 1 in subfolder
     Given There is a simple "react" project in "root" folder
     And There is a simple "react" project in "root/subfolder" folder
     When The user runs Stack Identification
     Then The folder should have "2" "react" projects
 
-Test Detect evidence of 1 react project in root folder and 2 in different subolders
+Test Detect evidence of 1 react project in root folder and 2 in different subfolders
     Given There is a simple "react" project in "root" folder
     And There is a simple "react" project in "root/subfolder01" folder
     And There is a simple "react" project in "root/subfolder02" folder
