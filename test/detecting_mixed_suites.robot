@@ -31,3 +31,11 @@ Test Detect evidence of react and angular in root folder
     When The user runs Stack Identification
     Then The folder should have "1" "angular" project
     And The folder should have "1" "react" project
+
+Test Detect evidence of 1 angular project in root folder and 2 react in subolder
+    Given There is a simple "angular" project in "root" folder
+    And There is a simple "react" project in "root/subfolder01" folder
+    And There is a simple "react" project in "root/subfolder02" folder
+    When The user runs Stack Identification
+    Then The folder should have "1" "angular" projects
+    And The folder should have "2" "react" projects
