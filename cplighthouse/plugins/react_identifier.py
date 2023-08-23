@@ -43,7 +43,7 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
             )
 
         elif (path.parent / "src").exists():
-            source_folders = ((path.parent / "src"),)
+            source_folders = [path.parent / "src"]
 
         project = ProjectData(
             name=content.name,
