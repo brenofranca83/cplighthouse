@@ -77,9 +77,7 @@ def extract_repo_name_from_url(repo_url):
 def execute_git_clone(repo_url, clone_path):
     command = ["git", "clone", repo_url, clone_path]
     try:
-        subprocess.run(
-            command, capture_output=True, text=True, check=True, timeout=True
-        )
+        subprocess.run(command, capture_output=True, text=True, check=True)
 
     except FileNotFoundError as exc:
         exc_str = str(exc)
