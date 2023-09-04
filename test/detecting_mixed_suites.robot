@@ -44,3 +44,8 @@ Test Detect no evidence of angular in an react root folder
     Given There is a simple "react" project in "root" folder
     When The user runs Stack Identification
     Then The folder should have "0" "angular" project
+
+Test Detect no evidence of react in an angular root folder
+    Given There is a simple "angular" project in "root" folder
+    When The user runs Stack Identification
+    Then The folder should have "0" "react" project
