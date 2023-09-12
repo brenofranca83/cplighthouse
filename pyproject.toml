@@ -12,6 +12,7 @@ cplighthouse = "cplighthouse.cli:app"
 python = "^3.11"
 rich = "^13.3"
 typer = "^0.9"
+fastjsonschema = "^2.19.0"
 
 [tool.poetry.group.dev.dependencies]
 black = "^23.3.0"
