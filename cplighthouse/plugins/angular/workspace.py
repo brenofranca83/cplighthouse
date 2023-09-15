@@ -4,7 +4,6 @@ from pathlib import Path
 from typing import List
 
 from cplighthouse.core.build_systems.npm import PackageJson
-from cplighthouse.core.exceptions import StackNotFoundException
 from cplighthouse.core.stack_identifiers import BuildInfoProvider
 
 
@@ -52,14 +51,10 @@ class AngularWorkspace(BuildInfoProvider):
         return angular_workspace_dict
 
 
-class AngularNotFoundException(StackNotFoundException):
-    pass
-
-
 class AngularPackageJson(PackageJson):
     @classmethod
-    def factory(cls, path: Path) -> PackageJson:
+    def factory(cls, path: Path) -> PackageJson | None:
         package_json = super().factory(path)
         if package_json.has_dependency("angular"):
             return package_json
-        raise AngularNotFoundException()
+        return None
