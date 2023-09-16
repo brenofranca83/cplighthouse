@@ -49,7 +49,7 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
         project = ProjectData(
             name=content.name,
             path=path,
-            dependencies=content.get_dependency_list(),
+            dependencies=content.all_dependencies_list,
             source_folders=source_folders,
         )
 
