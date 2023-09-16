@@ -82,7 +82,7 @@ class PackageJson(BuildInfoProvider):
 
     def __getattr__(self, item):
         """This method will try to get unknown attributes from the json dict."""
-        return self._package_json_dict[item]
+        return self._package_json_dict.get(item)
 
     def has_dependency(self, name: str) -> bool:
         for dependency in self.all_dependency_names_set:
