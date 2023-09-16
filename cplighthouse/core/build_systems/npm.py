@@ -40,8 +40,8 @@ class PackageJson(BuildInfoProvider):
     def __init__(self, file: Path, package_json: dict):
         self._assert_package_json(package_json)
         self._package_json_dict = package_json
-        self.name = self._get_project_name()
         self.path = file
+        self.name = self._get_project_name()
         self._initiate_dependencies()
 
     def _assert_package_json(self, package_json_dict):
