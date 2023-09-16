@@ -2,17 +2,12 @@ from pathlib import Path
 from typing import Generator
 
 from cplighthouse.core.build_systems.npm import PackageJson
-from cplighthouse.core.exceptions import StackNotFoundException
 from cplighthouse.core.stack_identifiers import (
     BuildInfoProvider,
     ProjectData,
     ProjectType,
     SimpleFilesAndFoldersIdentifierPlugin,
 )
-
-
-class ReactNotFoundException(StackNotFoundException):
-    pass
 
 
 class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
@@ -73,5 +68,3 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
                     package_json_content, path
                 )
                 yield project
-
-        raise ReactNotFoundException()
