@@ -55,6 +55,6 @@ class AngularPackageJson(PackageJson):
     @classmethod
     def factory(cls, path: Path) -> PackageJson | None:
         package_json = super().factory(path)
-        if package_json.has_dependency("angular"):
+        if package_json is not None and package_json.has_dependency("angular"):
             return package_json
         return None

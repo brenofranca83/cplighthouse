@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from typing import Set
+from typing import Set, Union
 
 import fastjsonschema
 
@@ -18,11 +18,24 @@ validate_package_json_function = fastjsonschema.compile(package_json_schema)
 
 class PackageJson(BuildInfoProvider):
     @classmethod
-    def factory(cls, path: Path) -> "PackageJson":
-        with path.open(encoding="UTF-8") as file:
-            package_json_dict = json.load(file)
-        package_json = cls(path, package_json_dict)
-        return package_json
+    def factory(cls, path: Path) -> Union["PackageJson", None]:
+        try:
+            package_json_dict = cls.loads_package_json_or_raises_exception(path)
+            package_json = cls(path, package_json_dict)
+            return package_json
+        except InvalidPackageJsonException:
+            return None
+
+    @classmethod
+    def loads_package_json_or_raises_exception(cls, path):
+        try:
+            with path.open(encoding="UTF-8") as file:
+                package_json_dict = json.load(file)
+            return package_json_dict
+        except json.JSONDecodeError as error:
+            raise InvalidPackageJsonException(
+                "The package.json file is not a valid json file"
+            ) from error
 
     def __init__(self, file: Path, package_json: dict):
         self._assert_package_json(package_json)
