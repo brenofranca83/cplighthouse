@@ -166,6 +166,7 @@ $ {{ commands.run }} plugins
 <span style="color: cyan;">IdentifierPlugin</span>           <span style="color: magenta;">AngularIdentifierPlugin</span>   <span style="color: green;">Identifies Angular</span>
 <span style="color: cyan;">IdentifierPlugin</span>           <span style="color: magenta;">ASPNetIdentifierPlugin</span>    <span style="color: green;">Identifies ASPNet</span>
 <span style="color: cyan;">IdentifierPlugin</span>           <span style="color: magenta;">JavaIdentifierPlugin</span>      <span style="color: green;">Identifies Java</span>
+<span style="color: cyan;">IdentifierPlugin</span>           <span style="color: magenta;">ReactIdentifierPlugin</span>     <span style="color: green;">Identifies React</span>
 ```
 </div>
 
