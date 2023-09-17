@@ -61,10 +61,7 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
     def load_metadata_object(
         self, path: Path
     ) -> Generator[BuildInfoProvider, None, None]:
-        if path.name == self.PACKAGE_JSON:
-            package_json_content = PackageJson.factory(path)
-            if package_json_content.has_dependency("react"):
-                project = ReactIdentifierPlugin.sets_project_data(
-                    package_json_content, path
-                )
-                yield project
+        package_json = PackageJson.factory(path)
+        if package_json is not None and package_json.has_dependency("react"):
+            project = ReactIdentifierPlugin.sets_project_data(package_json, path)
+            yield project
