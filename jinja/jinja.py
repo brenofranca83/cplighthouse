@@ -2,8 +2,8 @@ import json
 
 from jinja2 import Environment, FileSystemLoader
 
-with open("data.json", "r", encoding="utf-8") as arquivo:
-    dados = json.load(arquivo)
+with open("data.json", "r", encoding="utf-8") as file:
+    dados = json.load(file)
 
 loader = FileSystemLoader("jinja/templates")
 env = Environment(loader=loader)
@@ -12,17 +12,17 @@ template = env.get_template("homepage.html")
 
 with open("jinja/output/index.html", "w", encoding="utf-8") as file:
     render = template.render(
-        titulo="Relatório",
+        title="Report",
     )
     file.write(render)
 
-    for chave in dados:
-        render = template.render(nome=chave)
+    for title_json in dados:
+        render = template.render(name=title_json)
         file.write(render)
-        texto = dados[chave]
+        text = dados[title_json]
 
-        for textos in texto:
-            for key in textos:
-                lista = textos[key]
-                render = template.render(chave=key, texto=lista)
+        for texts in text:
+            for key in texts:
+                data_list = texts[key]
+                render = template.render(key=key, text=data_list)
                 file.write(render)
