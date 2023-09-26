@@ -1,20 +1,26 @@
+import json
+
 from jinja2 import Environment, FileSystemLoader
+
+with open("data.json", "r", encoding="utf-8") as arquivo:
+    dados = json.load(arquivo)
 
 loader = FileSystemLoader("jinja/templates")
 env = Environment(loader=loader)
 template = env.get_template("homepage.html")
 
-dependencias = [["reat", "1.8"], ["aspnet", "4.2"], ["angular", "3.0"]]
 
 with open("jinja/output/index.html", "w", encoding="utf-8") as file:
-    file.write("Dependencias:\n")
+    render = template.render(
+        titulo="Relatório",
+    )
+    file.write(render)
 
-    for dependencia in dependencias:
-        render = template.render(
-            titulo="teste com o jinja",
-            cor_fundo="#000",
-            cor_texto="#FFF",
-            nome=dependencia[0],
-            versao=dependencia[1],
-        )
-        file.write(render)
+    for chave in dados:
+        texto = dados[chave]
+
+        for textos in texto:
+            for key in textos:
+                lista = textos[key]
+                render = template.render(chave=key, texto=lista)
+                file.write(render)
