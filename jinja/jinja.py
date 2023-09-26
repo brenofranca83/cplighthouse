@@ -17,6 +17,8 @@ with open("jinja/output/index.html", "w", encoding="utf-8") as file:
     file.write(render)
 
     for chave in dados:
+        render = template.render(nome=chave)
+        file.write(render)
         texto = dados[chave]
 
         for textos in texto:
