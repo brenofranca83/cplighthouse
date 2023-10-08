@@ -112,7 +112,7 @@
 							<tr>
 								<td class="title">
 									<img
-										src="logo.png"
+										src="cplighthouse/docs/assets/logo.png"
 										style="width: 100%; max-width: 300px"
 									/>
 								</td>
@@ -143,15 +143,34 @@
 					<td>java >=8</td>
 				</tr>
 
-				{% for i in range(4) %}
+				{% for i in range(5) %}
+					{% if subtitle_list[i] == "dependencies" %}
+						<tr class="heading">
+							<td>{{ subtitle_list[i] }}</td>
+						</tr>
 
-					<tr class="heading">
-						<td>{{ subtitle_list[i] | capitalize}}</td>
-					</tr>
+						<tr>
+							<td> <b>Name</b></td>
+							<td><b>Version</b></td>
+						</tr>
 
-					<tr >
-						<td>{{ text_list[i] | capitalize }}</td>
-					</tr>
+						{% for dependency in dependency_list %}
+							<tr>
+                            {% for key in dependency %}
+								<td>{{ dependency[key] }}</td>
+							{% endfor %}
+							</tr>
+						{% endfor %}
+
+					{% else %}
+						<tr class="heading">
+							<td>{{ subtitle_list[i] | capitalize}}</td>
+						</tr>
+
+						<tr >
+							<td>{{ text_list[i] | capitalize }}</td>
+						</tr>
+					{% endif %}
 				{% endfor %}
 
 			</table>

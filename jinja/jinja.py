@@ -5,6 +5,7 @@ from jinja2 import Environment, FileSystemLoader
 section_list = []
 text_list = []
 
+
 with open("data.json", "r", encoding="utf-8") as file:
     dados = json.load(file)
 
@@ -21,17 +22,18 @@ with open("jinja/output/index.html", "w", encoding="utf-8") as file:
         for data_dict in text:
             for section in data_dict:
                 if "dependencies" in section:
-                    dependencies = data_dict[section]
+                    dependency_list = data_dict[section]
                     section_list.append(section)
-
-                    for name_version in dependencies:
-                        text_list.append(name_version)
+                    text_list.append(0)
                 else:
                     data_list = data_dict[section]
                     section_list.append(section)
                     text_list.append(data_list)
 
     render = template.render(
-        name=name_stack, subtitle_list=section_list, text_list=text_list
+        name=name_stack,
+        subtitle_list=section_list,
+        text_list=text_list,
+        dependency_list=dependency_list,
     )
     file.write(render)
