@@ -143,66 +143,17 @@
 					<td>java >=8</td>
 				</tr>
 
-				<tr class="heading">
-					<td>Name</td>
-				</tr>
+				{% for i in range(4) %}
 
-				<tr class="Name" >
-					<td>com.example.demo</td>
-				</tr>
+					<tr class="heading">
+						<td>{{ subtitle_list[i] | capitalize}}</td>
+					</tr>
 
-				<tr class="heading">
-					<td>Path</td>
-				</tr>
+					<tr >
+						<td>{{ text_list[i] | capitalize }}</td>
+					</tr>
+				{% endfor %}
 
-				<tr class="Path">
-					<td>/tmp/pytest-of-pedro/pytest-0/test_identify_stack_command_fr2/empty_folder/pom.xml</td>
-				</tr>
-
-				<tr class="heading">
-					<td>Dependencies</td>
-				</tr>
-
-				<tr class="Dependencies">
-					<td> <b>Name</b></td>
-					<td><b>Version</b></td>
-				</tr>
-
-				<tr class="Dependencies">
-					<td>org.springframework.boot.spring-boot-starter-web</td>
-					<td>""</td>
-				</tr>
-
-				<tr class="Dependencies">
-					<td>org.projectlombok.lombok</td>
-					<td>""</td>
-				</tr>
-
-				<tr class="Dependencies">
-					<td>org.springframework.boot.spring-boot-starter-test</td>
-					<td>""</td>
-				</tr>
-
-				<tr class="Dependencies">
-					<td>junit.junit</td>
-					<td>4.12</td>
-				</tr>
-
-				<tr class="heading">
-					<td>Source folders</td>
-				</tr>
-
-				<tr class="Source folders">
-					<td>/tmp/pytest-of-pedro/pytest-0/test_identify_stack_command_fr2/empty_folder</td>
-				</tr>
-
-				<tr class="heading">
-					<td>Source files</td>
-				</tr>
-
-				<tr class="Source files">
-					<td>/tmp/pytest-of-pedro/pytest-0/test_identify_stack_command_fr2/empty_folder/src/com/example/HelloWorld.java</td>
-				</tr>
 			</table>
 		</div>
 	</body>
