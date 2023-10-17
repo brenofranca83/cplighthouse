@@ -11,7 +11,7 @@ with open("data.json", "r", encoding="utf-8") as file:
 
 loader = FileSystemLoader("jinja/templates")
 env = Environment(loader=loader)
-template = env.get_template("invoice.html")
+template = env.get_template("homepage.html")
 
 with open("jinja/output/index.html", "w", encoding="utf-8") as file:
     for title_json in dados:
