@@ -144,6 +144,33 @@ $ {{commands.identify}} {{example_folder}} --git-url https://gitlab.com/author/p
 ```
 </div>
 
+#### Html-report parameter
+The `identify-stack` command has a parameter called `html-report`, this command generates an HTML report about what the tool obtained when running the `{{commands.identify}}` command.
+
+In the following image, a report was generated for the example used in the data.json in the section `Identifying a Technology Stack`.
+
+![Html report](assets/html_report_example.png)
+
+Explaining the sections:
+
+`File name`:
+    File name is the programming language used and its version.
+
+`Name`:
+    The file name.
+
+`Path`:
+    The path to the file that contains the project definition.
+
+`Dependencies`:
+    The dependencies of the project.
+
+`Source folders`:
+    The root source folders of the project.
+
+`Source files`:
+    The source files of the project.
+
 ### Checking the cli version
 
 You can check the version of the cli by running the following command:
