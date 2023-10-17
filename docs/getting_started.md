@@ -153,8 +153,8 @@ In the following image, a report was generated for the example used in the data.
 
 Explaining the sections:
 
-`File name`:
-    File name is the programming language used and its version.
+`Programming Language`:
+    Programming Language is the language used and its version.
 
 `Name`:
     The file name.
