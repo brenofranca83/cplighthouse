@@ -157,7 +157,11 @@
 						{% for dependency in dependency_list %}
 							<tr>
                             {% for key in dependency %}
-								<td>{{ dependency[key] }}</td>
+								{% if key in "version" and not dependency[key] %}
+									<td>empty</td>
+								{% else %}
+									<td>{{ dependency[key] }}</td>
+								{% endif %}
 							{% endfor %}
 							</tr>
 						{% endfor %}
