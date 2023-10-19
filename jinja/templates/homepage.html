@@ -166,6 +166,16 @@
 							</tr>
 						{% endfor %}
 
+					{% elif "source_" in section %}
+						<tr class="heading">
+							<td>{{ section }}</td>
+						</tr>
+
+						{% for folder in data_dict[section] %}
+							<tr >
+								<td>{{ folder | capitalize }}</td>
+							</tr>
+						{% endfor %}
 					{% else %}
 						<tr class="heading">
 							<td>{{ section | capitalize}}</td>
