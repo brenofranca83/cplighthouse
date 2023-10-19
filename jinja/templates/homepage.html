@@ -143,10 +143,10 @@
 					<td>{{ name }}</td>
 				</tr>
 
-				{% for i in range(5) %}
-					{% if subtitle_list[i] == "dependencies" %}
+				{% for section in data_dict %}
+					{% if "dependencies" in section %}
 						<tr class="heading">
-							<td>{{ subtitle_list[i] }}</td>
+							<td>{{ section }}</td>
 						</tr>
 
 						<tr>
@@ -164,11 +164,11 @@
 
 					{% else %}
 						<tr class="heading">
-							<td>{{ subtitle_list[i] | capitalize}}</td>
+							<td>{{ section | capitalize}}</td>
 						</tr>
 
 						<tr >
-							<td>{{ text_list[i] | capitalize }}</td>
+							<td>{{ data_dict[section] | capitalize }}</td>
 						</tr>
 					{% endif %}
 				{% endfor %}

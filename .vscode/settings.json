@@ -1,6 +1,7 @@
 {
     "cSpell.words": [
-        "cplighthouse"
+        "cplighthouse",
+        "Sparksuite"
     ],
     "python.testing.pytestArgs": [
         "test"
