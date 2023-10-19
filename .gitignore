@@ -182,3 +182,6 @@ data.json
 #vscode workspace
 .vscode/
 # End of https://www.toptal.com/developers/gitignore/api/python,robotframework
+
+#html report
+jinja/output/
