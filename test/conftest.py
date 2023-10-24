@@ -46,6 +46,7 @@ from .react_fixtures import (
     make_react_project_with_source_files_in_the_root_path,
     make_web_vitals_dependency,
 )
+from .test_jinja.jinja_fixtures import make_data_json
 
 
 @pytest.fixture
@@ -243,6 +244,12 @@ def project_builder(data_folder_fixture):
 @pytest.fixture
 def java_project_fixture(data_folder_fixture):
     project_path = make_maven_project(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def jinja_data_json_fixture(data_folder_fixture):
+    project_path = make_data_json(data_folder_fixture)
     yield project_path
 
 
