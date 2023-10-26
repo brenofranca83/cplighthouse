@@ -53,10 +53,72 @@ data_json_with_1_project = r"""
 }
 """
 
+data_json_with_2_project = r"""
+{
+    "java >=8": [
+        {
+            "name": "fanout-fanin",
+            "path": "../projetos/java-design-patterns/fanout-fanin/pom.xml",
+            "dependencies": [
+                {
+                    "name": "org.junit.jupiter.junit-jupiter-engine",
+                    "version": ""
+                }
+            ],
+            "source_folders": [
+                "../projetos/java-design-patterns/fanout-fanin"
+            ],
+            "source_files": [
+                "../projetos/java-design-patterns/fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/FanOutFanIn.java",
+                "../projetos/java-design-patterns/fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/Consumer.java",
+                "../projetos/java-design-patterns/fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/SquareNumberRequest.java",
+                "../projetos/java-design-patterns/fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/App.java",
+                "../projetos/java-design-patterns/fanout-fanin/src/test/java/com/iluwatar/fanout/fanin/AppTest.java",
+                "../projetos/java-design-patterns/fanout-fanin/src/test/java/com/iluwatar/fanout/fanin/SquareNumberRequestTest.java",
+                "../projetos/java-design-patterns/fanout-fanin/src/test/java/com/iluwatar/fanout/fanin/FanOutFanInTest.java"
+            ]
+        },
+        {
+            "name": "circuit-breaker",
+            "path": "../projetos/java-design-patterns/circuit-breaker/pom.xml",
+            "dependencies": [
+                {
+                    "name": "org.junit.jupiter.junit-jupiter-engine",
+                    "version": ""
+                }
+            ],
+            "source_folders": [
+                "../projetos/java-design-patterns/circuit-breaker"
+            ],
+            "source_files": [
+                "../projetos/java-design-patterns/circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/MonitoringService.java",
+                "../projetos/java-design-patterns/circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/DefaultCircuitBreaker.java",
+                "../projetos/java-design-patterns/circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/QuickRemoteService.java",
+                "../projetos/java-design-patterns/circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/App.java",
+                "../projetos/java-design-patterns/circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/CircuitBreaker.java",
+                "../projetos/java-design-patterns/circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/RemoteService.java",
+                "../projetos/java-design-patterns/circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/RemoteServiceException.java",
+                "../projetos/java-design-patterns/circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/State.java",
+                "../projetos/java-design-patterns/circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/DelayedRemoteService.java",
+                "../projetos/java-design-patterns/circuit-breaker/src/test/java/com/iluwatar/circuitbreaker/DelayedRemoteServiceTest.java",
+                "../projetos/java-design-patterns/circuit-breaker/src/test/java/com/iluwatar/circuitbreaker/AppTest.java",
+                "../projetos/java-design-patterns/circuit-breaker/src/test/java/com/iluwatar/circuitbreaker/MonitoringServiceTest.java",
+                "../projetos/java-design-patterns/circuit-breaker/src/test/java/com/iluwatar/circuitbreaker/DefaultCircuitBreakerTest.java"
+            ]
+        }
+    ]
+}
+"""
 
-def make_data_json(folder_path):
+
+def make_data_json_with_1_project(folder_path):
     project_files = {
         "data.json": data_json_with_1_project,
         "output.html": None,
     }
+    return create_project(folder_path, project_files)
+
+
+def make_data_json_with_2_projects(folder_path):
+    project_files = {"data.json": data_json_with_2_project, "output.html": None}
     return create_project(folder_path, project_files)
