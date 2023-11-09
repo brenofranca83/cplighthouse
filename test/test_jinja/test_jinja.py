@@ -3,14 +3,18 @@ from pathlib import Path
 from cplighthouse.jinja.jinja import creating_template
 
 
-def remove_whitespace(text):
-    return "".join(text.split())
+def cleaned_html(html):
+    # Remova espaços em branco e identação dos HTMLs
+    cleaned_html = "".join(html.split())
+
+    # Compare os HTMLs limpos
+    return cleaned_html
 
 
-def test_template_with_1_project(jinja_data_json_fixture):
+def test_template_with_1_project(jinja_data_json_with_1_project_fixture):
     # Given
-    path_data_json = jinja_data_json_fixture / "data.json"
-    path_file_to_write = jinja_data_json_fixture / "output.html"
+    path_data_json = jinja_data_json_with_1_project_fixture / "data.json"
+    path_file_to_write = jinja_data_json_with_1_project_fixture / "output.html"
     path_file_to_write_expected = Path(
         "./test/test_jinja/template_of_tests/expected_1_project.html"
     )
@@ -24,8 +28,8 @@ def test_template_with_1_project(jinja_data_json_fixture):
         content1 = f1.read()
         content2 = f2.read()
 
-    content1_without_formatting = remove_whitespace(content1)
-    content2_without_formatting = remove_whitespace(content2)
+    content1_without_formatting = cleaned_html(content1)
+    content2_without_formatting = cleaned_html(content2)
 
     # When
     assert content1_without_formatting == content2_without_formatting
@@ -48,8 +52,8 @@ def test_template_with_nested_projects(jinja_data_json_with_nested_projects_fixt
         content1 = f1.read()
         content2 = f2.read()
 
-    content1_without_formatting = remove_whitespace(content1)
-    content2_without_formatting = remove_whitespace(content2)
+    content1_without_formatting = cleaned_html(content1)
+    content2_without_formatting = cleaned_html(content2)
 
     # When
     assert content1_without_formatting == content2_without_formatting
