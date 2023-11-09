@@ -58,5 +58,8 @@ def simplify_path(path_str: str):
     if len(path_str) >= 89:
         path_str_strip = path_str.split("/")
         if len(path_str_strip) > 4:
-            path_str = f"{path_str_strip[0]}/{path_str_strip[1]}/.../{path_str_strip[-2]}/{path_str_strip[-1]}"
+            path_str = (
+                f"{path_str_strip[0]}/{path_str_strip[1]}/.../"
+                f"{path_str_strip[-2]}/{path_str_strip[-1]}"
+            )
     return path_str
