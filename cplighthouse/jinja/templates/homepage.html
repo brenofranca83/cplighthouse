@@ -172,7 +172,7 @@
 									</tr>
 								{% endfor %}
 
-							{% elif "source_" in section %}
+							{% elif ("source_folders" == section) or ("source_files" == section) %}
 								<tr class="heading">
 									<td>{{ section | capitalize }}</td>
 									<td></td>
