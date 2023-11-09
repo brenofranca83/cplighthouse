@@ -50,6 +50,7 @@ from .test_jinja.jinja_fixtures import (
     make_data_json_with_1_project,
     make_data_json_with_2_projects,
     make_data_json_with_2_stacks,
+    make_data_json_with_2_stacks_and_nested_projects,
 )
 
 
@@ -266,6 +267,12 @@ def jinja_data_json_with_nested_projects_fixture(data_folder_fixture):
 @pytest.fixture
 def jinja_data_json_with_2_stacks_project_fixture(data_folder_fixture):
     project_path = make_data_json_with_2_stacks(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def jinja_data_json_with_2_stacks_and_projects_fixture(data_folder_fixture):
+    project_path = make_data_json_with_2_stacks_and_nested_projects(data_folder_fixture)
     yield project_path
 
 
