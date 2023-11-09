@@ -135,70 +135,73 @@
 					</td>
 				</tr>
 
-				<tr class="heading">
-					<td style="color: purple">Programming language </td>
-					<td></td>
-				</tr>
+				{% for stack in stack_list %}
 
-				<tr class="details">
-					<td>{{ name }}</td>
-				</tr>
+					<tr class="heading">
+						<td style="color: purple">Programming language </td>
+						<td></td>
+					</tr>
 
-				{% for project in projects_list %}
+					<tr class="details">
+						<td>{{ stack }}</td>
+					</tr>
 
-					{% for section in project %}
-						{% if "dependencies" == section %}
-							<tr class="heading">
-								<td>{{ section | capitalize}}</td>
-								<td></td>
-							</tr>
+					{% for project in stack_list[stack] %}
 
-							<tr>
-								<td> <b>Name</b></td>
-								<td><b>Version</b></td>
-							</tr>
+						{% for section in project %}
+							{% if "dependencies" == section %}
+								<tr class="heading">
+									<td>{{ section | capitalize}}</td>
+									<td></td>
+								</tr>
 
-							{% for dependency in project[section] %}
 								<tr>
-								{% for key in dependency %}
-									{% if key == "version" and not dependency[key] %}
-										<td>empty</td>
-									{% else %}
-										<td>{{ dependency[key] }}</td>
-									{% endif %}
+									<td> <b>Name</b></td>
+									<td><b>Version</b></td>
+								</tr>
+
+								{% for dependency in project[section] %}
+									<tr>
+									{% for key in dependency %}
+										{% if key == "version" and not dependency[key] %}
+											<td>empty</td>
+										{% else %}
+											<td>{{ dependency[key] }}</td>
+										{% endif %}
+									{% endfor %}
+									</tr>
 								{% endfor %}
+
+							{% elif "source_" in section %}
+								<tr class="heading">
+									<td>{{ section | capitalize }}</td>
+									<td></td>
 								</tr>
-							{% endfor %}
 
-						{% elif "source_" in section %}
-							<tr class="heading">
-								<td>{{ section | capitalize }}</td>
-								<td></td>
-							</tr>
+								{% for folder in project[section] %}
+									<tr >
+										<td>{{ folder | path_treatment}}</td>
+									</tr>
+								{% endfor %}
 
-							{% for folder in project[section] %}
-								<tr >
-									<td>{{ folder | path_treatment}}</td>
+							{% elif "name" == section %}
+
+								<tr class="heading">
+									<td style="color: blue">{{ section | capitalize}}</td>
+									<td></td>
 								</tr>
-							{% endfor %}
+									<td>{{ project[section] }}</td>
+								</tr>
 
-						{% elif "name" in section %}
-
-							<tr class="heading">
-								<td style="color: blue">{{ section | capitalize}}</td>
-								<td></td>
-							</tr>
-								<td>{{ project[section] }}</td>
-							</tr>
-
-						{% else %}
-							<tr class="heading">
-								<td>{{ section | capitalize}}</td>
-								<td></td>
-							</tr>
-								<td>{{ project[section] }}</td>
-							</tr>
-						{% endif %}
+							{% else %}
+								<tr class="heading">
+									<td>{{ section | capitalize}}</td>
+									<td></td>
+								</tr>
+									<td>{{ project[section] }}</td>
+								</tr>
+							{% endif %}
+						{% endfor %}
 					{% endfor %}
 				{% endfor %}
 			</table>

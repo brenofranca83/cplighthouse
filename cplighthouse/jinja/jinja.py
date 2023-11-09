@@ -6,11 +6,9 @@ from jinja2 import Environment, FileSystemLoader
 
 class Template:
     def __init__(self):
-        self.name = str
         self.template = None
         self.path_file = Path
         self.json_info = dict
-        self.projects_list = list
 
     def load_template(self):
         loader = FileSystemLoader("cplighthouse/jinja/templates")
@@ -20,7 +18,7 @@ class Template:
         self.template = template
 
     def write_template(self, file):
-        render = self.template.render(name=self.name, projects_list=self.projects_list)
+        render = self.template.render(stack_list=self.json_info)
         file.write(render)
 
     def fill_in_template(self, path_data_json: Path, path_file_to_write: Path):
@@ -31,11 +29,7 @@ class Template:
         self.path_file = path_file_to_write
 
         with open(self.path_file, "w", encoding="utf-8") as file:
-            for title_json in json_info:
-                self.name = title_json
-                projects_list = json_info[title_json]
-                self.projects_list = projects_list
-                self.write_template(file)
+            self.write_template(file)
 
 
 def creating_template(path_data_json: Path, path_file_to_write: Path):
@@ -61,7 +55,7 @@ def path_treatment(string: str):
 
 
 def simplify_path(path_str: str):
-    if len(path_str) >= 104:
+    if len(path_str) >= 89:
         path_str_strip = path_str.split("/")
         if len(path_str_strip) > 4:
             path_str = f"{path_str_strip[0]}/{path_str_strip[1]}/.../{path_str_strip[-2]}/{path_str_strip[-1]}"
