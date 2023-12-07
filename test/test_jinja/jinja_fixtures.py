@@ -2,51 +2,35 @@ from ..base_fixtures import create_project
 
 data_json_with_1_project = r"""
 {
-    "aspnet ^8": [
+    "java >=8": [
         {
-            "name": "test.csproj",
-            "path": "/home/pedro/cplighthouse/test/test_fixture_data_folder/test.csproj",
+            "name": "Java Project",
+            "path": "../projetos/Java/springboot-shiro/pom.xml",
             "dependencies": [
                 {
-                    "name": "BuildBundlerMinifier",
-                    "version": "3.2.449"
+                    "name": "org.springframework.boot.spring-boot-starter",
+                    "version": "3.1.0"
                 },
                 {
-                    "name": "Microsoft.EntityFrameworkCore",
-                    "version": "7.0.0"
+                    "name": "Java.spring-boot-starter-test",
+                    "version": "5.0.1"
                 },
                 {
-                    "name": "Microsoft.EntityFrameworkCore.Design",
-                    "version": "7.0.0"
+                    "name": "Java.spring-boot-starter-web",
+                    "version": "1.1.2"
                 },
                 {
-                    "name": "Microsoft.EntityFrameworkCore.Relational",
-                    "version": "7.0.0"
-                },
-                {
-                    "name": "Microsoft.EntityFrameworkCore.SqlServer",
-                    "version": "7.0.0"
-                },
-                {
-                    "name": "Microsoft.VisualStudio.Web.BrowserLink",
-                    "version": "2.2.0"
-                },
-                {
-                    "name": "NSwag.AspNetCore",
-                    "version": "13.18.0"
-                },
-                {
-                    "name": "Pomelo.EntityFrameworkCore.MySql",
-                    "version": "7.0.0-alpha.1"
+                    "name": "Java.spring-boot-starter-thymeleaf",
+                    "version": "3.4.0"
                 }
             ],
             "source_folders": [
-                "/home/pedro/cplighthouse/test/test_fixture_data_folder"
+                "../projetos/Java/springboot-shiro"
             ],
             "source_files": [
-                "/home/pedro/cplighthouse/test/test_fixture_data_folder/Program03.cs",
-                "/home/pedro/cplighthouse/test/test_fixture_data_folder/Program01.cs",
-                "/home/pedro/cplighthouse/test/test_fixture_data_folder/Program02.cs"
+                "../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/domain/QueryRequest.java",
+                "../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/domain/ResponseBo.java",
+                "../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/generatir/CodeGenerator.java"
             ]
         }
     ]
