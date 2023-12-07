@@ -112,7 +112,7 @@
 							<tr>
 								<td class="title">
 									<img
-										src="cplighthouse/docs/assets/logo.png"
+										src="logo.png"
 										style="width: 100%; max-width: 300px"
 									/>
 								</td>
@@ -180,7 +180,7 @@
 
 								{% for folder in project[section] %}
 									<tr >
-										<td>{{ folder | path_treatment}}</td>
+										<td>{{ folder | simplify_path}}</td>
 									</tr>
 								{% endfor %}
 

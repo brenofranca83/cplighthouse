@@ -4,16 +4,11 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
 
-class Template:
-    def __init__(self):
-        self.template = None
-        self.path_file = Path
-        self.json_info = dict
-
+class Report:
     def load_template(self):
         loader = FileSystemLoader("cplighthouse/jinja/templates")
         env = Environment(loader=loader)
-        env.filters["path_treatment"] = path_treatment
+        env.filters["simplify_path"] = simplify_path
         template = env.get_template("homepage.html")
         self.template = template
 
@@ -21,9 +16,27 @@ class Template:
         render = self.template.render(stack_list=self.json_info)
         file.write(render)
 
-    def fill_in_template(self, path_data_json: Path, path_file_to_write: Path):
+    def create_report(self, path_data_json: Path, path_file_to_write: Path):
         with open(path_data_json, "r", encoding="utf-8") as file:
             json_info = json.load(file)
+            source_folders = []
+            for stack in json_info:
+                for project in json_info[stack]:
+                    for section in project:
+                        if section == "source_folders":
+                            for source_folder in project[section]:
+                                source_folder_split = source_folder.split("/")
+                                source_folder_relative = Path(source_folder_split[-1])
+                                source_folders.append(source_folder_relative)
+                                indice = project[section].index(source_folder)
+                                project[section][indice] = "."
+                    for section in project:
+                        if section in ("path", "source_files"):
+                            path_relative = path_treatment(
+                                project[section], source_folders
+                            )
+                            if "path" == section:
+                                project[section] = path_relative
 
         self.json_info = json_info
         self.path_file = path_file_to_write
@@ -32,26 +45,31 @@ class Template:
             self.write_template(file)
 
 
-def creating_template(path_data_json: Path, path_file_to_write: Path):
-    template = Template()
+def creating_report(path_data_json: Path, path_file_to_write: Path):
+    template = Report()
     template.load_template()
-    template.fill_in_template(path_data_json, path_file_to_write)
+    template.create_report(path_data_json, path_file_to_write)
 
 
-def path_treatment(string: str):
-    path = Path(string)
-    path_absolute = path.resolve()
-    repository_path = Path(".")
-    repository_path = repository_path.resolve()
-    if path_absolute.is_relative_to(repository_path):
-        relative_path = path_absolute.relative_to(repository_path)
+def path_treatment(path: str, source_folders):
+    if isinstance(path, list):
+        for path_file in path:
+            path_relative = path_treatment(path_file, source_folders)
+            indice = path.index(path_file)
+            path[indice] = path_relative
     else:
-        repository_path_parent = repository_path.parent
-        relative_path = path_absolute.relative_to(repository_path_parent)
-        relative_path = ".." / relative_path
-    relative_path_str = str(relative_path)
-    relative_path_str_simplified = simplify_path(relative_path_str)
-    return relative_path_str_simplified
+        for source_folder in source_folders:
+            path_split = path.split("/")
+            x = 0
+            for folder in path_split:
+                if folder == source_folder.name:
+                    for _ in range(x):
+                        path_split.pop(0)
+                    break
+                x += 1
+
+            path_relative = "/".join(path_split)
+    return path_relative
 
 
 def simplify_path(path_str: str):
