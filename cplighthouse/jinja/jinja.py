@@ -84,7 +84,9 @@ def path_treatment(path: str, source_folders):
                 x += 1
 
             path_relative = "/".join(path_split)
-    return path_relative
+            if path_relative != path:
+                return path_relative
+    return path
 
 
 def simplify_path(path_str: str):
