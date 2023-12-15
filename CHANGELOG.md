@@ -1,3 +1,25 @@
+## v0.5.1 (2023-12-15)
+
+### Fix
+
+- **poetry.lock**: pip-audit security update on gitpython, mkdocs and cryptography
+- **ReactIdentifierPlugin**: prevent AttributeError when package.json is malformed
+- **PackageJson**: _get_project_name needs path to be already initialized
+- **PackageJson**: __getattr__ returns None instead of raising a dict KeyError
+- **ReactIdentifierPlugin**: doesnt raise ReactNotFoundException anymore
+- **PackageJson**: handling JSONDecodeError from a malformed json
+- exceptions are not swallowed anymore in FilesAndFoldersIdentifierPlugin workflow
+
+### Refactor
+
+- **ReactIdentifierPlugin**: PackageJson method changed to all_dependencies_list attribute
+- **npm**: PackageJson now uses fastjsonschema and dynamically load attributes
+- **package-json-schema**: JSON schema for NPM package.json files
+- **ReactNotFoundException**: updating inheritance
+- **workspace**: AngularNotFoundException structure
+- **exceptions**: added CPLightHouseException and StackNotFoundException
+- **cli**: bringing back the __main__ clause
+
 ## v0.5.0 (2023-08-03)
 
 ### Feat
