@@ -3,6 +3,7 @@ from test.asp_net_fixtures import (
     make_asp_net_project_with_3_cs_files_and_package_reference_csproj,
 )
 from test.base_fixtures import create_test_data_folder
+from test.react_fixtures import make_react_project_with_7_src_files
 
 
 def create_simple_project_in_folder(project: str, folder: str = None):
@@ -20,4 +21,6 @@ def create_simple_project_in_folder(project: str, folder: str = None):
             )
         case "angular":
             result_folder = make_angular_project_with_13_src_files(project_folder)
+        case "react":
+            result_folder = make_react_project_with_7_src_files(project_folder)
     return result_folder

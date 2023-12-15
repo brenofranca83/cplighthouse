@@ -25,7 +25,7 @@ from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from functools import partial
 from pathlib import Path
-from typing import Any, ContextManager, Generator, List, Set
+from typing import Any, ContextManager, Generator, List, Set, Union
 
 from cplighthouse.core.finders import get_paths_generator
 
@@ -179,6 +179,14 @@ class ProjectData:
     dependencies: List[Dependency]
     source_folders: List[Path]
     source_files: List[Path] = None
+
+    @classmethod
+    def factory(cls, arguments_dict) -> Union["ProjectData", None]:
+        try:
+            project = cls(**arguments_dict)
+            return project
+        except TypeError:
+            return None
 
     def populate_source_files(
         self, project_type: ProjectType, forbidden_paths: List[str] = None
@@ -554,20 +562,14 @@ class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
             yield from self.project_generator(metadata_object)
 
     def project_generator(self, metadata_object) -> Generator[ProjectData, None, None]:
-        try:
-            for project in self.get_projects_from_metadata(metadata_object):
-                project_type = self.get_project_type()
-                project.populate_source_files(project_type, self.FORBIDDEN_PATHS)
-                yield project
-        except Exception:
-            pass
+        for project in self.get_projects_from_metadata(metadata_object):
+            project_type = self.get_project_type()
+            project.populate_source_files(project_type, self.FORBIDDEN_PATHS)
+            yield project
 
     def get_metadata_objects(self, folder: Path) -> Generator[Any, None, None]:
         for path in self.metadata_path_generator(folder):
-            try:
-                yield from self.load_metadata_object(path)
-            except Exception:
-                pass
+            yield from self.load_metadata_object(path)
 
     def metadata_path_generator(self, folder: Path) -> Generator[Path, None, None]:
         project_type = self.get_project_type()

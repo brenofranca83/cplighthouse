@@ -36,14 +36,16 @@ class AngularIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
         project_root_folder = metadata_object.get_id()
         project_dict = self.projects[project_root_folder]
         metadata_object.update_info(project_dict)
-        project = ProjectData(**project_dict)
-        yield project
+        if project := ProjectData.factory(project_dict):
+            yield project
 
     def load_metadata_object(
         self, path: Path
     ) -> Generator[BuildInfoProvider, None, None]:
         if path.name == self.PACKAGE_JSON:
-            metadata_object = AngularPackageJson.factory(path)
-        else:
-            metadata_object = AngularWorkspace.factory(path)
-        yield metadata_object
+            if metadata_object := AngularPackageJson.factory(path):
+                yield metadata_object
+
+        if path.name == self.ANGULAR_JSON:
+            if metadata_object := AngularWorkspace.factory(path):
+                yield metadata_object

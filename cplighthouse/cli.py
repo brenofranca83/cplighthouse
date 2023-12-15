@@ -105,3 +105,7 @@ def get_available_plugins_table():
     table.add_column("Name", style="magenta")
     table.add_column("Description", style="green")
     return table
+
+
+if __name__ == "__main__":
+    app()
