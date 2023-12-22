@@ -100,6 +100,58 @@
 			.invoice-box.rtl table tr td:nth-child(2) {
 				text-align: left;
 			}
+
+			.tooltip, .collapse .tooltip {
+				position: relative;
+				display: inline-block;
+				border-bottom: 1px dotted black; /* If you want dots under the hoverable text */
+			  }
+
+			  /* Tooltip text */
+			  .tooltip .tooltiptext {
+				visibility: hidden;
+				width: 120px;
+				background-color: #555;
+				color: #fff;
+				text-align: center;
+				padding: 5px 0;
+				border-radius: 6px;
+
+				/* Position the tooltip text */
+				position: absolute;
+				z-index: 1;
+				bottom: 125%;
+				left: 50%;
+				margin-left: -60px;
+
+				/* Fade in tooltip */
+				opacity: 0;
+				transition: opacity 0.3s;
+			  }
+
+			  /* Tooltip arrow */
+			  .tooltip .tooltiptext::after {
+				content: "";
+				position: absolute;
+				top: 100%;
+				left: 50%;
+				margin-left: -5px;
+				border-width: 5px;
+				border-style: solid;
+				border-color: #555 transparent transparent transparent;
+			  }
+
+			  /* Show the tooltip text when you mouse over the tooltip container */
+			  .tooltip:hover .tooltiptext {
+				visibility: visible;
+				opacity: 1;
+				height: auto;
+				width: auto;
+			  }
+
+			  .hide-me{
+				display: none;
+			}
 		</style>
 	</head>
 
@@ -135,139 +187,182 @@
 					</td>
 				</tr>
 
-				<tr class="heading">
-					<td style="color: purple">Programming language </td>
-					<td></td>
-				</tr>
-
-				<tr class="details">
-					<td>java >=8</td>
-				</tr>
 
 
+					<tr class="heading">
+						<td style="color: purple">Programming language </td>
+						<td></td>
+					</tr>
 
-
-
-
-						<tr class="heading">
-							<td style="color: blue">Name</td>
-							<td></td>
-						</tr>
-							<td>Java Project</td>
-						</tr>
-
-
-
-
-						<tr class="heading">
-							<td>Path</td>
-							<td></td>
-						</tr>
-							<td>springboot-shiro/pom.xml</td>
-						</tr>
-
-
-
-						<tr class="heading">
-							<td>Dependencies</td>
-							<td></td>
-						</tr>
-
-						<tr>
-							<td> <b>Name</b></td>
-							<td><b>Version</b></td>
-						</tr>
-
-
-							<tr>
-
-
-									<td>org.springframework.boot.spring-boot-starter</td>
-
-
-
-									<td>3.1.0</td>
-
-
-							</tr>
-
-							<tr>
-
-
-									<td>Java.spring-boot-starter-test</td>
-
-
-
-									<td>5.0.1</td>
-
-
-							</tr>
-
-							<tr>
-
-
-									<td>Java.spring-boot-starter-web</td>
-
-
-
-									<td>1.1.2</td>
-
-
-							</tr>
-
-							<tr>
-
-
-									<td>Java.spring-boot-starter-thymeleaf</td>
-
-
-
-									<td>3.4.0</td>
-
-
-							</tr>
+					<tr class="details">
+						<td>java >=8</td>
+					</tr>
 
 
 
 
 
-						<tr class="heading">
-							<td>Source_folders</td>
-							<td></td>
-						</tr>
 
-
-							<tr >
-								<td>.</td>
+								<tr class="heading">
+									<td style="color: blue">Name</td>
+									<td></td>
+								</tr>
+									<td>Java Project</td>
 								</tr>
 
 
 
 
+								<tr class="heading">
+									<td>Path</td>
+									<td></td>
+								</tr>
+									<td>springboot-shiro/pom.xml</td>
+								</tr>
+
+
+
+								<tr class="heading">
+									<td colspan="4" class="categoryHeader">Dependencies
+										<button type="button" onclick="test('dependencies')" id="dependenciesButton">-</button>
+									</td>
+								</tr>
+
+								<tr class="dependencies">
+									<td> <b>Name</b></td>
+									<td><b>Version</b></td>
+								</tr>
+
+
+									<tr class="dependencies">
+
+
+											<td>org.springframework.boot.spring-boot-starter</td>
+
+
+
+											<td>3.1.0</td>
+
+
+									</tr>
+
+									<tr class="dependencies">
+
+
+											<td>Java.spring-boot-starter-test</td>
+
+
+
+											<td>5.0.1</td>
+
+
+									</tr>
+
+									<tr class="dependencies">
+
+
+											<td>Java.spring-boot-starter-web</td>
+
+
+
+											<td>1.1.2</td>
+
+
+									</tr>
+
+									<tr class="dependencies">
+
+
+											<td>Java.spring-boot-starter-thymeleaf</td>
+
+
+
+											<td>3.4.0</td>
+
+
+									</tr>
+
+
+
+
+
+								<tr class="heading">
+									<td>Source_folders</td>
+									<td></td>
+								</tr>
+
+
+									<tr >
+										<td>
+											<div class="tooltip">
+												.
+												<span class="tooltiptext">../projetos/Java/springboot-shiro</span>
+											</div>
+										</td>
+									</tr>
+
+
+
+
+
+								<tr class="heading">
+									<td colspan="4" class="categoryHeader">
+										Source_files
+										<button type="button" onclick="test('source_files')" id="source_filesButton">-</button>
+									</td>
+								</tr>
+
+
+									<tr class="source_files">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot/demo/common/domain/QueryRequest.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/domain/QueryRequest.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_files">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot/demo/common/domain/ResponseBo.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/domain/ResponseBo.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_files">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot/demo/common/config/generatir/CodeGenerator.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/generatir/CodeGenerator.java</span>
+											</div>
+										</td>
+									</tr>
+
+
+
 
 						<tr class="heading">
-							<td>Source_files</td>
+							<td></td>
+							<td></td>
+						</tr>
 							<td></td>
 						</tr>
 
 
-							<tr >
-								<td>springboot-shiro/src/main/java/com/springboot/demo/common/domain/QueryRequest.java</td>
-							</tr>
-
-							<tr >
-								<td>springboot-shiro/src/main/java/com/springboot/demo/common/domain/ResponseBo.java</td>
-							</tr>
-
-							<tr >
-								<td>springboot-shiro/src/.../generatir/CodeGenerator.java</td>
-							</tr>
-
-
-
-
-
 			</table>
 		</div>
+		<script>
+			function test(section) {
+				var collapse = document.getElementsByClassName(section);
+
+				for (var i = 0; i < collapse.length; i++) {
+				  collapse[i].classList.toggle("hide-me");
+				}
+				var button = document.getElementById(section + "Button");
+				button.textContent = button.textContent === "+" ? "-" : "+";
+			}
+		</script>
 	</body>
 </html>
