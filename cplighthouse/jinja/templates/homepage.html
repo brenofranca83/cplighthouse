@@ -56,6 +56,12 @@
 				font-weight: bold;
 			}
 
+			.invoice-box table tr.heading_name td {
+				background: rgb(216, 222, 23);
+				border-bottom: 1px solid #ddd;
+				font-weight: bold;
+			}
+
 			.invoice-box table tr.details td {
 				padding-bottom: 20px;
 			}
@@ -263,8 +269,8 @@
 
 							{% elif "name" == section %}
 
-								<tr class="heading">
-									<td style="color: blue">{{ section | capitalize}}</td>
+								<tr class="heading_name">
+									<td>{{ section | capitalize}}</td>
 									<td></td>
 								</tr>
 									<td>{{ project[section] }}</td>
