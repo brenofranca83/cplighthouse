@@ -100,6 +100,58 @@
 			.invoice-box.rtl table tr td:nth-child(2) {
 				text-align: left;
 			}
+
+			.tooltip, .collapse .tooltip {
+				position: relative;
+				display: inline-block;
+				border-bottom: 1px dotted black; /* If you want dots under the hoverable text */
+			  }
+
+			  /* Tooltip text */
+			  .tooltip .tooltiptext {
+				visibility: hidden;
+				width: 120px;
+				background-color: #555;
+				color: #fff;
+				text-align: center;
+				padding: 5px 0;
+				border-radius: 6px;
+
+				/* Position the tooltip text */
+				position: absolute;
+				z-index: 1;
+				bottom: 125%;
+				left: 50%;
+				margin-left: -60px;
+
+				/* Fade in tooltip */
+				opacity: 0;
+				transition: opacity 0.3s;
+			  }
+
+			  /* Tooltip arrow */
+			  .tooltip .tooltiptext::after {
+				content: "";
+				position: absolute;
+				top: 100%;
+				left: 50%;
+				margin-left: -5px;
+				border-width: 5px;
+				border-style: solid;
+				border-color: #555 transparent transparent transparent;
+			  }
+
+			  /* Show the tooltip text when you mouse over the tooltip container */
+			  .tooltip:hover .tooltiptext {
+				visibility: visible;
+				opacity: 1;
+				height: auto;
+				width: auto;
+			  }
+
+			  .hide-me{
+				display: none;
+			}
 		</style>
 	</head>
 
@@ -151,17 +203,18 @@
 						{% for section in project %}
 							{% if "dependencies" == section %}
 								<tr class="heading">
-									<td>{{ section | capitalize}}</td>
-									<td></td>
+									<td colspan="4" class="categoryHeader">{{ section | capitalize}}
+										<button type="button" onclick="test('dependencies')" id="dependenciesButton">-</button>
+									</td>
 								</tr>
 
-								<tr>
+								<tr class="dependencies">
 									<td> <b>Name</b></td>
 									<td><b>Version</b></td>
 								</tr>
 
 								{% for dependency in project[section] %}
-									<tr>
+									<tr class="dependencies">
 									{% for key in dependency %}
 										{% if key == "version" and not dependency[key] %}
 											<td>empty</td>
@@ -172,7 +225,7 @@
 									</tr>
 								{% endfor %}
 
-							{% elif ("source_folders" == section) or ("source_files" == section) %}
+							{% elif "source_folders" == section %}
 								<tr class="heading">
 									<td>{{ section | capitalize }}</td>
 									<td></td>
@@ -180,7 +233,31 @@
 
 								{% for folder in project[section] %}
 									<tr >
-										<td>{{ folder | simplify_path}}</td>
+										<td>
+											<div class="tooltip">
+												{{ project[section]|change_source_folders_section(folder) }}
+												<span class="tooltiptext">{{ folder}}</span>
+											</div>
+										</td>
+									</tr>
+								{% endfor %}
+
+							{% elif "source_files" == section %}
+								<tr class="heading">
+									<td colspan="4" class="categoryHeader">
+										{{ section | capitalize }}
+										<button type="button" onclick="test('source_files')" id="source_filesButton">-</button>
+									</td>
+								</tr>
+
+								{% for folder in project[section] %}
+									<tr class="source_files">
+										<td>
+											<div class="tooltip">
+												{{ project["source_folders"]|change_paths(folder) }}
+												<span class="tooltiptext">{{ folder }}</span>
+											</div>
+										</td>
 									</tr>
 								{% endfor %}
 
@@ -198,13 +275,30 @@
 									<td>{{ section | capitalize}}</td>
 									<td></td>
 								</tr>
-									<td>{{ project[section] }}</td>
+									<td>{{ project["source_folders"]|change_paths(project[section]) }}</td>
 								</tr>
 							{% endif %}
 						{% endfor %}
+						<tr class="heading">
+							<td></td>
+							<td></td>
+						</tr>
+							<td></td>
+						</tr>
 					{% endfor %}
 				{% endfor %}
 			</table>
 		</div>
+		<script>
+			function test(section) {
+				var collapse = document.getElementsByClassName(section);
+
+				for (var i = 0; i < collapse.length; i++) {
+				  collapse[i].classList.toggle("hide-me");
+				}
+				var button = document.getElementById(section + "Button");
+				button.textContent = button.textContent === "+" ? "-" : "+";
+			}
+		</script>
 	</body>
 </html>

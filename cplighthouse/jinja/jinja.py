@@ -8,7 +8,8 @@ class Report:
     def load_template(self):
         loader = FileSystemLoader("cplighthouse/jinja/templates")
         env = Environment(loader=loader)
-        env.filters["simplify_path"] = simplify_path
+        env.filters["change_source_folders_section"] = change_source_folders_section
+        env.filters["change_paths"] = change_paths
         template = env.get_template("homepage.html")
         self.template = template
 
@@ -26,38 +27,30 @@ class Report:
         self.json_info = json_info
         self.path_file = path_file_to_write
 
-        self.editing_path_to_relative_path()
+        # self.editing_path_to_relative_path()
 
         with open(self.path_file, "w", encoding="utf-8") as file:
             self.use_template_to_write_report_in_string(file)
 
     def editing_path_to_relative_path(self):
-        source_folders = self.get_source_folders()
-        self.change_paths(source_folders)
+        # por projeto
+        for _, projects in self.json_info.items():
+            for project in projects:
+                source_folders = project["source_folders"]
+                self.change_paths(source_folders, project)
+                self.change_source_folders_section(source_folders, project)
 
-    def get_source_folders(self):
-        source_folders = []
-        for stack in self.json_info:
-            for project in self.json_info[stack]:
-                for section in project:
-                    if section == "source_folders":
-                        for source_folder in project[section]:
-                            source_folder_split = source_folder.split("/")
-                            source_folder_relative = Path(source_folder_split[-1])
-                            source_folders.append(source_folder_relative)
-                            index = project[section].index(source_folder)
-                            project[section][index] = "."
 
-        return source_folders
+def change_source_folders_section(source_folders: list, folder: str):
+    if len(source_folders) == 1:
+        folder = "."
 
-    def change_paths(self, source_folders: list):
-        for stack in self.json_info:
-            for project in self.json_info[stack]:
-                for section in project:
-                    if section in ("path", "source_files"):
-                        path_relative = path_treatment(project[section], source_folders)
-                        if "path" == section:
-                            project[section] = path_relative
+    return folder
+
+
+def change_paths(source_folders: list, path):
+    path_relative = path_treatment(path, source_folders)
+    return path_relative
 
 
 def creating_report(path_data_json: Path, path_file_to_write: Path):
@@ -74,10 +67,12 @@ def path_treatment(path: str, source_folders):
             path[index] = path_relative
     else:
         for source_folder in source_folders:
+            source_folder_path = Path(source_folder)
+            source_folder_str = source_folder_path.parts[-1]
             path_split = path.split("/")
             x = 0
             for folder in path_split:
-                if folder == source_folder.name:
+                if folder == source_folder_str:
                     for _ in range(x):
                         path_split.pop(0)
                     break
