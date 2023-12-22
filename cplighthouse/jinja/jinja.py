@@ -10,6 +10,7 @@ class Report:
         env = Environment(loader=loader)
         env.filters["change_source_folders_section"] = change_source_folders_section
         env.filters["change_paths"] = change_paths
+        env.filters["simplify_path"] = simplify_path
         template = env.get_template("homepage.html")
         self.template = template
 

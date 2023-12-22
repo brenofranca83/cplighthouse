@@ -241,7 +241,7 @@
 									<tr >
 										<td>
 											<div class="tooltip">
-												{{ project[section]|change_source_folders_section(folder) }}
+												{{ (project[section]|change_source_folders_section(folder))|simplify_path }}
 												<span class="tooltiptext">{{ folder}}</span>
 											</div>
 										</td>
@@ -260,7 +260,7 @@
 									<tr class="source_files">
 										<td>
 											<div class="tooltip">
-												{{ project["source_folders"]|change_paths(folder) }}
+												{{ (project["source_folders"]|change_paths(folder))|simplify_path }}
 												<span class="tooltiptext">{{ folder }}</span>
 											</div>
 										</td>
@@ -281,7 +281,7 @@
 									<td>{{ section | capitalize}}</td>
 									<td></td>
 								</tr>
-									<td>{{ project["source_folders"]|change_paths(project[section]) }}</td>
+									<td>{{ (project["source_folders"]|change_paths(project[section]))|simplify_path }}</td>
 								</tr>
 							{% endif %}
 						{% endfor %}
