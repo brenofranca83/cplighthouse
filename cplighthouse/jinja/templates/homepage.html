@@ -205,22 +205,24 @@
 					</tr>
 
 					{% for project in stack_list[stack] %}
+						{% set name = project["name"] %}
 
 						{% for section in project %}
+
 							{% if "dependencies" == section %}
 								<tr class="heading">
 									<td colspan="4" class="categoryHeader">{{ section | capitalize}}
-										<button type="button" onclick="test('dependencies')" id="dependenciesButton">-</button>
+										<button type="button" onclick="test('dependencies', '{{name}}')" id="dependenciesButton{{name}}">-</button>
 									</td>
 								</tr>
 
-								<tr class="dependencies">
+								<tr class="dependenciesButton{{name}}">
 									<td> <b>Name</b></td>
 									<td><b>Version</b></td>
 								</tr>
 
 								{% for dependency in project[section] %}
-									<tr class="dependencies">
+									<tr class="dependenciesButton{{name}}">
 									{% for key in dependency %}
 										{% if key == "version" and not dependency[key] %}
 											<td>empty</td>
@@ -249,15 +251,16 @@
 								{% endfor %}
 
 							{% elif "source_files" == section %}
+
 								<tr class="heading">
 									<td colspan="4" class="categoryHeader">
 										{{ section | capitalize }}
-										<button type="button" onclick="test('source_files')" id="source_filesButton">-</button>
+										<button type="button" onclick="test('source_files', '{{name}}')" id="source_filesButton{{name}}">-</button>
 									</td>
 								</tr>
 
 								{% for folder in project[section] %}
-									<tr class="source_files">
+									<tr class="source_filesButton{{name}}">
 										<td>
 											<div class="tooltip">
 												{{ (project["source_folders"]|change_paths(folder))|simplify_path }}
@@ -296,14 +299,14 @@
 			</table>
 		</div>
 		<script>
-			function test(section) {
-				var collapse = document.getElementsByClassName(section);
+			function test(section, project_name) {
+				var collapse = document.getElementsByClassName(section + "Button" + project_name);
 
 				for (var i = 0; i < collapse.length; i++) {
 				  collapse[i].classList.toggle("hide-me");
 				}
-				var button = document.getElementById(section + "Button");
-				button.textContent = button.textContent === "+" ? "-" : "+";
+				var button = document.getElementById(section + "Button" + project_name);
+				button.innerHTML = button.innerHTML === "+" ? "-" : "+";
 			}
 		</script>
 	</body>

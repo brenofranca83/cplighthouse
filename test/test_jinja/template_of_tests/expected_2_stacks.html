@@ -56,6 +56,12 @@
 				font-weight: bold;
 			}
 
+			.invoice-box table tr.heading_name td {
+				background: rgb(216, 222, 23);
+				border-bottom: 1px solid #ddd;
+				font-weight: bold;
+			}
+
 			.invoice-box table tr.details td {
 				padding-bottom: 20px;
 			}
@@ -99,6 +105,58 @@
 
 			.invoice-box.rtl table tr td:nth-child(2) {
 				text-align: left;
+			}
+
+			.tooltip, .collapse .tooltip {
+				position: relative;
+				display: inline-block;
+				border-bottom: 1px dotted black; /* If you want dots under the hoverable text */
+			  }
+
+			  /* Tooltip text */
+			  .tooltip .tooltiptext {
+				visibility: hidden;
+				width: 120px;
+				background-color: #555;
+				color: #fff;
+				text-align: center;
+				padding: 5px 0;
+				border-radius: 6px;
+
+				/* Position the tooltip text */
+				position: absolute;
+				z-index: 1;
+				bottom: 125%;
+				left: 50%;
+				margin-left: -60px;
+
+				/* Fade in tooltip */
+				opacity: 0;
+				transition: opacity 0.3s;
+			  }
+
+			  /* Tooltip arrow */
+			  .tooltip .tooltiptext::after {
+				content: "";
+				position: absolute;
+				top: 100%;
+				left: 50%;
+				margin-left: -5px;
+				border-width: 5px;
+				border-style: solid;
+				border-color: #555 transparent transparent transparent;
+			  }
+
+			  /* Show the tooltip text when you mouse over the tooltip container */
+			  .tooltip:hover .tooltiptext {
+				visibility: visible;
+				opacity: 1;
+				height: auto;
+				width: auto;
+			  }
+
+			  .hide-me{
+				display: none;
 			}
 		</style>
 	</head>
@@ -151,8 +209,10 @@
 
 
 
-								<tr class="heading">
-									<td style="color: blue">Name</td>
+
+
+								<tr class="heading_name">
+									<td>Name</td>
 									<td></td>
 								</tr>
 									<td>mean-angular6</td>
@@ -161,27 +221,30 @@
 
 
 
+
 								<tr class="heading">
 									<td>Path</td>
 									<td></td>
 								</tr>
-									<td>../projetos/mean-stack-angular6-crud-example/package.json</td>
+									<td>mean-stack-angular6-crud-example/package.json</td>
 								</tr>
+
 
 
 
 								<tr class="heading">
-									<td>Dependencies</td>
-									<td></td>
+									<td colspan="4" class="categoryHeader">Dependencies
+										<button type="button" onclick="test('dependencies', 'mean-angular6')" id="dependenciesButtonmean-angular6">-</button>
+									</td>
 								</tr>
 
-								<tr>
+								<tr class="dependenciesButtonmean-angular6">
 									<td> <b>Name</b></td>
 									<td><b>Version</b></td>
 								</tr>
 
 
-									<tr>
+									<tr class="dependenciesButtonmean-angular6">
 
 
 											<td>http-errors</td>
@@ -193,7 +256,7 @@
 
 									</tr>
 
-									<tr>
+									<tr class="dependenciesButtonmean-angular6">
 
 
 											<td>@angular/compiler-cli</td>
@@ -205,7 +268,7 @@
 
 									</tr>
 
-									<tr>
+									<tr class="dependenciesButtonmean-angular6">
 
 
 											<td>@angular/platform-browser-dynamic</td>
@@ -217,7 +280,7 @@
 
 									</tr>
 
-									<tr>
+									<tr class="dependenciesButtonmean-angular6">
 
 
 											<td>rxjs</td>
@@ -229,7 +292,7 @@
 
 									</tr>
 
-									<tr>
+									<tr class="dependenciesButtonmean-angular6">
 
 
 											<td>@types/node</td>
@@ -241,7 +304,7 @@
 
 									</tr>
 
-									<tr>
+									<tr class="dependenciesButtonmean-angular6">
 
 
 											<td>@angular-devkit/build-angular</td>
@@ -253,305 +316,6 @@
 
 									</tr>
 
-									<tr>
-
-
-											<td>ts-node</td>
-
-
-
-											<td>~5.0.1</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>@angular/router</td>
-
-
-
-											<td>^6.0.0</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>@angular/cdk</td>
-
-
-
-											<td>^6.0.0</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>@angular/platform-browser</td>
-
-
-
-											<td>^6.0.0</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>codelyzer</td>
-
-
-
-											<td>~4.2.1</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>karma-jasmine</td>
-
-
-
-											<td>^1.1.2</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>tslint</td>
-
-
-
-											<td>~5.9.1</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>@angular/forms</td>
-
-
-
-											<td>^6.0.0</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>@angular/core</td>
-
-
-
-											<td>^6.0.0</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>mongoose</td>
-
-
-
-											<td>^5.1.1</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>@types/jasmine</td>
-
-
-
-											<td>~2.8.6</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>morgan</td>
-
-
-
-											<td>^1.9.0</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>express</td>
-
-
-
-											<td>^4.16.3</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>@angular/language-service</td>
-
-
-
-											<td>^6.0.0</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>@angular/common</td>
-
-
-
-											<td>^6.0.0</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>@angular/http</td>
-
-
-
-											<td>^6.0.0</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>body-parser</td>
-
-
-
-											<td>^1.18.3</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>@angular/material</td>
-
-
-
-											<td>^6.0.2</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>@types/jasminewd2</td>
-
-
-
-											<td>~2.0.3</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>protractor</td>
-
-
-
-											<td>~5.3.0</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>@angular/animations</td>
-
-
-
-											<td>^6.0.0</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>karma-coverage-istanbul-reporter</td>
-
-
-
-											<td>~1.4.2</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>karma-jasmine-html-reporter</td>
-
-
-
-											<td>^0.2.2</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>jasmine-core</td>
-
-
-
-											<td>~2.99.1</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>karma-chrome-launcher</td>
-
-
-
-											<td>~2.2.0</td>
-
-
-									</tr>
 
 
 
@@ -564,274 +328,109 @@
 
 
 									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src</td>
+										<td>
+											<div class="tooltip">
+												.
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example</td>
-									</tr>
+
 
 
 
 
 
 								<tr class="heading">
-									<td>Source_files</td>
-									<td></td>
+									<td colspan="4" class="categoryHeader">
+										Source_files
+										<button type="button" onclick="test('source_files', 'mean-angular6')" id="source_filesButtonmean-angular6">-</button>
+									</td>
 								</tr>
 
 
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/environments/environment.prod.ts</td>
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												mean-stack-angular6-crud-example/src/environments/environment.prod.ts
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/environments/environment.prod.ts</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/environments/environment.ts</td>
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												mean-stack-angular6-crud-example/src/environments/environment.ts
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/environments/environment.ts</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/polyfills.ts</td>
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												mean-stack-angular6-crud-example/src/polyfills.ts
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/polyfills.ts</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/index.html</td>
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												mean-stack-angular6-crud-example/src/index.html
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/index.html</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/main.ts</td>
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												mean-stack-angular6-crud-example/src/main.ts
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/main.ts</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/api.service.ts</td>
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												mean-stack-angular6-crud-example/src/app/api.service.ts
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/app/api.service.ts</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/app.component.html</td>
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												mean-stack-angular6-crud-example/src/app/app.component.html
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/app/app.component.html</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/app.component.css</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/app.component.spec.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-detail/book-detail.component.spec.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-detail/book-detail.component.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-detail/book-detail.component.html</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-detail/book-detail.component.css</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/book/book.component.spec.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/book/book.component.html</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/book/book.component.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/book/book.component.css</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/app.component.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/app.module.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-edit/book-edit.component.spec.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/book-edit/book-edit.component.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/book-edit/book-edit.component.html</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/book-edit/book-edit.component.css</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-create/book-create.component.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-create/book-create.component.html</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-create/book-create.component.spec.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-create/book-create.component.css</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/api.service.spec.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/styles.css</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/test.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/environments/environment.prod.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/environments/environment.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/polyfills.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/index.html</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/main.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/api.service.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/app.component.html</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/app.component.css</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/app.component.spec.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-detail/book-detail.component.spec.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-detail/book-detail.component.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-detail/book-detail.component.html</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-detail/book-detail.component.css</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/book/book.component.spec.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/book/book.component.html</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/book/book.component.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/book/book.component.css</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/app.component.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/app.module.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-edit/book-edit.component.spec.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/book-edit/book-edit.component.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/book-edit/book-edit.component.html</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/book-edit/book-edit.component.css</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-create/book-create.component.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-create/book-create.component.html</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-create/book-create.component.spec.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../book-create/book-create.component.css</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/app/api.service.spec.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/styles.css</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/src/test.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/e2e/src/app.e2e-spec.ts</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/mean-stack-angular6-crud-example/e2e/src/app.po.ts</td>
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												mean-stack-angular6-crud-example/src/app/app.component.css
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/app/app.component.css</span>
+											</div>
+										</td>
 									</tr>
 
 
 
 
+						<tr class="heading">
+							<td></td>
+							<td></td>
+						</tr>
+							<td></td>
+						</tr>
 
 
 
@@ -849,8 +448,10 @@
 
 
 
-								<tr class="heading">
-									<td style="color: blue">Name</td>
+
+
+								<tr class="heading_name">
+									<td>Name</td>
 									<td></td>
 								</tr>
 									<td>com.springboot.demo</td>
@@ -859,27 +460,30 @@
 
 
 
+
 								<tr class="heading">
 									<td>Path</td>
 									<td></td>
 								</tr>
-									<td>../projetos/Java/springboot-shiro/pom.xml</td>
+									<td>springboot-shiro/pom.xml</td>
 								</tr>
+
 
 
 
 								<tr class="heading">
-									<td>Dependencies</td>
-									<td></td>
+									<td colspan="4" class="categoryHeader">Dependencies
+										<button type="button" onclick="test('dependencies', 'com.springboot.demo')" id="dependenciesButtoncom.springboot.demo">-</button>
+									</td>
 								</tr>
 
-								<tr>
+								<tr class="dependenciesButtoncom.springboot.demo">
 									<td> <b>Name</b></td>
 									<td><b>Version</b></td>
 								</tr>
 
 
-									<tr>
+									<tr class="dependenciesButtoncom.springboot.demo">
 
 
 											<td>org.springframework.boot.spring-boot-starter</td>
@@ -891,7 +495,7 @@
 
 									</tr>
 
-									<tr>
+									<tr class="dependenciesButtoncom.springboot.demo">
 
 
 											<td>org.springframework.boot.spring-boot-starter-test</td>
@@ -903,7 +507,7 @@
 
 									</tr>
 
-									<tr>
+									<tr class="dependenciesButtoncom.springboot.demo">
 
 
 											<td>org.springframework.boot.spring-boot-starter-web</td>
@@ -915,137 +519,6 @@
 
 									</tr>
 
-									<tr>
-
-
-											<td>org.springframework.boot.spring-boot-starter-thymeleaf</td>
-
-
-
-											<td>empty</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>mysql.mysql-connector-java</td>
-
-
-
-											<td>empty</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>com.baomidou.mybatis-plus-boot-starter</td>
-
-
-
-											<td>3.1.0</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>com.baomidou.mybatis-plus-generator</td>
-
-
-
-											<td>3.1.0</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>org.apache.velocity.velocity</td>
-
-
-
-											<td>1.7</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>io.springfox.springfox-swagger2</td>
-
-
-
-											<td>2.7.0</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>io.springfox.springfox-swagger-ui</td>
-
-
-
-											<td>2.7.0</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>org.apache.shiro.shiro-spring</td>
-
-
-
-											<td>1.4.0</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>org.crazycake.shiro-redis</td>
-
-
-
-											<td>2.4.2.1-RELEASE</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>com.github.theborakompanioni.thymeleaf-extras-shiro</td>
-
-
-
-											<td>2.0.0</td>
-
-
-									</tr>
-
-									<tr>
-
-
-											<td>org.projectlombok.lombok</td>
-
-
-
-											<td>empty</td>
-
-
-									</tr>
 
 
 
@@ -1058,185 +531,132 @@
 
 
 									<tr >
-										<td>../projetos/Java/springboot-shiro</td>
+										<td>
+											<div class="tooltip">
+												.
+												<span class="tooltiptext">../projetos/Java/springboot-shiro</span>
+											</div>
+										</td>
 									</tr>
+
+
 
 
 
 
 
 								<tr class="heading">
-									<td>Source_files</td>
-									<td></td>
+									<td colspan="4" class="categoryHeader">
+										Source_files
+										<button type="button" onclick="test('source_files', 'com.springboot.demo')" id="source_filesButtoncom.springboot.demo">-</button>
+									</td>
 								</tr>
 
 
-									<tr >
-										<td>../projetos/.../domain/QueryRequest.java</td>
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot/demo/common/domain/QueryRequest.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/domain/QueryRequest.java</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>../projetos/.../domain/ResponseBo.java</td>
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot/demo/common/domain/ResponseBo.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/domain/ResponseBo.java</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>../projetos/.../generatir/CodeGenerator.java</td>
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/.../generatir/CodeGenerator.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/generatir/CodeGenerator.java</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>../projetos/.../generatir/App.java</td>
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot/demo/common/config/generatir/App.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/generatir/App.java</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>../projetos/.../generatir/GeneratorUtils.java</td>
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/.../generatir/GeneratorUtils.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/generatir/GeneratorUtils.java</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>../projetos/.../config/Swagger2.java</td>
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot/demo/common/config/Swagger2.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/Swagger2.java</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>../projetos/.../config/MybatisPlusConfig.java</td>
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot/demo/common/config/MybatisPlusConfig.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/MybatisPlusConfig.java</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>../projetos/.../util/MD5Utils.java</td>
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot/demo/common/util/MD5Utils.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/util/MD5Utils.java</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>../projetos/.../auth/ShiroRealm.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../auth/ShiroConfig.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../mapper/SysUserMapper.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../mapper/SysRoleMapper.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../mapper/SysMenuMapper.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../mapper/SysUserRoleMapper.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../mapper/SysRoleMenuMapper.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../controller/LoginController.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../controller/SysRoleMenuController.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../controller/SessionController.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../controller/SysRoleController.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../controller/SysUserRoleController.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../controller/SysUserController.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../controller/SysMenuController.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../entity/SysRoleMenu.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../entity/SysUser.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../entity/SysRole.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../entity/SysMenu.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../entity/SysUserRole.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../service/SysMenuService.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../impl/SysUserServiceImpl.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../impl/SysRoleServiceImpl.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../impl/SysMenuServiceImpl.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../impl/SysUserRoleServiceImpl.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../impl/SysRoleMenuServiceImpl.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../service/SysUserService.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../service/SysUserRoleService.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../service/SysRoleMenuService.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../service/SysRoleService.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/DemoApplication.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/.../demo/DemoApplicationTests.java</td>
-									</tr>
-
-									<tr >
-										<td>../projetos/Java/springboot-shiro/.mvn/wrapper/MavenWrapperDownloader.java</td>
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot/demo/common/auth/ShiroRealm.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/auth/ShiroRealm.java</span>
+											</div>
+										</td>
 									</tr>
 
 
 
 
+						<tr class="heading">
+							<td></td>
+							<td></td>
+						</tr>
+							<td></td>
+						</tr>
 
 
 			</table>
 		</div>
+		<script>
+			function test(section, project_name) {
+				var collapse = document.getElementsByClassName(section + "Button" + project_name);
+
+				for (var i = 0; i < collapse.length; i++) {
+				  collapse[i].classList.toggle("hide-me");
+				}
+				var button = document.getElementById(section + "Button" + project_name);
+				button.innerHTML = button.innerHTML === "+" ? "-" : "+";
+			}
+		</script>
 	</body>
 </html>
