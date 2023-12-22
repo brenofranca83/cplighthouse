@@ -56,6 +56,12 @@
 				font-weight: bold;
 			}
 
+			.invoice-box table tr.heading_name td {
+				background: rgb(216, 222, 23);
+				border-bottom: 1px solid #ddd;
+				font-weight: bold;
+			}
+
 			.invoice-box table tr.details td {
 				padding-bottom: 20px;
 			}
@@ -99,6 +105,58 @@
 
 			.invoice-box.rtl table tr td:nth-child(2) {
 				text-align: left;
+			}
+
+			.tooltip, .collapse .tooltip {
+				position: relative;
+				display: inline-block;
+				border-bottom: 1px dotted black; /* If you want dots under the hoverable text */
+			  }
+
+			  /* Tooltip text */
+			  .tooltip .tooltiptext {
+				visibility: hidden;
+				width: 120px;
+				background-color: #555;
+				color: #fff;
+				text-align: center;
+				padding: 5px 0;
+				border-radius: 6px;
+
+				/* Position the tooltip text */
+				position: absolute;
+				z-index: 1;
+				bottom: 125%;
+				left: 50%;
+				margin-left: -60px;
+
+				/* Fade in tooltip */
+				opacity: 0;
+				transition: opacity 0.3s;
+			  }
+
+			  /* Tooltip arrow */
+			  .tooltip .tooltiptext::after {
+				content: "";
+				position: absolute;
+				top: 100%;
+				left: 50%;
+				margin-left: -5px;
+				border-width: 5px;
+				border-style: solid;
+				border-color: #555 transparent transparent transparent;
+			  }
+
+			  /* Show the tooltip text when you mouse over the tooltip container */
+			  .tooltip:hover .tooltiptext {
+				visibility: visible;
+				opacity: 1;
+				height: auto;
+				width: auto;
+			  }
+
+			  .hide-me{
+				display: none;
 			}
 		</style>
 	</head>
@@ -151,8 +209,8 @@
 
 
 
-								<tr class="heading">
-									<td style="color: blue">Name</td>
+								<tr class="heading_name">
+									<td>Name</td>
 									<td></td>
 								</tr>
 									<td>fanout-fanin</td>
@@ -171,17 +229,18 @@
 
 
 								<tr class="heading">
-									<td>Dependencies</td>
-									<td></td>
+									<td colspan="4" class="categoryHeader">Dependencies
+										<button type="button" onclick="test('dependencies')" id="dependenciesButton">-</button>
+									</td>
 								</tr>
 
-								<tr>
+								<tr class="dependencies">
 									<td> <b>Name</b></td>
 									<td><b>Version</b></td>
 								</tr>
 
 
-									<tr>
+									<tr class="dependencies">
 
 
 											<td>org.junit.jupiter.junit-jupiter-engine</td>
@@ -204,7 +263,12 @@
 
 
 									<tr >
-										<td>.</td>
+										<td>
+											<div class="tooltip">
+												.
+												<span class="tooltiptext">../projetos/java-design-patterns/fanout-fanin</span>
+											</div>
+										</td>
 									</tr>
 
 
@@ -212,49 +276,65 @@
 
 
 								<tr class="heading">
-									<td>Source_files</td>
-									<td></td>
+									<td colspan="4" class="categoryHeader">
+										Source_files
+										<button type="button" onclick="test('source_files')" id="source_filesButton">-</button>
+									</td>
 								</tr>
 
 
-									<tr >
-										<td>fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/FanOutFanIn.java</td>
+									<tr class="source_files">
+										<td>
+											<div class="tooltip">
+												fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/FanOutFanIn.java
+												<span class="tooltiptext">../projetos/java-design-patterns/fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/FanOutFanIn.java</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/Consumer.java</td>
+									<tr class="source_files">
+										<td>
+											<div class="tooltip">
+												fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/Consumer.java
+												<span class="tooltiptext">../projetos/java-design-patterns/fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/Consumer.java</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/SquareNumberRequest.java</td>
+									<tr class="source_files">
+										<td>
+											<div class="tooltip">
+												fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/SquareNumberRequest.java
+												<span class="tooltiptext">../projetos/java-design-patterns/fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/SquareNumberRequest.java</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/App.java</td>
-									</tr>
-
-									<tr >
-										<td>fanout-fanin/src/test/java/com/iluwatar/fanout/fanin/AppTest.java</td>
-									</tr>
-
-									<tr >
-										<td>fanout-fanin/src/test/java/com/iluwatar/fanout/fanin/SquareNumberRequestTest.java</td>
-									</tr>
-
-									<tr >
-										<td>fanout-fanin/src/test/java/com/iluwatar/fanout/fanin/FanOutFanInTest.java</td>
+									<tr class="source_files">
+										<td>
+											<div class="tooltip">
+												fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/App.java
+												<span class="tooltiptext">../projetos/java-design-patterns/fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/App.java</span>
+											</div>
+										</td>
 									</tr>
 
 
 
 
+						<tr class="heading">
+							<td></td>
+							<td></td>
+						</tr>
+							<td></td>
+						</tr>
 
 
 
 
 
-								<tr class="heading">
-									<td style="color: blue">Name</td>
+								<tr class="heading_name">
+									<td>Name</td>
 									<td></td>
 								</tr>
 									<td>circuit-breaker</td>
@@ -273,17 +353,18 @@
 
 
 								<tr class="heading">
-									<td>Dependencies</td>
-									<td></td>
+									<td colspan="4" class="categoryHeader">Dependencies
+										<button type="button" onclick="test('dependencies')" id="dependenciesButton">-</button>
+									</td>
 								</tr>
 
-								<tr>
+								<tr class="dependencies">
 									<td> <b>Name</b></td>
 									<td><b>Version</b></td>
 								</tr>
 
 
-									<tr>
+									<tr class="dependencies">
 
 
 											<td>org.junit.jupiter.junit-jupiter-engine</td>
@@ -306,7 +387,12 @@
 
 
 									<tr >
-										<td>.</td>
+										<td>
+											<div class="tooltip">
+												.
+												<span class="tooltiptext">../projetos/java-design-patterns/circuit-breaker</span>
+											</div>
+										</td>
 									</tr>
 
 
@@ -314,68 +400,81 @@
 
 
 								<tr class="heading">
-									<td>Source_files</td>
-									<td></td>
+									<td colspan="4" class="categoryHeader">
+										Source_files
+										<button type="button" onclick="test('source_files')" id="source_filesButton">-</button>
+									</td>
 								</tr>
 
 
-									<tr >
-										<td>circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/MonitoringService.java</td>
+									<tr class="source_files">
+										<td>
+											<div class="tooltip">
+												circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/MonitoringService.java
+												<span class="tooltiptext">../projetos/java-design-patterns/circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/MonitoringService.java</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/DefaultCircuitBreaker.java</td>
+									<tr class="source_files">
+										<td>
+											<div class="tooltip">
+												circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/DefaultCircuitBreaker.java
+												<span class="tooltiptext">../projetos/java-design-patterns/circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/DefaultCircuitBreaker.java</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/QuickRemoteService.java</td>
+									<tr class="source_files">
+										<td>
+											<div class="tooltip">
+												circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/QuickRemoteService.java
+												<span class="tooltiptext">../projetos/java-design-patterns/circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/QuickRemoteService.java</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/App.java</td>
+									<tr class="source_files">
+										<td>
+											<div class="tooltip">
+												circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/App.java
+												<span class="tooltiptext">../projetos/java-design-patterns/circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/App.java</span>
+											</div>
+										</td>
 									</tr>
 
-									<tr >
-										<td>circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/CircuitBreaker.java</td>
-									</tr>
-
-									<tr >
-										<td>circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/RemoteService.java</td>
-									</tr>
-
-									<tr >
-										<td>circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/RemoteServiceException.java</td>
-									</tr>
-
-									<tr >
-										<td>circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/State.java</td>
-									</tr>
-
-									<tr >
-										<td>circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/DelayedRemoteService.java</td>
-									</tr>
-
-									<tr >
-										<td>circuit-breaker/src/test/java/com/iluwatar/circuitbreaker/DelayedRemoteServiceTest.java</td>
-									</tr>
-
-									<tr >
-										<td>circuit-breaker/src/test/java/com/iluwatar/circuitbreaker/AppTest.java</td>
-									</tr>
-
-									<tr >
-										<td>circuit-breaker/src/test/java/com/iluwatar/circuitbreaker/MonitoringServiceTest.java</td>
-									</tr>
-
-									<tr >
-										<td>circuit-breaker/src/test/java/com/iluwatar/circuitbreaker/DefaultCircuitBreakerTest.java</td>
+									<tr class="source_files">
+										<td>
+											<div class="tooltip">
+												circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/CircuitBreaker.java
+												<span class="tooltiptext">../projetos/java-design-patterns/circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/CircuitBreaker.java</span>
+											</div>
+										</td>
 									</tr>
 
 
 
+
+						<tr class="heading">
+							<td></td>
+							<td></td>
+						</tr>
+							<td></td>
+						</tr>
 
 
 			</table>
 		</div>
+		<script>
+			function test(section) {
+				var collapse = document.getElementsByClassName(section);
+
+				for (var i = 0; i < collapse.length; i++) {
+				  collapse[i].classList.toggle("hide-me");
+				}
+				var button = document.getElementById(section + "Button");
+				button.textContent = button.textContent === "+" ? "-" : "+";
+			}
+		</script>
 	</body>
 </html>
