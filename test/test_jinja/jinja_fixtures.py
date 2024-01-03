@@ -302,7 +302,9 @@ data_json_with_2_stacks_and_nested_projects = r"""{
                 "../projetos/mean-stack-angular6-crud-example/src/environments/environment.ts",
                 "../projetos/mean-stack-angular6-crud-example/src/polyfills.ts",
                 "../projetos/mean-stack-angular6-crud-example/src/index.html",
-                "../projetos/mean-stack-angular6-crud-example/src/main.ts"
+                "../projetos/mean-stack-angular6-crud-example/src/main.ts",
+                "../projetos/mean-stack-angular6-crud-example/e2e/home.html",
+                "../projetos/mean-stack-angular6-crud-example/e2e/style.css"
             ]
         },
         {
