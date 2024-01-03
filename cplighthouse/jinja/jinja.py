@@ -46,6 +46,24 @@ def change_source_folders_section(source_folders: list, folder: str):
     if len(source_folders) == 1:
         folder = "."
 
+    else:
+        path_relative = Path(source_folders[0])
+        path_is_relative = False
+        while not path_is_relative:
+            path_is_relative = True
+            for source_folder in source_folders:
+                if not Path(source_folder).is_relative_to(path_relative):
+                    path_parts = source_folder.split("/")
+                    path_parts.pop()
+                    path_relative = "/".join(path_parts)
+                    path_is_relative = False
+
+        source_folders = [path_relative]
+        folder = path_treatment(folder, source_folders)
+        folder_split = folder.split("/")
+        folder_split[0] = "."
+        folder = "/".join(folder_split)
+
     return folder
 
 
@@ -80,9 +98,18 @@ def path_treatment(path: str, source_folders):
                 x += 1
 
             path_relative = "/".join(path_split)
+
             if path_relative != path:
                 return path_relative
-    return path
+
+        source_folders_parent = []
+        for source_folder in source_folders:
+            source_folder = Path(source_folder).parent
+            source_folders_parent.append(str(source_folder))
+
+        path_relative = path_treatment(path, source_folders_parent)
+
+    return path_relative
 
 
 def simplify_path(path_str: str):
