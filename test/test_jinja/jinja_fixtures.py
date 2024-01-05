@@ -548,6 +548,389 @@ data_json_with_2_stacks_and_nested_projects = r"""{
     ]
 }"""
 
+data_json_with_3_stacks = r"""
+{
+    "angular >=6,^16": [
+        {
+            "name": "mean-angular6",
+            "path": "../projetos/mean-stack-angular6-crud-example/package.json",
+            "dependencies": [
+                {
+                    "name": "@types/jasmine",
+                    "version": "~2.8.6"
+                },
+                {
+                    "name": "morgan",
+                    "version": "^1.9.0"
+                },
+                {
+                    "name": "express",
+                    "version": "^4.16.3"
+                },
+                {
+                    "name": "mongoose",
+                    "version": "^5.1.1"
+                },
+                {
+                    "name": "zone.js",
+                    "version": "^0.8.26"
+                },
+                {
+                    "name": "@angular/compiler",
+                    "version": "^6.0.0"
+                },
+                {
+                    "name": "@angular/platform-browser",
+                    "version": "^6.0.0"
+                },
+                {
+                    "name": "rxjs",
+                    "version": "^6.0.0"
+                },
+                {
+                    "name": "@angular/http",
+                    "version": "^6.0.0"
+                },
+                {
+                    "name": "@angular/animations",
+                    "version": "^6.0.0"
+                },
+                {
+                    "name": "karma-chrome-launcher",
+                    "version": "~2.2.0"
+                },
+                {
+                    "name": "@angular/router",
+                    "version": "^6.0.0"
+                },
+                {
+                    "name": "@angular/platform-browser-dynamic",
+                    "version": "^6.0.0"
+                }
+            ],
+            "source_folders": [
+                "../projetos/mean-stack-angular6-crud-example/src"
+            ],
+            "source_files": [
+                "../projetos/mean-stack-angular6-crud-example/src/environments/environment.prod.ts",
+                "../projetos/mean-stack-angular6-crud-example/src/environments/environment.ts",
+                "../projetos/mean-stack-angular6-crud-example/src/polyfills.ts",
+                "../projetos/mean-stack-angular6-crud-example/src/index.html",
+                "../projetos/mean-stack-angular6-crud-example/src/main.ts",
+                "../projetos/mean-stack-angular6-crud-example/src/app/api.service.ts",
+                "../projetos/mean-stack-angular6-crud-example/src/app/app.component.html",
+                "../projetos/mean-stack-angular6-crud-example/src/app/app.component.css",
+                "../projetos/mean-stack-angular6-crud-example/src/app/app.component.spec.ts",
+                "../projetos/mean-stack-angular6-crud-example/src/app/book-detail/book-detail.component.spec.ts",
+                "../projetos/mean-stack-angular6-crud-example/src/app/book-detail/book-detail.component.ts",
+                "../projetos/mean-stack-angular6-crud-example/src/app/book-detail/book-detail.component.html",
+                "../projetos/mean-stack-angular6-crud-example/src/app/book-detail/book-detail.component.css",
+                "../projetos/mean-stack-angular6-crud-example/src/app/book/book.component.spec.ts",
+                "../projetos/mean-stack-angular6-crud-example/src/app/app.component.ts",
+                "../projetos/mean-stack-angular6-crud-example/src/app/app.module.ts"
+            ]
+        }
+    ],
+    "java >=8": [
+        {
+            "name": "com.springboot.demo",
+            "path": "../projetos/Java/springboot-shiro/pom.xml",
+            "dependencies": [
+                {
+                    "name": "org.springframework.boot.spring-boot-starter",
+                    "version": ""
+                },
+                {
+                    "name": "org.springframework.boot.spring-boot-starter-test",
+                    "version": ""
+                },
+                {
+                    "name": "org.springframework.boot.spring-boot-starter-web",
+                    "version": ""
+                },
+                {
+                    "name": "org.springframework.boot.spring-boot-starter-thymeleaf",
+                    "version": ""
+                },
+                {
+                    "name": "mysql.mysql-connector-java",
+                    "version": ""
+                },
+                {
+                    "name": "com.baomidou.mybatis-plus-boot-starter",
+                    "version": "3.1.0"
+                },
+                {
+                    "name": "com.baomidou.mybatis-plus-generator",
+                    "version": "3.1.0"
+                }
+            ],
+            "source_folders": [
+                "../projetos/Java/springboot-shiro",
+                "../projetos/Java/springboot-hoki",
+                "../projetos/Java/springboot-pefu"
+
+            ],
+            "source_files": [
+                "../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/domain/QueryRequest.java",
+                "../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/domain/ResponseBo.java",
+                "../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/generatir/CodeGenerator.java",
+                "../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/generatir/App.java",
+                "../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/generatir/GeneratorUtils.java",
+                "../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/Swagger2.java",
+                "../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/MybatisPlusConfig.java",
+                "../projetos/Java/springboot-hoki/src/main/java/com/springboot/demo/common/config/main.java",
+                "../projetos/Java/springboot-hoki/src/main/java/com/springboot/demo/common/config/Class.java",
+                "../projetos/Java/springboot-pefu/src/main/java/com/springboot/demo/common/config/Teste.java",
+                "../projetos/Java/springboot-pefu/src/main/java/com/springboot/demo/common/config/Teste2.java",
+                "../projetos/Java/springboot-pefu/src/main/java/com/springboot/demo/common/config/Teste3.java"
+
+
+            ]
+        },
+        {
+            "name": "org.seckill.seckill",
+            "path": "../projetos/Java/seckill/pom.xml",
+            "dependencies": [
+                {
+                    "name": "junit.junit",
+                    "version": "4.11"
+                },
+                {
+                    "name": "org.slf4j.slf4j-api",
+                    "version": "1.7.12"
+                },
+                {
+                    "name": "ch.qos.logback.logback-core",
+                    "version": "1.1.1"
+                },
+                {
+                    "name": "ch.qos.logback.logback-classic",
+                    "version": "1.1.1"
+                },
+                {
+                    "name": "mysql.mysql-connector-java",
+                    "version": "5.1.35"
+                },
+                {
+                    "name": "c3p0.c3p0",
+                    "version": "0.9.1.2"
+                },
+                {
+                    "name": "org.mybatis.mybatis",
+                    "version": "3.3.0"
+                },
+                {
+                    "name": "org.mybatis.mybatis-spring",
+                    "version": "1.2.3"
+                },
+                {
+                    "name": "taglibs.standard",
+                    "version": "1.1.2"
+                },
+                {
+                    "name": "jstl.jstl",
+                    "version": "1.2"
+                },
+                {
+                    "name": "com.fasterxml.jackson.core.jackson-databind",
+                    "version": "2.9.10.1"
+                },
+                {
+                    "name": "javax.servlet.javax.servlet-api",
+                    "version": "3.1.0"
+                },
+                {
+                    "name": "org.springframework.spring-core",
+                    "version": "4.1.7.RELEASE"
+                },
+                {
+                    "name": "org.springframework.spring-beans",
+                    "version": "4.1.7.RELEASE"
+                },
+                {
+                    "name": "org.springframework.spring-context",
+                    "version": "4.1.7.RELEASE"
+                },
+                {
+                    "name": "org.springframework.spring-jdbc",
+                    "version": "4.1.7.RELEASE"
+                },
+                {
+                    "name": "org.springframework.spring-tx",
+                    "version": "4.1.7.RELEASE"
+                },
+                {
+                    "name": "org.springframework.spring-web",
+                    "version": "4.1.7.RELEASE"
+                },
+                {
+                    "name": "org.springframework.spring-webmvc",
+                    "version": "4.1.7.RELEASE"
+                },
+                {
+                    "name": "org.springframework.spring-test",
+                    "version": "4.1.7.RELEASE"
+                }
+            ],
+            "source_folders": [
+                "../projetos/Java/seckill",
+                "../projetos/Java/components"
+
+            ],
+            "source_files": [
+                "../projetos/Java/seckill/src/main/java/org/seckill/enums/SeckillStatEnum.java",
+                "../projetos/Java/seckill/src/main/java/org/seckill/web/SeckillController.java",
+                "../projetos/Java/seckill/src/main/java/org/seckill/dto/SeckillExecutionRsp.java",
+                "../projetos/Java/seckill/src/main/java/org/seckill/dto/SeckillResult.java",
+                "../projetos/Java/seckill/src/main/java/org/seckill/dto/ExposerRsp.java",
+                "../projetos/Java/components/src/test/java/org/dao/SuccessKilledDaoTest.java",
+                "../projetos/Java/components/src/test/java/org/seckill/service/SeckillServiceTest.java"
+            ]
+        }
+    ],
+    "react ^18.2.0": [
+        {
+            "name": "react-native-svg",
+            "path": "../projetos/react/package.json",
+            "dependencies": [
+                {
+                    "name": "css-select",
+                    "version": "^5.1.0"
+                },
+                {
+                    "name": "react-test-renderer",
+                    "version": "^18.2.0"
+                },
+                {
+                    "name": "css-tree",
+                    "version": "^1.1.3"
+                },
+                {
+                    "name": "babel-jest",
+                    "version": "^28.1.0"
+                },
+                {
+                    "name": "@typescript-eslint/eslint-plugin",
+                    "version": "^5.11.0"
+                },
+                {
+                    "name": "release-it",
+                    "version": "^14.12.5"
+                },
+                {
+                    "name": "eslint-plugin-standard",
+                    "version": "^5.0.0"
+                },
+                {
+                    "name": "eslint-config-prettier",
+                    "version": "^8.3.0"
+                },
+                {
+                    "name": "eslint-import-resolver-babel-module",
+                    "version": "^5.3.2"
+                },
+                {
+                    "name": "react-native",
+                    "version": "*"
+                },
+                {
+                    "name": "husky",
+                    "version": "^8.0.1"
+                },
+                {
+                    "name": "@types/react",
+                    "version": "^18.2.18"
+                },
+                {
+                    "name": "react-native-windows",
+                    "version": "^0.72.4"
+                },
+                {
+                    "name": "@react-native-community/eslint-plugin",
+                    "version": "^1.2.0"
+                },
+                {
+                    "name": "@types/jest",
+                    "version": "^27.5.2"
+                },
+                {
+                    "name": "lint-staged",
+                    "version": "^13.0.3"
+                },
+                {
+                    "name": "react",
+                    "version": "*"
+                },
+                {
+                    "name": "eslint-plugin-n",
+                    "version": "^16.0.0"
+                },
+                {
+                    "name": "@react-native-community/eslint-config",
+                    "version": "^3.0.2"
+                },
+                {
+                    "name": "@react-native/babel-plugin-codegen",
+                    "version": "^0.71.0"
+                },
+                {
+                    "name": "babel-eslint",
+                    "version": "^10.1.0"
+                },
+                {
+                    "name": "babel-plugin-module-resolver",
+                    "version": "^5.0.0"
+                },
+                {
+                    "name": "eslint-plugin-promise",
+                    "version": "^6.1.1"
+                },
+                {
+                    "name": "prettier",
+                    "version": "3.0.1"
+                }
+            ],
+            "source_folders": [
+                "../projetos/react/src"
+            ],
+            "source_files": [
+                "../projetos/react/src/xml.tsx",
+                "../projetos/react/src/css/index.tsx",
+                "../projetos/react/src/css/LocalSvg.tsx",
+                "../projetos/react/src/css/css.tsx",
+                "../projetos/react/src/elements/Circle.tsx",
+                "../projetos/react/src/elements/Line.tsx",
+                "../projetos/react/src/elements/Shape.tsx",
+                "../projetos/react/src/elements/Image.tsx",
+                "../projetos/react/src/elements/Path.tsx",
+                "../projetos/react/src/ReactNativeSVG.web.ts",
+                "../projetos/react/src/fabric/IOSSvgViewNativeComponent.ts",
+                "../projetos/react/src/fabric/SymbolNativeComponent.ts",
+                "../projetos/react/src/fabric/PatternNativeComponent.ts",
+                "../projetos/react/src/fabric/RadialGradientNativeComponent.ts",
+                "../projetos/react/src/fabric/TSpanNativeComponent.ts",
+                "../projetos/react/src/fabric/ImageNativeComponent.ts",
+                "../projetos/react/src/fabric/NativeSvgViewModule.ts",
+                "../projetos/react/src/fabric/ForeignObjectNativeComponent.ts",
+                "../projetos/react/src/fabric/GroupNativeComponent.ts",
+                "../projetos/react/src/fabric/RectNativeComponent.ts",
+                "../projetos/react/src/fabric/MaskNativeComponent.ts",
+                "../projetos/react/src/fabric/TextNativeComponent.ts",
+                "../projetos/react/src/fabric/DefsNativeComponent.ts",
+                "../projetos/react/src/fabric/PathNativeComponent.ts",
+                "../projetos/react/src/fabric/ClipPathNativeComponent.ts",
+                "../projetos/react/src/fabric/UseNativeComponent.ts",
+                "../projetos/react/src/fabric/NativeSvgRenderableModule.ts",
+                "../projetos/react/src/fabric/TextPathNativeComponent.ts",
+                "../projetos/react/src/fabric/LinearGradientNativeComponent.ts",
+                "../projetos/react/src/fabric/index.ts",
+                "../projetos/react/src/fabric/utils.ts"
+            ]
+        }
+    ]
+}"""
+
 
 def make_data_json_with_1_project(folder_path):
     project_files = {
@@ -570,6 +953,14 @@ def make_data_json_with_2_stacks(folder_path):
 def make_data_json_with_2_stacks_and_nested_projects(folder_path):
     project_files = {
         "data.json": data_json_with_2_stacks_and_nested_projects,
+        "output.html": None,
+    }
+    return create_project(folder_path, project_files)
+
+
+def make_data_json_with_3_stacks(folder_path):
+    project_files = {
+        "data.json": data_json_with_3_stacks,
         "output.html": None,
     }
     return create_project(folder_path, project_files)

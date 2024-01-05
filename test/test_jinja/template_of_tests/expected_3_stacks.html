@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>Stack Report</title>
+		<!-- Credits to the Original Model -->
+		<meta name="author" content="Sparksuite">
+		<!-- Link to Original Repository and License -->
+		<!-- <link href="https://github.com/sparksuite/simple-html-invoice-template"> -->
+		<link rel="license" href="https://github.com/sparksuite/simple-html-invoice-template/blob/master/LICENSE">
+		<style>
+			.invoice-box {
+				max-width: 800px;
+				margin: auto;
+				padding: 30px;
+				border: 1px solid #eee;
+				box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+				font-size: 16px;
+				line-height: 24px;
+				font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif;
+				color: #555;
+			}
+
+			.invoice-box table {
+				width: 100%;
+				line-height: inherit;
+				text-align: left;
+			}
+
+			.invoice-box table td {
+				padding: 5px;
+				vertical-align: top;
+			}
+
+			.invoice-box table tr td:nth-child(2) {
+				text-align: right;
+			}
+
+			.invoice-box table tr.top table td {
+				padding-bottom: 20px;
+			}
+
+			.invoice-box table tr.top table td.title {
+				font-size: 45px;
+				line-height: 45px;
+				color: #333;
+			}
+
+			.invoice-box table tr.information table td {
+				padding-bottom: 40px;
+			}
+
+			.invoice-box table tr.heading td {
+				background: #eee;
+				border-bottom: 1px solid #ddd;
+				font-weight: bold;
+			}
+
+			.invoice-box table tr.heading_name td {
+				background: rgb(216, 222, 23);
+				border-bottom: 1px solid #ddd;
+				font-weight: bold;
+			}
+
+			.invoice-box table tr.details td {
+				padding-bottom: 20px;
+			}
+
+			.invoice-box table tr.item td {
+				border-bottom: 1px solid #eee;
+			}
+
+			.invoice-box table tr.item.last td {
+				border-bottom: none;
+			}
+
+			.invoice-box table tr.total td:nth-child(2) {
+				border-top: 2px solid #eee;
+				font-weight: bold;
+			}
+
+			@media only screen and (max-width: 600px) {
+				.invoice-box table tr.top table td {
+					width: 100%;
+					display: block;
+					text-align: center;
+				}
+
+				.invoice-box table tr.information table td {
+					width: 100%;
+					display: block;
+					text-align: center;
+				}
+			}
+
+			/** RTL **/
+			.invoice-box.rtl {
+				direction: rtl;
+				font-family: Tahoma, 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif;
+			}
+
+			.invoice-box.rtl table {
+				text-align: right;
+			}
+
+			.invoice-box.rtl table tr td:nth-child(2) {
+				text-align: left;
+			}
+
+			.tooltip, .collapse .tooltip {
+				position: relative;
+				display: inline-block;
+				border-bottom: 1px dotted black; /* If you want dots under the hoverable text */
+			  }
+
+			  /* Tooltip text */
+			  .tooltip .tooltiptext {
+				visibility: hidden;
+				width: 120px;
+				background-color: #555;
+				color: #fff;
+				text-align: center;
+				padding: 5px 0;
+				border-radius: 6px;
+
+				/* Position the tooltip text */
+				position: absolute;
+				z-index: 1;
+				bottom: 125%;
+				left: 50%;
+				margin-left: -60px;
+
+				/* Fade in tooltip */
+				opacity: 0;
+				transition: opacity 0.3s;
+			  }
+
+			  /* Tooltip arrow */
+			  .tooltip .tooltiptext::after {
+				content: "";
+				position: absolute;
+				top: 100%;
+				left: 50%;
+				margin-left: -5px;
+				border-width: 5px;
+				border-style: solid;
+				border-color: #555 transparent transparent transparent;
+			  }
+
+			  /* Show the tooltip text when you mouse over the tooltip container */
+			  .tooltip:hover .tooltiptext {
+				visibility: visible;
+				opacity: 1;
+				height: auto;
+				width: auto;
+			  }
+
+			  .hide-me{
+				display: none;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="invoice-box">
+			<table cellpadding="0" cellspacing="0">
+				<tr class="top">
+					<td colspan="2">
+						<table>
+							<tr>
+								<td class="title">
+									<img
+										src="logo.png"
+										style="width: 100%; max-width: 300px"
+									/>
+								</td>
+
+							</tr>
+						</table>
+					</td>
+				</tr>
+
+				<tr class="information">
+					<td colspan="2">
+						<table>
+							<tr>
+								<td>
+									<b>Continuous Practices Light House<br />
+									<br /> <b>Stack Report:</b>
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+
+
+
+					<tr class="heading">
+						<td style="color: purple">Programming language </td>
+						<td></td>
+					</tr>
+
+					<tr class="details">
+						<td>angular >=6,^16</td>
+					</tr>
+
+
+
+
+
+
+
+
+								<tr class="heading_name">
+									<td>Name</td>
+									<td></td>
+								</tr>
+									<td>mean-angular6</td>
+								</tr>
+
+
+
+
+
+								<tr class="heading">
+									<td>Path</td>
+									<td></td>
+								</tr>
+									<td>mean-stack-angular6-crud-example/package.json</td>
+								</tr>
+
+
+
+
+								<tr class="heading">
+									<td colspan="4" class="categoryHeader">Dependencies
+										<button type="button" onclick="test('dependencies', 'mean-angular6')" id="dependenciesButtonmean-angular6">-</button>
+									</td>
+								</tr>
+
+								<tr class="dependenciesButtonmean-angular6">
+									<td> <b>Name</b></td>
+									<td><b>Version</b></td>
+								</tr>
+
+
+									<tr class="dependenciesButtonmean-angular6">
+
+
+											<td>@types/jasmine</td>
+
+
+
+											<td>~2.8.6</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonmean-angular6">
+
+
+											<td>morgan</td>
+
+
+
+											<td>^1.9.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonmean-angular6">
+
+
+											<td>express</td>
+
+
+
+											<td>^4.16.3</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonmean-angular6">
+
+
+											<td>mongoose</td>
+
+
+
+											<td>^5.1.1</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonmean-angular6">
+
+
+											<td>zone.js</td>
+
+
+
+											<td>^0.8.26</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonmean-angular6">
+
+
+											<td>@angular/compiler</td>
+
+
+
+											<td>^6.0.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonmean-angular6">
+
+
+											<td>@angular/platform-browser</td>
+
+
+
+											<td>^6.0.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonmean-angular6">
+
+
+											<td>rxjs</td>
+
+
+
+											<td>^6.0.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonmean-angular6">
+
+
+											<td>@angular/http</td>
+
+
+
+											<td>^6.0.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonmean-angular6">
+
+
+											<td>@angular/animations</td>
+
+
+
+											<td>^6.0.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonmean-angular6">
+
+
+											<td>karma-chrome-launcher</td>
+
+
+
+											<td>~2.2.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonmean-angular6">
+
+
+											<td>@angular/router</td>
+
+
+
+											<td>^6.0.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonmean-angular6">
+
+
+											<td>@angular/platform-browser-dynamic</td>
+
+
+
+											<td>^6.0.0</td>
+
+
+									</tr>
+
+
+
+
+
+
+								<tr class="heading">
+									<td>Source_folders</td>
+									<td></td>
+								</tr>
+
+
+									<tr >
+										<td>
+											<div class="tooltip">
+												.
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src</span>
+											</div>
+										</td>
+									</tr>
+
+
+
+
+
+
+
+								<tr class="heading">
+									<td colspan="4" class="categoryHeader">
+										Source_files
+										<button type="button" onclick="test('source_files', 'mean-angular6')" id="source_filesButtonmean-angular6">-</button>
+									</td>
+								</tr>
+
+
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												src/environments/environment.prod.ts
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/environments/environment.prod.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												src/environments/environment.ts
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/environments/environment.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												src/polyfills.ts
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/polyfills.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												src/index.html
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/index.html</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												src/main.ts
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/main.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												src/app/api.service.ts
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/app/api.service.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												src/app/app.component.html
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/app/app.component.html</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												src/app/app.component.css
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/app/app.component.css</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												src/app/app.component.spec.ts
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/app/app.component.spec.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												src/app/book-detail/book-detail.component.spec.ts
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/app/book-detail/book-detail.component.spec.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												src/app/book-detail/book-detail.component.ts
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/app/book-detail/book-detail.component.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												src/app/book-detail/book-detail.component.html
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/app/book-detail/book-detail.component.html</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												src/app/book-detail/book-detail.component.css
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/app/book-detail/book-detail.component.css</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												src/app/book/book.component.spec.ts
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/app/book/book.component.spec.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												src/app/app.component.ts
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/app/app.component.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonmean-angular6">
+										<td>
+											<div class="tooltip">
+												src/app/app.module.ts
+												<span class="tooltiptext">../projetos/mean-stack-angular6-crud-example/src/app/app.module.ts</span>
+											</div>
+										</td>
+									</tr>
+
+
+
+
+						<tr class="heading">
+							<td></td>
+							<td></td>
+						</tr>
+							<td></td>
+						</tr>
+
+
+
+					<tr class="heading">
+						<td style="color: purple">Programming language </td>
+						<td></td>
+					</tr>
+
+					<tr class="details">
+						<td>java >=8</td>
+					</tr>
+
+
+
+
+
+
+
+
+								<tr class="heading_name">
+									<td>Name</td>
+									<td></td>
+								</tr>
+									<td>com.springboot.demo</td>
+								</tr>
+
+
+
+
+
+								<tr class="heading">
+									<td>Path</td>
+									<td></td>
+								</tr>
+									<td>springboot-shiro/pom.xml</td>
+								</tr>
+
+
+
+
+								<tr class="heading">
+									<td colspan="4" class="categoryHeader">Dependencies
+										<button type="button" onclick="test('dependencies', 'com.springboot.demo')" id="dependenciesButtoncom.springboot.demo">-</button>
+									</td>
+								</tr>
+
+								<tr class="dependenciesButtoncom.springboot.demo">
+									<td> <b>Name</b></td>
+									<td><b>Version</b></td>
+								</tr>
+
+
+									<tr class="dependenciesButtoncom.springboot.demo">
+
+
+											<td>org.springframework.boot.spring-boot-starter</td>
+
+
+
+											<td>empty</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtoncom.springboot.demo">
+
+
+											<td>org.springframework.boot.spring-boot-starter-test</td>
+
+
+
+											<td>empty</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtoncom.springboot.demo">
+
+
+											<td>org.springframework.boot.spring-boot-starter-web</td>
+
+
+
+											<td>empty</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtoncom.springboot.demo">
+
+
+											<td>org.springframework.boot.spring-boot-starter-thymeleaf</td>
+
+
+
+											<td>empty</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtoncom.springboot.demo">
+
+
+											<td>mysql.mysql-connector-java</td>
+
+
+
+											<td>empty</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtoncom.springboot.demo">
+
+
+											<td>com.baomidou.mybatis-plus-boot-starter</td>
+
+
+
+											<td>3.1.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtoncom.springboot.demo">
+
+
+											<td>com.baomidou.mybatis-plus-generator</td>
+
+
+
+											<td>3.1.0</td>
+
+
+									</tr>
+
+
+
+
+
+
+								<tr class="heading">
+									<td>Source_folders</td>
+									<td></td>
+								</tr>
+
+
+									<tr >
+										<td>
+											<div class="tooltip">
+												./springboot-shiro
+												<span class="tooltiptext">../projetos/Java/springboot-shiro</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr >
+										<td>
+											<div class="tooltip">
+												./springboot-hoki
+												<span class="tooltiptext">../projetos/Java/springboot-hoki</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr >
+										<td>
+											<div class="tooltip">
+												./springboot-pefu
+												<span class="tooltiptext">../projetos/Java/springboot-pefu</span>
+											</div>
+										</td>
+									</tr>
+
+
+
+
+
+
+
+								<tr class="heading">
+									<td colspan="4" class="categoryHeader">
+										Source_files
+										<button type="button" onclick="test('source_files', 'com.springboot.demo')" id="source_filesButtoncom.springboot.demo">-</button>
+									</td>
+								</tr>
+
+
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot/demo/common/domain/QueryRequest.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/domain/QueryRequest.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot/demo/common/domain/ResponseBo.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/domain/ResponseBo.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/.../generatir/CodeGenerator.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/generatir/CodeGenerator.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot/demo/common/config/generatir/App.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/generatir/App.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/.../generatir/GeneratorUtils.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/generatir/GeneratorUtils.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot/demo/common/config/Swagger2.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/Swagger2.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot/demo/common/config/MybatisPlusConfig.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/MybatisPlusConfig.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-hoki/src/main/java/com/springboot/demo/common/config/main.java
+												<span class="tooltiptext">../projetos/Java/springboot-hoki/src/main/java/com/springboot/demo/common/config/main.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-hoki/src/main/java/com/springboot/demo/common/config/Class.java
+												<span class="tooltiptext">../projetos/Java/springboot-hoki/src/main/java/com/springboot/demo/common/config/Class.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-pefu/src/main/java/com/springboot/demo/common/config/Teste.java
+												<span class="tooltiptext">../projetos/Java/springboot-pefu/src/main/java/com/springboot/demo/common/config/Teste.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-pefu/src/main/java/com/springboot/demo/common/config/Teste2.java
+												<span class="tooltiptext">../projetos/Java/springboot-pefu/src/main/java/com/springboot/demo/common/config/Teste2.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtoncom.springboot.demo">
+										<td>
+											<div class="tooltip">
+												springboot-pefu/src/main/java/com/springboot/demo/common/config/Teste3.java
+												<span class="tooltiptext">../projetos/Java/springboot-pefu/src/main/java/com/springboot/demo/common/config/Teste3.java</span>
+											</div>
+										</td>
+									</tr>
+
+
+
+
+						<tr class="heading">
+							<td></td>
+							<td></td>
+						</tr>
+							<td></td>
+						</tr>
+
+
+
+
+
+
+
+								<tr class="heading_name">
+									<td>Name</td>
+									<td></td>
+								</tr>
+									<td>org.seckill.seckill</td>
+								</tr>
+
+
+
+
+
+								<tr class="heading">
+									<td>Path</td>
+									<td></td>
+								</tr>
+									<td>seckill/pom.xml</td>
+								</tr>
+
+
+
+
+								<tr class="heading">
+									<td colspan="4" class="categoryHeader">Dependencies
+										<button type="button" onclick="test('dependencies', 'org.seckill.seckill')" id="dependenciesButtonorg.seckill.seckill">-</button>
+									</td>
+								</tr>
+
+								<tr class="dependenciesButtonorg.seckill.seckill">
+									<td> <b>Name</b></td>
+									<td><b>Version</b></td>
+								</tr>
+
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>junit.junit</td>
+
+
+
+											<td>4.11</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>org.slf4j.slf4j-api</td>
+
+
+
+											<td>1.7.12</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>ch.qos.logback.logback-core</td>
+
+
+
+											<td>1.1.1</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>ch.qos.logback.logback-classic</td>
+
+
+
+											<td>1.1.1</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>mysql.mysql-connector-java</td>
+
+
+
+											<td>5.1.35</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>c3p0.c3p0</td>
+
+
+
+											<td>0.9.1.2</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>org.mybatis.mybatis</td>
+
+
+
+											<td>3.3.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>org.mybatis.mybatis-spring</td>
+
+
+
+											<td>1.2.3</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>taglibs.standard</td>
+
+
+
+											<td>1.1.2</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>jstl.jstl</td>
+
+
+
+											<td>1.2</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>com.fasterxml.jackson.core.jackson-databind</td>
+
+
+
+											<td>2.9.10.1</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>javax.servlet.javax.servlet-api</td>
+
+
+
+											<td>3.1.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>org.springframework.spring-core</td>
+
+
+
+											<td>4.1.7.RELEASE</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>org.springframework.spring-beans</td>
+
+
+
+											<td>4.1.7.RELEASE</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>org.springframework.spring-context</td>
+
+
+
+											<td>4.1.7.RELEASE</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>org.springframework.spring-jdbc</td>
+
+
+
+											<td>4.1.7.RELEASE</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>org.springframework.spring-tx</td>
+
+
+
+											<td>4.1.7.RELEASE</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>org.springframework.spring-web</td>
+
+
+
+											<td>4.1.7.RELEASE</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>org.springframework.spring-webmvc</td>
+
+
+
+											<td>4.1.7.RELEASE</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonorg.seckill.seckill">
+
+
+											<td>org.springframework.spring-test</td>
+
+
+
+											<td>4.1.7.RELEASE</td>
+
+
+									</tr>
+
+
+
+
+
+
+								<tr class="heading">
+									<td>Source_folders</td>
+									<td></td>
+								</tr>
+
+
+									<tr >
+										<td>
+											<div class="tooltip">
+												./seckill
+												<span class="tooltiptext">../projetos/Java/seckill</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr >
+										<td>
+											<div class="tooltip">
+												./components
+												<span class="tooltiptext">../projetos/Java/components</span>
+											</div>
+										</td>
+									</tr>
+
+
+
+
+
+
+
+								<tr class="heading">
+									<td colspan="4" class="categoryHeader">
+										Source_files
+										<button type="button" onclick="test('source_files', 'org.seckill.seckill')" id="source_filesButtonorg.seckill.seckill">-</button>
+									</td>
+								</tr>
+
+
+									<tr class="source_filesButtonorg.seckill.seckill">
+										<td>
+											<div class="tooltip">
+												seckill/src/main/java/org/seckill/enums/SeckillStatEnum.java
+												<span class="tooltiptext">../projetos/Java/seckill/src/main/java/org/seckill/enums/SeckillStatEnum.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonorg.seckill.seckill">
+										<td>
+											<div class="tooltip">
+												seckill/src/main/java/org/seckill/web/SeckillController.java
+												<span class="tooltiptext">../projetos/Java/seckill/src/main/java/org/seckill/web/SeckillController.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonorg.seckill.seckill">
+										<td>
+											<div class="tooltip">
+												seckill/src/main/java/org/seckill/dto/SeckillExecutionRsp.java
+												<span class="tooltiptext">../projetos/Java/seckill/src/main/java/org/seckill/dto/SeckillExecutionRsp.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonorg.seckill.seckill">
+										<td>
+											<div class="tooltip">
+												seckill/src/main/java/org/seckill/dto/SeckillResult.java
+												<span class="tooltiptext">../projetos/Java/seckill/src/main/java/org/seckill/dto/SeckillResult.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonorg.seckill.seckill">
+										<td>
+											<div class="tooltip">
+												seckill/src/main/java/org/seckill/dto/ExposerRsp.java
+												<span class="tooltiptext">../projetos/Java/seckill/src/main/java/org/seckill/dto/ExposerRsp.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonorg.seckill.seckill">
+										<td>
+											<div class="tooltip">
+												components/src/test/java/org/dao/SuccessKilledDaoTest.java
+												<span class="tooltiptext">../projetos/Java/components/src/test/java/org/dao/SuccessKilledDaoTest.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonorg.seckill.seckill">
+										<td>
+											<div class="tooltip">
+												components/src/test/java/org/seckill/service/SeckillServiceTest.java
+												<span class="tooltiptext">../projetos/Java/components/src/test/java/org/seckill/service/SeckillServiceTest.java</span>
+											</div>
+										</td>
+									</tr>
+
+
+
+
+						<tr class="heading">
+							<td></td>
+							<td></td>
+						</tr>
+							<td></td>
+						</tr>
+
+
+
+					<tr class="heading">
+						<td style="color: purple">Programming language </td>
+						<td></td>
+					</tr>
+
+					<tr class="details">
+						<td>react ^18.2.0</td>
+					</tr>
+
+
+
+
+
+
+
+
+								<tr class="heading_name">
+									<td>Name</td>
+									<td></td>
+								</tr>
+									<td>react-native-svg</td>
+								</tr>
+
+
+
+
+
+								<tr class="heading">
+									<td>Path</td>
+									<td></td>
+								</tr>
+									<td>react/package.json</td>
+								</tr>
+
+
+
+
+								<tr class="heading">
+									<td colspan="4" class="categoryHeader">Dependencies
+										<button type="button" onclick="test('dependencies', 'react-native-svg')" id="dependenciesButtonreact-native-svg">-</button>
+									</td>
+								</tr>
+
+								<tr class="dependenciesButtonreact-native-svg">
+									<td> <b>Name</b></td>
+									<td><b>Version</b></td>
+								</tr>
+
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>css-select</td>
+
+
+
+											<td>^5.1.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>react-test-renderer</td>
+
+
+
+											<td>^18.2.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>css-tree</td>
+
+
+
+											<td>^1.1.3</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>babel-jest</td>
+
+
+
+											<td>^28.1.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>@typescript-eslint/eslint-plugin</td>
+
+
+
+											<td>^5.11.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>release-it</td>
+
+
+
+											<td>^14.12.5</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>eslint-plugin-standard</td>
+
+
+
+											<td>^5.0.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>eslint-config-prettier</td>
+
+
+
+											<td>^8.3.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>eslint-import-resolver-babel-module</td>
+
+
+
+											<td>^5.3.2</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>react-native</td>
+
+
+
+											<td>*</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>husky</td>
+
+
+
+											<td>^8.0.1</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>@types/react</td>
+
+
+
+											<td>^18.2.18</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>react-native-windows</td>
+
+
+
+											<td>^0.72.4</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>@react-native-community/eslint-plugin</td>
+
+
+
+											<td>^1.2.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>@types/jest</td>
+
+
+
+											<td>^27.5.2</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>lint-staged</td>
+
+
+
+											<td>^13.0.3</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>react</td>
+
+
+
+											<td>*</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>eslint-plugin-n</td>
+
+
+
+											<td>^16.0.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>@react-native-community/eslint-config</td>
+
+
+
+											<td>^3.0.2</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>@react-native/babel-plugin-codegen</td>
+
+
+
+											<td>^0.71.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>babel-eslint</td>
+
+
+
+											<td>^10.1.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>babel-plugin-module-resolver</td>
+
+
+
+											<td>^5.0.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>eslint-plugin-promise</td>
+
+
+
+											<td>^6.1.1</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonreact-native-svg">
+
+
+											<td>prettier</td>
+
+
+
+											<td>3.0.1</td>
+
+
+									</tr>
+
+
+
+
+
+
+								<tr class="heading">
+									<td>Source_folders</td>
+									<td></td>
+								</tr>
+
+
+									<tr >
+										<td>
+											<div class="tooltip">
+												.
+												<span class="tooltiptext">../projetos/react/src</span>
+											</div>
+										</td>
+									</tr>
+
+
+
+
+
+
+
+								<tr class="heading">
+									<td colspan="4" class="categoryHeader">
+										Source_files
+										<button type="button" onclick="test('source_files', 'react-native-svg')" id="source_filesButtonreact-native-svg">-</button>
+									</td>
+								</tr>
+
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/xml.tsx
+												<span class="tooltiptext">../projetos/react/src/xml.tsx</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/css/index.tsx
+												<span class="tooltiptext">../projetos/react/src/css/index.tsx</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/css/LocalSvg.tsx
+												<span class="tooltiptext">../projetos/react/src/css/LocalSvg.tsx</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/css/css.tsx
+												<span class="tooltiptext">../projetos/react/src/css/css.tsx</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/elements/Circle.tsx
+												<span class="tooltiptext">../projetos/react/src/elements/Circle.tsx</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/elements/Line.tsx
+												<span class="tooltiptext">../projetos/react/src/elements/Line.tsx</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/elements/Shape.tsx
+												<span class="tooltiptext">../projetos/react/src/elements/Shape.tsx</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/elements/Image.tsx
+												<span class="tooltiptext">../projetos/react/src/elements/Image.tsx</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/elements/Path.tsx
+												<span class="tooltiptext">../projetos/react/src/elements/Path.tsx</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/ReactNativeSVG.web.ts
+												<span class="tooltiptext">../projetos/react/src/ReactNativeSVG.web.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/IOSSvgViewNativeComponent.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/IOSSvgViewNativeComponent.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/SymbolNativeComponent.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/SymbolNativeComponent.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/PatternNativeComponent.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/PatternNativeComponent.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/RadialGradientNativeComponent.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/RadialGradientNativeComponent.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/TSpanNativeComponent.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/TSpanNativeComponent.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/ImageNativeComponent.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/ImageNativeComponent.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/NativeSvgViewModule.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/NativeSvgViewModule.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/ForeignObjectNativeComponent.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/ForeignObjectNativeComponent.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/GroupNativeComponent.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/GroupNativeComponent.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/RectNativeComponent.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/RectNativeComponent.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/MaskNativeComponent.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/MaskNativeComponent.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/TextNativeComponent.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/TextNativeComponent.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/DefsNativeComponent.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/DefsNativeComponent.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/PathNativeComponent.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/PathNativeComponent.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/ClipPathNativeComponent.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/ClipPathNativeComponent.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/UseNativeComponent.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/UseNativeComponent.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/NativeSvgRenderableModule.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/NativeSvgRenderableModule.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/TextPathNativeComponent.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/TextPathNativeComponent.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/LinearGradientNativeComponent.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/LinearGradientNativeComponent.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/index.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/index.ts</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonreact-native-svg">
+										<td>
+											<div class="tooltip">
+												src/fabric/utils.ts
+												<span class="tooltiptext">../projetos/react/src/fabric/utils.ts</span>
+											</div>
+										</td>
+									</tr>
+
+
+
+
+						<tr class="heading">
+							<td></td>
+							<td></td>
+						</tr>
+							<td></td>
+						</tr>
+
+
+			</table>
+		</div>
+		<script>
+			function test(section, project_name) {
+				var collapse = document.getElementsByClassName(section + "Button" + project_name);
+
+				for (var i = 0; i < collapse.length; i++) {
+				  collapse[i].classList.toggle("hide-me");
+				}
+				var button = document.getElementById(section + "Button" + project_name);
+				button.innerHTML = button.innerHTML === "+" ? "-" : "+";
+			}
+		</script>
+	</body>
+</html>
