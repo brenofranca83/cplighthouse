@@ -92,15 +92,18 @@ def path_treatment(path: str, source_folders):
             x = 0
             for folder in path_split:
                 if folder == source_folder_str:
+                    path_deleted = []
                     for _ in range(x):
+                        path_deleted.append(path_split[0])
                         path_split.pop(0)
-                    break
+
+                    path_deleted.append(path_split[0])
+                    path_deleted = "/".join(path_deleted)
+                    path_relative = "/".join(path_split)
+
+                    if path_deleted == source_folder and path_relative != path:
+                        return path_relative
                 x += 1
-
-            path_relative = "/".join(path_split)
-
-            if path_relative != path:
-                return path_relative
 
         source_folders_parent = []
         for source_folder in source_folders:
