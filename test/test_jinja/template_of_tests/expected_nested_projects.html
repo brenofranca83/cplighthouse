@@ -242,17 +242,17 @@
 
 								<tr class="heading">
 									<td colspan="4" class="categoryHeader">Dependencies
-										<button type="button" onclick="test('dependencies', 'fanout-fanin')" id="dependenciesButtonfanout-fanin">-</button>
+										<button type="button" onclick="test('dependencies', 'fanout-fanin')" id="dependenciesButtonfanout-fanin">+</button>
 									</td>
 								</tr>
 
-								<tr class="dependenciesButtonfanout-fanin">
+								<tr class="dependenciesButtonfanout-fanin hide-me">
 									<td> <b>Name</b></td>
 									<td><b>Version</b></td>
 								</tr>
 
 
-									<tr class="dependenciesButtonfanout-fanin">
+									<tr class="dependenciesButtonfanout-fanin hide-me">
 
 
 											<td>org.junit.jupiter.junit-jupiter-engine</td>
@@ -293,12 +293,12 @@
 								<tr class="heading">
 									<td colspan="4" class="categoryHeader">
 										Source_files
-										<button type="button" onclick="test('source_files', 'fanout-fanin')" id="source_filesButtonfanout-fanin">-</button>
+										<button type="button" onclick="test('source_files', 'fanout-fanin')" id="source_filesButtonfanout-fanin">+</button>
 									</td>
 								</tr>
 
 
-									<tr class="source_filesButtonfanout-fanin">
+									<tr class="source_filesButtonfanout-fanin hide-me">
 										<td>
 											<div class="tooltip">
 												fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/FanOutFanIn.java
@@ -307,7 +307,7 @@
 										</td>
 									</tr>
 
-									<tr class="source_filesButtonfanout-fanin">
+									<tr class="source_filesButtonfanout-fanin hide-me">
 										<td>
 											<div class="tooltip">
 												fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/Consumer.java
@@ -316,7 +316,7 @@
 										</td>
 									</tr>
 
-									<tr class="source_filesButtonfanout-fanin">
+									<tr class="source_filesButtonfanout-fanin hide-me">
 										<td>
 											<div class="tooltip">
 												fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/SquareNumberRequest.java
@@ -325,7 +325,7 @@
 										</td>
 									</tr>
 
-									<tr class="source_filesButtonfanout-fanin">
+									<tr class="source_filesButtonfanout-fanin hide-me">
 										<td>
 											<div class="tooltip">
 												fanout-fanin/src/main/java/com/iluwatar/fanout/fanin/App.java
@@ -373,17 +373,17 @@
 
 								<tr class="heading">
 									<td colspan="4" class="categoryHeader">Dependencies
-										<button type="button" onclick="test('dependencies', 'circuit-breaker')" id="dependenciesButtoncircuit-breaker">-</button>
+										<button type="button" onclick="test('dependencies', 'circuit-breaker')" id="dependenciesButtoncircuit-breaker">+</button>
 									</td>
 								</tr>
 
-								<tr class="dependenciesButtoncircuit-breaker">
+								<tr class="dependenciesButtoncircuit-breaker hide-me">
 									<td> <b>Name</b></td>
 									<td><b>Version</b></td>
 								</tr>
 
 
-									<tr class="dependenciesButtoncircuit-breaker">
+									<tr class="dependenciesButtoncircuit-breaker hide-me">
 
 
 											<td>org.junit.jupiter.junit-jupiter-engine</td>
@@ -424,12 +424,12 @@
 								<tr class="heading">
 									<td colspan="4" class="categoryHeader">
 										Source_files
-										<button type="button" onclick="test('source_files', 'circuit-breaker')" id="source_filesButtoncircuit-breaker">-</button>
+										<button type="button" onclick="test('source_files', 'circuit-breaker')" id="source_filesButtoncircuit-breaker">+</button>
 									</td>
 								</tr>
 
 
-									<tr class="source_filesButtoncircuit-breaker">
+									<tr class="source_filesButtoncircuit-breaker hide-me">
 										<td>
 											<div class="tooltip">
 												circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/MonitoringService.java
@@ -438,7 +438,7 @@
 										</td>
 									</tr>
 
-									<tr class="source_filesButtoncircuit-breaker">
+									<tr class="source_filesButtoncircuit-breaker hide-me">
 										<td>
 											<div class="tooltip">
 												circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/DefaultCircuitBreaker.java
@@ -447,7 +447,7 @@
 										</td>
 									</tr>
 
-									<tr class="source_filesButtoncircuit-breaker">
+									<tr class="source_filesButtoncircuit-breaker hide-me">
 										<td>
 											<div class="tooltip">
 												circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/QuickRemoteService.java
@@ -456,7 +456,7 @@
 										</td>
 									</tr>
 
-									<tr class="source_filesButtoncircuit-breaker">
+									<tr class="source_filesButtoncircuit-breaker hide-me">
 										<td>
 											<div class="tooltip">
 												circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/App.java
@@ -465,7 +465,7 @@
 										</td>
 									</tr>
 
-									<tr class="source_filesButtoncircuit-breaker">
+									<tr class="source_filesButtoncircuit-breaker hide-me">
 										<td>
 											<div class="tooltip">
 												circuit-breaker/src/main/java/com/iluwatar/circuitbreaker/CircuitBreaker.java
@@ -494,7 +494,7 @@
 				for (var i = 0; i < collapse.length; i++) {
 				  collapse[i].classList.toggle("hide-me");
 				}
-				var button = document.getElementById(section + "Button" + project_name);
+				button = document.getElementById(section + "Button" + project_name);
 				button.innerHTML = button.innerHTML === "+" ? "-" : "+";
 			}
 		</script>

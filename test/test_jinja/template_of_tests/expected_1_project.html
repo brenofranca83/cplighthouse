@@ -242,17 +242,17 @@
 
 								<tr class="heading">
 									<td colspan="4" class="categoryHeader">Dependencies
-										<button type="button" onclick="test('dependencies', 'Java Project')" id="dependenciesButtonJava Project">-</button>
+										<button type="button" onclick="test('dependencies', 'Java Project')" id="dependenciesButtonJava Project">+</button>
 									</td>
 								</tr>
 
-								<tr class="dependenciesButtonJava Project">
+								<tr class="dependenciesButtonJava Project hide-me">
 									<td> <b>Name</b></td>
 									<td><b>Version</b></td>
 								</tr>
 
 
-									<tr class="dependenciesButtonJava Project">
+									<tr class="dependenciesButtonJava Project hide-me">
 
 
 											<td>org.springframework.boot.spring-boot-starter</td>
@@ -264,7 +264,7 @@
 
 									</tr>
 
-									<tr class="dependenciesButtonJava Project">
+									<tr class="dependenciesButtonJava Project hide-me">
 
 
 											<td>Java.spring-boot-starter-test</td>
@@ -276,7 +276,7 @@
 
 									</tr>
 
-									<tr class="dependenciesButtonJava Project">
+									<tr class="dependenciesButtonJava Project hide-me">
 
 
 											<td>Java.spring-boot-starter-web</td>
@@ -288,7 +288,7 @@
 
 									</tr>
 
-									<tr class="dependenciesButtonJava Project">
+									<tr class="dependenciesButtonJava Project hide-me">
 
 
 											<td>Java.spring-boot-starter-thymeleaf</td>
@@ -329,12 +329,12 @@
 								<tr class="heading">
 									<td colspan="4" class="categoryHeader">
 										Source_files
-										<button type="button" onclick="test('source_files', 'Java Project')" id="source_filesButtonJava Project">-</button>
+										<button type="button" onclick="test('source_files', 'Java Project')" id="source_filesButtonJava Project">+</button>
 									</td>
 								</tr>
 
 
-									<tr class="source_filesButtonJava Project">
+									<tr class="source_filesButtonJava Project hide-me">
 										<td>
 											<div class="tooltip">
 												springboot-shiro/src/main/java/com/springboot/demo/common/domain/QueryRequest.java
@@ -343,7 +343,7 @@
 										</td>
 									</tr>
 
-									<tr class="source_filesButtonJava Project">
+									<tr class="source_filesButtonJava Project hide-me">
 										<td>
 											<div class="tooltip">
 												springboot-shiro/src/main/java/com/springboot/demo/common/domain/ResponseBo.java
@@ -352,7 +352,7 @@
 										</td>
 									</tr>
 
-									<tr class="source_filesButtonJava Project">
+									<tr class="source_filesButtonJava Project hide-me">
 										<td>
 											<div class="tooltip">
 												springboot-shiro/src/.../generatir/CodeGenerator.java
@@ -381,7 +381,7 @@
 				for (var i = 0; i < collapse.length; i++) {
 				  collapse[i].classList.toggle("hide-me");
 				}
-				var button = document.getElementById(section + "Button" + project_name);
+				button = document.getElementById(section + "Button" + project_name);
 				button.innerHTML = button.innerHTML === "+" ? "-" : "+";
 			}
 		</script>

@@ -4,10 +4,8 @@ from cplighthouse.jinja.jinja import creating_report
 
 
 def cleaned_html(html):
-    # Remova espaços em branco e identação dos HTMLs
     cleaned_html = "".join(html.split())
 
-    # Compare os HTMLs limpos
     return cleaned_html
 
 

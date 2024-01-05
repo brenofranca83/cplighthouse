@@ -220,17 +220,17 @@
 							{% if "dependencies" == section %}
 								<tr class="heading">
 									<td colspan="4" class="categoryHeader">{{ section | capitalize}}
-										<button type="button" onclick="test('dependencies', '{{name}}')" id="dependenciesButton{{name}}">-</button>
+										<button type="button" onclick="test('dependencies', '{{name}}')" id="dependenciesButton{{name}}">+</button>
 									</td>
 								</tr>
 
-								<tr class="dependenciesButton{{name}}">
+								<tr class="dependenciesButton{{name}} hide-me">
 									<td> <b>Name</b></td>
 									<td><b>Version</b></td>
 								</tr>
 
 								{% for dependency in project[section] %}
-									<tr class="dependenciesButton{{name}}">
+									<tr class="dependenciesButton{{name}} hide-me">
 									{% for key in dependency %}
 										{% if key == "version" and not dependency[key] %}
 											<td>empty</td>
@@ -263,15 +263,15 @@
 								<tr class="heading">
 									<td colspan="4" class="categoryHeader">
 										{{ section | capitalize }}
-										<button type="button" onclick="test('source_files', '{{name}}')" id="source_filesButton{{name}}">-</button>
+										<button type="button" onclick="test('source_files', '{{name}}')" id="source_filesButton{{name}}">+</button>
 									</td>
 								</tr>
 
 								{% for folder in project[section] %}
-									<tr class="source_filesButton{{name}}">
+									<tr class="source_filesButton{{name}} hide-me">
 										<td>
 											<div class="tooltip">
-												{{ (project["source_folders"]|change_paths(folder))|simplify_path }}
+												{{ (project["source_folders"]|path_relative_to_the_repository(folder))|simplify_path }}
 												<span class="tooltiptext">{{ folder }}</span>
 											</div>
 										</td>
@@ -292,7 +292,7 @@
 									<td>{{ section | capitalize}}</td>
 									<td></td>
 								</tr>
-									<td>{{ (project["source_folders"]|change_paths(project[section]))|simplify_path }}</td>
+									<td>{{ (project["source_folders"]|path_relative_to_the_repository(project[section]))|simplify_path }}</td>
 								</tr>
 							{% endif %}
 						{% endfor %}
@@ -313,7 +313,7 @@
 				for (var i = 0; i < collapse.length; i++) {
 				  collapse[i].classList.toggle("hide-me");
 				}
-				var button = document.getElementById(section + "Button" + project_name);
+				button = document.getElementById(section + "Button" + project_name);
 				button.innerHTML = button.innerHTML === "+" ? "-" : "+";
 			}
 		</script>
