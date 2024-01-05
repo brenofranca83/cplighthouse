@@ -9,7 +9,7 @@ class Report:
         loader = FileSystemLoader("cplighthouse/jinja/templates")
         env = Environment(loader=loader)
         env.filters["change_source_folders_section"] = change_source_folders_section
-        env.filters["change_paths"] = change_paths
+        env.filters["path_relative_to_the_repository"] = path_relative_to_the_repository
         env.filters["simplify_path"] = simplify_path
         template = env.get_template("homepage.html")
         self.template = template
@@ -33,33 +33,15 @@ class Report:
         with open(self.path_file, "w", encoding="utf-8") as file:
             self.use_template_to_write_report_in_string(file)
 
-    def editing_path_to_relative_path(self):
-        # por projeto
-        for _, projects in self.json_info.items():
-            for project in projects:
-                source_folders = project["source_folders"]
-                self.change_paths(source_folders, project)
-                self.change_source_folders_section(source_folders, project)
-
 
 def change_source_folders_section(source_folders: list, folder: str):
     if len(source_folders) == 1:
         folder = "."
 
     else:
-        path_relative = Path(source_folders[0])
-        path_is_relative = False
-        while not path_is_relative:
-            path_is_relative = True
-            for source_folder in source_folders:
-                if not Path(source_folder).is_relative_to(path_relative):
-                    path_parts = source_folder.split("/")
-                    path_parts.pop()
-                    path_relative = "/".join(path_parts)
-                    path_is_relative = False
-
+        path_relative = finds_path_relative_to_all_source_folders(source_folders)
         source_folders = [path_relative]
-        folder = path_treatment(folder, source_folders)
+        folder = path_relative_to_the_repository(source_folders, folder)
         folder_split = folder.split("/")
         folder_split[0] = "."
         folder = "/".join(folder_split)
@@ -67,8 +49,18 @@ def change_source_folders_section(source_folders: list, folder: str):
     return folder
 
 
-def change_paths(source_folders: list, path):
-    path_relative = path_treatment(path, source_folders)
+def finds_path_relative_to_all_source_folders(source_folders):
+    path_relative = Path(source_folders[0])
+    path_is_relative = False
+    while not path_is_relative:
+        path_is_relative = True
+        for source_folder in source_folders:
+            if not Path(source_folder).is_relative_to(path_relative):
+                path_parts = source_folder.split("/")
+                path_parts.pop()
+                path_relative = "/".join(path_parts)
+                path_is_relative = False
+
     return path_relative
 
 
@@ -78,41 +70,49 @@ def creating_report(path_data_json: Path, path_file_to_write: Path):
     template.create_report(path_data_json, path_file_to_write)
 
 
-def path_treatment(path: str, source_folders):
+def path_relative_to_the_repository(source_folders: list, path):
     if isinstance(path, list):
         for path_file in path:
-            path_relative = path_treatment(path_file, source_folders)
+            path_relative = path_relative_to_the_repository(source_folders, path_file)
             index = path.index(path_file)
             path[index] = path_relative
     else:
-        for source_folder in source_folders:
-            source_folder_path = Path(source_folder)
-            source_folder_str = source_folder_path.parts[-1]
-            path_split = path.split("/")
-            x = 0
-            for folder in path_split:
-                if folder == source_folder_str:
-                    path_deleted = []
-                    for _ in range(x):
-                        path_deleted.append(path_split[0])
-                        path_split.pop(0)
-
-                    path_deleted.append(path_split[0])
-                    path_deleted = "/".join(path_deleted)
-                    path_relative = "/".join(path_split)
-
-                    if path_deleted == source_folder and path_relative != path:
-                        return path_relative
-                x += 1
+        path_relative = path_relative_to_the_source_folder(path, source_folders)
+        if path_relative is not None:
+            return path_relative
 
         source_folders_parent = []
         for source_folder in source_folders:
             source_folder = Path(source_folder).parent
             source_folders_parent.append(str(source_folder))
 
-        path_relative = path_treatment(path, source_folders_parent)
+        path_relative = path_relative_to_the_repository(source_folders_parent, path)
 
     return path_relative
+
+
+def path_relative_to_the_source_folder(path, source_folders):
+    for source_folder in source_folders:
+        source_folder_path = Path(source_folder)
+        source_folder_str = source_folder_path.parts[-1]
+        path_split = path.split("/")
+        x = 0
+        for folder in path_split:
+            if folder == source_folder_str:
+                path_deleted = []
+                for _ in range(x):
+                    path_deleted.append(path_split[0])
+                    path_split.pop(0)
+
+                path_deleted.append(path_split[0])
+                path_deleted = "/".join(path_deleted)
+                path_relative = "/".join(path_split)
+
+                if path_deleted == source_folder and path_relative != path:
+                    return path_relative
+            x += 1
+
+    return None
 
 
 def simplify_path(path_str: str):
