@@ -8,7 +8,6 @@ class Report:
     def load_template(self):
         loader = FileSystemLoader("cplighthouse/jinja/templates")
         env = Environment(loader=loader)
-        env.filters["change_source_folders_section"] = change_source_folders_section
         env.filters["path_relative_to_the_repository"] = path_relative_to_the_repository
         env.filters["simplify_path"] = simplify_path
         template = env.get_template("homepage.html")
@@ -32,36 +31,6 @@ class Report:
 
         with open(self.path_file, "w", encoding="utf-8") as file:
             self.use_template_to_write_report_in_string(file)
-
-
-def change_source_folders_section(source_folders: list, folder: str):
-    if len(source_folders) == 1:
-        folder = "."
-
-    else:
-        path_relative = finds_path_relative_to_all_source_folders(source_folders)
-        source_folders = [path_relative]
-        folder = path_relative_to_the_repository(source_folders, folder)
-        folder_split = folder.split("/")
-        folder_split[0] = "."
-        folder = "/".join(folder_split)
-
-    return folder
-
-
-def finds_path_relative_to_all_source_folders(source_folders):
-    path_relative = Path(source_folders[0])
-    path_is_relative = False
-    while not path_is_relative:
-        path_is_relative = True
-        for source_folder in source_folders:
-            if not Path(source_folder).is_relative_to(path_relative):
-                path_parts = source_folder.split("/")
-                path_parts.pop()
-                path_relative = "/".join(path_parts)
-                path_is_relative = False
-
-    return path_relative
 
 
 def creating_report(path_data_json: Path, path_file_to_write: Path):
@@ -116,11 +85,47 @@ def path_relative_to_the_source_folder(path, source_folders):
 
 
 def simplify_path(path_str: str):
-    if len(path_str) >= 89:
-        path_str_strip = path_str.split("/")
-        if len(path_str_strip) > 4:
-            path_str = (
-                f"{path_str_strip[0]}/{path_str_strip[1]}/.../"
-                f"{path_str_strip[-2]}/{path_str_strip[-1]}"
+    length = len(path_str)
+    if length >= 89:
+        surplus_characters = length - 89
+        number_of_characters_to_remove = surplus_characters + 3
+        number_of_characters_to_remove_each_side = number_of_characters_to_remove // 2
+        center_of_str = (length // 2) - 1
+
+        path_str = remove_characters(
+            path_str, number_of_characters_to_remove_each_side, center_of_str
+        )
+
+        length = len(path_str)
+        center_of_str = (length // 2) - 1
+
+        if number_of_characters_to_remove % 2 == 0:
+            path_str = remove_characters(
+                path_str, number_of_characters_to_remove_each_side, center_of_str + 1
             )
+
+        else:
+            path_str = remove_characters(
+                path_str,
+                number_of_characters_to_remove_each_side + 1,
+                center_of_str + 1,
+            )
+
+        path_str_list = list(path_str)
+        path_str_list.insert(center_of_str + 1, "...")
+        path_str = "".join(path_str_list)
+
+    return path_str
+
+
+def remove_characters(
+    path_str: str, number_of_characters_to_remove: int, center_of_str: int
+):
+    i = 0
+    path_str_list = list(path_str)
+    while i < number_of_characters_to_remove:
+        path_str_list.pop(center_of_str)
+        i += 1
+
+    path_str = "".join(path_str_list)
     return path_str
