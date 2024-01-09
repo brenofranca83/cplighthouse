@@ -58,14 +58,14 @@
 
 			.invoice-box table tr.heading_name td {
 				color: white;
-				background: rgb(23 164 222);
+				background: rgb(23, 212, 222);
 				border-bottom: 1px solid #ddd;
 				font-weight: bold;
 			}
 
 			.invoice-box table tr.heading_stack td {
 				color: white;
-				background: rgb(23, 212, 222);
+				background: rgb(23 164 222);
 				border-bottom: 1px solid #ddd;
 				font-weight: bold;
 			}
@@ -192,9 +192,14 @@
 					<td colspan="2">
 						<table>
 							<tr>
-								<td>
+								<td >
 									<b>Continuous Practices Light House<br />
-									<br /> <b>Stack Report:</b>
+									</b>
+								</td>
+							</tr>
+							<tr>
+								<td style="text-align: center;">
+									<b>Stack Report:</b>
 								</td>
 							</tr>
 						</table>
@@ -204,7 +209,8 @@
 				{% for stack in stack_list %}
 
 					<tr class="heading_stack">
-						<td>Tech stack </td>
+						<td>Plug-in Report (tech stack name and version compatibility)
+						</td>
 						<td></td>
 					</tr>
 
@@ -219,7 +225,7 @@
 
 							{% if "dependencies" == section %}
 								<tr class="heading">
-									<td colspan="4" class="categoryHeader">{{ section | capitalize}}
+									<td colspan="4" class="categoryHeader">Project Dependecies
 										<button type="button" onclick="test('dependencies', '{{name}}')" id="dependenciesButton{{name}}">+</button>
 									</td>
 								</tr>
@@ -243,7 +249,7 @@
 
 							{% elif "source_folders" == section %}
 								<tr class="heading">
-									<td>{{ section | capitalize }}</td>
+									<td>Project Source Folders</td>
 									<td></td>
 								</tr>
 
@@ -251,7 +257,7 @@
 									<tr >
 										<td>
 											<div class="tooltip">
-												{{ (project[section]|change_source_folders_section(folder))|simplify_path }}
+												{{ folder|simplify_path }}
 												<span class="tooltiptext">{{ folder}}</span>
 											</div>
 										</td>
@@ -262,7 +268,7 @@
 
 								<tr class="heading">
 									<td colspan="4" class="categoryHeader">
-										{{ section | capitalize }}
+										Project Source Files
 										<button type="button" onclick="test('source_files', '{{name}}')" id="source_filesButton{{name}}">+</button>
 									</td>
 								</tr>
@@ -281,7 +287,7 @@
 							{% elif "name" == section %}
 
 								<tr class="heading_name">
-									<td>{{ section | capitalize}}</td>
+									<td>Project Name</td>
 									<td></td>
 								</tr>
 									<td>{{ project[section] }}</td>
@@ -289,7 +295,7 @@
 
 							{% else %}
 								<tr class="heading">
-									<td>{{ section | capitalize}}</td>
+									<td>Build Descriptor Path</td>
 									<td></td>
 								</tr>
 									<td>{{ (project["source_folders"]|path_relative_to_the_repository(project[section]))|simplify_path }}</td>
