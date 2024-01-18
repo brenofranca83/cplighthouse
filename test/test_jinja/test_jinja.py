@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -12,10 +13,12 @@ def cleaned_html(html):
 def template(jinja_data_json_fixture, expected_html_path):
     # Given
     path_data_json = jinja_data_json_fixture / "data.json"
-    path_file_to_write = jinja_data_json_fixture / "output.html"
+    with open(path_data_json, "r", encoding="utf-8") as file:
+        json_info = json.load(file)
+    path_file_to_write = Path("html_report.html")
 
     # Then
-    creating_report(path_data_json, path_file_to_write)
+    creating_report(json_info, path_file_to_write)
 
     with open(path_file_to_write, "r") as f1, open(Path(expected_html_path), "r") as f2:
         content1 = cleaned_html(f1.read())
