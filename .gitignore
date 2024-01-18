@@ -185,3 +185,5 @@ data.json
 
 #html report
 cplighthouse/jinja/output/
+
+html_report.html

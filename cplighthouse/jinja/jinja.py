@@ -1,4 +1,3 @@
-import json
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
@@ -10,20 +9,20 @@ class Report:
         env = Environment(loader=loader)
         env.filters["path_relative_to_the_repository"] = path_relative_to_the_repository
         env.filters["simplify_path"] = simplify_path
+        env.filters["path_to_logo"] = path_to_logo_cplighthouse
         template = env.get_template("homepage.html")
         self.template = template
 
     def use_template_to_write_report_in_string(self, file):
-        render = self.template.render(stack_list=self.json_info)
+        render = self.template.render(
+            stack_list=self.json_info, path_file_to_write=self.path_file
+        )
         self.write_report_in_file(file, render)
 
     def write_report_in_file(self, file, render):
         file.write(render)
 
-    def create_report(self, path_data_json: Path, path_file_to_write: Path):
-        with open(path_data_json, "r", encoding="utf-8") as file:
-            json_info = json.load(file)
-
+    def create_report(self, json_info, path_file_to_write: Path):
         self.json_info = json_info
         self.path_file = path_file_to_write
 
@@ -33,10 +32,10 @@ class Report:
             self.use_template_to_write_report_in_string(file)
 
 
-def creating_report(path_data_json: Path, path_file_to_write: Path):
+def creating_report(json_info: dict, path_file_to_write: Path):
     template = Report()
     template.load_template()
-    template.create_report(path_data_json, path_file_to_write)
+    template.create_report(json_info, path_file_to_write)
 
 
 def path_relative_to_the_repository(source_folders: list, path):
@@ -60,11 +59,12 @@ def path_relative_to_the_repository(source_folders: list, path):
     return path_relative
 
 
-def path_relative_to_the_source_folder(path, source_folders):
+def path_relative_to_the_source_folder(path: Path, source_folders):
     for source_folder in source_folders:
         source_folder_path = Path(source_folder)
         source_folder_str = source_folder_path.parts[-1]
-        path_split = path.split("/")
+        path_str = str(path)
+        path_split = path_str.split("/")
         x = 0
         for folder in path_split:
             if folder == source_folder_str:
@@ -77,14 +77,15 @@ def path_relative_to_the_source_folder(path, source_folders):
                 path_deleted = "/".join(path_deleted)
                 path_relative = "/".join(path_split)
 
-                if path_deleted == source_folder and path_relative != path:
+                if path_deleted == source_folder and path_relative != path_str:
                     return path_relative
             x += 1
 
     return None
 
 
-def simplify_path(path_str: str):
+def simplify_path(path: Path):
+    path_str = str(path)
     length = len(path_str)
     if length >= 89:
         surplus_characters = length - 89
@@ -129,3 +130,12 @@ def remove_characters(
 
     path_str = "".join(path_str_list)
     return path_str
+
+
+def path_to_logo_cplighthouse(path_file_to_write: Path):
+    path_logo = Path("/home/pedro/cplighthouse/cplighthouse/jinja/templates/logo.png")
+    path_file_to_write_absolute = path_file_to_write.absolute()
+    if path_logo.is_relative_to(path_file_to_write_absolute.parent):
+        path_relative = path_logo.relative_to(path_file_to_write_absolute.parent)
+
+    return path_relative
