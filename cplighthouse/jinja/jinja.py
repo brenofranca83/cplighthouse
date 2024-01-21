@@ -133,9 +133,17 @@ def remove_characters(
 
 
 def path_to_logo_cplighthouse(path_file_to_write: Path):
-    path_logo = Path("/home/pedro/cplighthouse/cplighthouse/jinja/templates/logo.png")
+    path_logo = get_logo_path()
     path_file_to_write_absolute = path_file_to_write.absolute()
     if path_logo.is_relative_to(path_file_to_write_absolute.parent):
         path_relative = path_logo.relative_to(path_file_to_write_absolute.parent)
 
     return path_relative
+
+
+def get_logo_path():
+    path_to_current_file = Path(__file__)
+    path_to_current_folder = path_to_current_file.parent
+    logo_folder = path_to_current_folder / "templates"
+    path_logo = logo_folder / "logo.png"
+    return path_logo
