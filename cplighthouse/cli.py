@@ -1,10 +1,12 @@
 from collections import defaultdict
+from pathlib import Path
 from typing import ContextManager, List, Optional
 
 import typer
 from rich.console import Console
 from rich.progress import Progress
 from rich.table import Table
+from typing_extensions import Annotated
 
 from cplighthouse.__init__ import __version__
 from cplighthouse.core.detector import identify_stacks
@@ -43,6 +45,12 @@ git_url_option = typer.Option(
     help="Git URL to scan for tech stacks, the git repo will "
     "be cloned to the indicated folder that must be empty",
 )
+html_report_option = typer.Option(
+    prompt="Write the HTML report filename/path",
+    prompt_required=False,
+    file_okay=True,
+    help="html report",
+)
 
 
 @app.command()
@@ -51,6 +59,7 @@ def identify_stack(
     verbose: Optional[bool] = verbose_option,
     json_output: Optional[str] = json_output_option,
     git_url: Optional[str] = git_url_option,
+    html_report: Annotated[Path, html_report_option] = Path("cplighthouse.html"),
 ):
     """
     Identify all tech stacks in a folder and extract their metadata
@@ -60,12 +69,14 @@ def identify_stack(
     if git_url:
         cloning_result = git_clone(git_url, folder)
         console.print(cloning_result)
+
     stacks = decorated_identify_stacks(
         managers,
         folder=folder,
         verbose=verbose,
         json_output=json_output,
         git_url=git_url,
+        html_report=html_report,
     )
     console.print("\n[bold green] Finished!")
     return stacks

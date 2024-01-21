@@ -27,6 +27,8 @@ from functools import partial
 from pathlib import Path
 from typing import Any, ContextManager, Generator, List, Set, Union
 
+from rich.progress import Progress
+
 from cplighthouse.core.finders import get_paths_generator
 
 default_dict_of_dicts = partial(defaultdict, dict)
@@ -48,6 +50,25 @@ class Resource:
     def __exit__(self, *args):
         for manager in self.context_managers:
             manager.__exit__(*args)
+
+    def get_project_metadata_dict(self, name_of_project_metadata_tracker: str):
+        cache: dict = self.cache[name_of_project_metadata_tracker]
+        project_metadata_list = cache.get("list")
+        if project_metadata_list:
+            project_metadata_dict = ProjectMetadata.list_to_dict(project_metadata_list)
+            return project_metadata_dict
+
+        return None
+
+    def print_message(self, message_to_print):
+        for manager in self.context_managers:
+            if isinstance(manager, Progress):
+                manager.print(message_to_print)
+
+    def print_message_in_console(self, message_to_print):
+        for manager in self.context_managers:
+            if isinstance(manager, Progress):
+                manager.console.print(message_to_print)
 
 
 @dataclass(frozen=True, eq=True)
