@@ -15,7 +15,7 @@ def template(jinja_data_json_fixture, expected_html_path):
     path_data_json = jinja_data_json_fixture / "data.json"
     with open(path_data_json, "r", encoding="utf-8") as file:
         json_info = json.load(file)
-    path_file_to_write = Path("html_report.html")
+    path_file_to_write = Path("cplighthouse.html")
 
     # Then
     creating_report(json_info, path_file_to_write)

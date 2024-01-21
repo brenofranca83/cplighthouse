@@ -186,4 +186,7 @@ data.json
 #html report
 cplighthouse/jinja/output/
 
-html_report.html
+cplighthouse.html
+
+# .gitignore
+logo.png
