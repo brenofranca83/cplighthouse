@@ -1,11 +1,12 @@
 from pathlib import Path
+from shutil import copy
 
 from jinja2 import Environment, FileSystemLoader
 
 
 class Report:
     def load_template(self):
-        loader = FileSystemLoader("cplighthouse/jinja/templates")
+        loader = FileSystemLoader(get_templates_folder_path())
         env = Environment(loader=loader)
         env.filters["path_relative_to_the_repository"] = path_relative_to_the_repository
         env.filters["simplify_path"] = simplify_path
@@ -25,8 +26,6 @@ class Report:
     def create_report(self, json_info, path_file_to_write: Path):
         self.json_info = json_info
         self.path_file = path_file_to_write
-
-        # self.editing_path_to_relative_path()
 
         with open(self.path_file, "w", encoding="utf-8") as file:
             self.use_template_to_write_report_in_string(file)
@@ -134,11 +133,10 @@ def remove_characters(
 
 def path_to_logo_cplighthouse(path_file_to_write: Path):
     path_logo = get_logo_path()
-    path_file_to_write_absolute = path_file_to_write.absolute()
-    if path_logo.is_relative_to(path_file_to_write_absolute.parent):
-        path_relative = path_logo.relative_to(path_file_to_write_absolute.parent)
+    if path_logo.parent != path_file_to_write.parent:
+        copy(path_logo, path_file_to_write.parent)
 
-    return path_relative
+    return "logo.png"
 
 
 def get_logo_path():
@@ -147,3 +145,10 @@ def get_logo_path():
     logo_folder = path_to_current_folder / "templates"
     path_logo = logo_folder / "logo.png"
     return path_logo
+
+
+def get_templates_folder_path():
+    path_to_current_file = Path(__file__)
+    path_to_current_folder = path_to_current_file.parent
+    template_folder = path_to_current_folder / "templates"
+    return template_folder
