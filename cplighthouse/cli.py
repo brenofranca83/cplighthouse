@@ -51,6 +51,7 @@ html_report_option = typer.Option(
     file_okay=True,
     help="html report",
 )
+html_report_option_default = Path("cplighthouse.html")
 
 
 @app.command()
@@ -59,7 +60,7 @@ def identify_stack(
     verbose: Optional[bool] = verbose_option,
     json_output: Optional[str] = json_output_option,
     git_url: Optional[str] = git_url_option,
-    html_report: Annotated[Path, html_report_option] = Path("cplighthouse.html"),
+    html_report: Annotated[Path, html_report_option] = html_report_option_default,
 ):
     """
     Identify all tech stacks in a folder and extract their metadata

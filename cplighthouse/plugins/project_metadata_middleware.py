@@ -72,7 +72,8 @@ class HtmlReportOutput(SimpleIdentificationProcessPlugin):
         if project_metadata_list:
             project_metadata_dict = ProjectMetadata.list_to_dict(project_metadata_list)
             html_report_file_path = resource.options["html_report"]
-            html_msg = f"Writing Html Report to [bold green]{html_report_file_path}[/bold green]"
+            html_msg = "Writing Html Report to [bold green]"
+            html_msg += f"{html_report_file_path}[/bold green]"
 
             if html_report_file_path:
                 creating_report(project_metadata_dict, html_report_file_path)
