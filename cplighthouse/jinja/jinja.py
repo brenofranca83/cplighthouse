@@ -58,32 +58,38 @@ def path_relative_to_the_repository(source_folders: list, path):
     return path_relative
 
 
-def path_relative_to_the_source_folder(path: Path, source_folders):
-    for source_folder in source_folders:
-        source_folder_path = Path(source_folder)
+def path_relative_to_the_source_folder(path: Path, source_folders: list):
+    path = Path(path)
+    if len(path.parts) == 2:
+        return path
+
+    for source_folder_path in source_folders:
+        source_folder_path = Path(source_folder_path)
+        source_folder = str(source_folder_path)
         source_folder_str = source_folder_path.parts[-1]
-        path_str = str(path)
-        path_split = path_str.split("/")
+        path_list = list(path.parts)
         x = 0
-        for folder in path_split:
+        for folder in path_list:
             if folder == source_folder_str:
                 path_deleted = []
                 for _ in range(x):
-                    path_deleted.append(path_split[0])
-                    path_split.pop(0)
+                    path_deleted.append(path_list[0])
+                    path_list.pop(0)
 
-                path_deleted.append(path_split[0])
-                path_deleted = "/".join(path_deleted)
-                path_relative = "/".join(path_split)
+                path_deleted.append(path_list[0])
+                path_deleted = Path().joinpath(*path_deleted)
+                path_deleted_str = str(path_deleted)
+                path_relative = Path().joinpath(*path_list)
 
-                if path_deleted == source_folder and path_relative != path_str:
-                    return path_relative
+                if path_deleted_str == source_folder:
+                    return str(path_relative)
             x += 1
 
     return None
 
 
 def simplify_path(path: Path):
+    path = Path(path)
     path_str = str(path)
     length = len(path_str)
     if length >= 89:
@@ -133,7 +139,8 @@ def remove_characters(
 
 def path_to_logo_cplighthouse(path_file_to_write: Path):
     path_logo = get_logo_path()
-    if path_logo.parent != path_file_to_write.parent:
+    path_file_to_write_absolute = path_file_to_write.absolute()
+    if path_logo.parent != path_file_to_write_absolute.parent:
         copy(path_logo, path_file_to_write.parent)
 
     return "logo.png"
