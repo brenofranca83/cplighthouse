@@ -47,11 +47,11 @@ from .react_fixtures import (
     make_web_vitals_dependency,
 )
 from .test_jinja.jinja_fixtures import (
-    make_data_json_with_1_project,
-    make_data_json_with_2_projects,
-    make_data_json_with_2_stacks,
-    make_data_json_with_2_stacks_and_nested_projects,
-    make_data_json_with_3_stacks,
+    project_metadata_with_1_project,
+    project_metadata_with_2_project,
+    project_metadata_with_2_stacks,
+    project_metadata_with_2_stacks_and_nested_projects,
+    project_metadata_with_3_stacks,
 )
 
 
@@ -254,33 +254,28 @@ def java_project_fixture(data_folder_fixture):
 
 
 @pytest.fixture
-def jinja_data_json_with_1_project_fixture(data_folder_fixture):
-    project_path = make_data_json_with_1_project(data_folder_fixture)
-    yield project_path
+def jinja_project_metadata_with_1_project_fixture():
+    return project_metadata_with_1_project
 
 
 @pytest.fixture
-def jinja_data_json_with_nested_projects_fixture(data_folder_fixture):
-    project_path = make_data_json_with_2_projects(data_folder_fixture)
-    yield project_path
+def jinja_project_metadata_with_nested_projects_fixture():
+    return project_metadata_with_2_project
 
 
 @pytest.fixture
-def jinja_data_json_with_2_stacks_project_fixture(data_folder_fixture):
-    project_path = make_data_json_with_2_stacks(data_folder_fixture)
-    yield project_path
+def jinja_project_metadata_with_2_stacks_fixture():
+    return project_metadata_with_2_stacks
 
 
 @pytest.fixture
-def jinja_data_json_with_2_stacks_and_projects_fixture(data_folder_fixture):
-    project_path = make_data_json_with_2_stacks_and_nested_projects(data_folder_fixture)
-    yield project_path
+def jinja_project_metadata_with_2_stacks_and_projects_fixture():
+    return project_metadata_with_2_stacks_and_nested_projects
 
 
 @pytest.fixture
-def jinja_data_json_with_3_stacks_fixture(data_folder_fixture):
-    project_path = make_data_json_with_3_stacks(data_folder_fixture)
-    yield project_path
+def jinja_project_metadata_with_3_stacks_fixture():
+    return project_metadata_with_3_stacks
 
 
 @pytest.fixture
