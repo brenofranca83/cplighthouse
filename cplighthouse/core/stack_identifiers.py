@@ -27,9 +27,8 @@ from functools import partial
 from pathlib import Path
 from typing import Any, ContextManager, Generator, List, Set, Union
 
-from rich.progress import Progress
-
 from cplighthouse.core.finders import get_paths_generator
+from cplighthouse.core.message_handlers import ResourceMessageHandler
 
 default_dict_of_dicts = partial(defaultdict, dict)
 
@@ -45,6 +44,7 @@ class Resource:
         self.context_manager_objects = [
             manager.__enter__() for manager in self.context_managers
         ]
+        self.message_handler = ResourceMessageHandler(self.context_manager_objects)
         return self
 
     def __exit__(self, *args):
@@ -61,14 +61,10 @@ class Resource:
         return None
 
     def print_message(self, message_to_print):
-        for manager in self.context_managers:
-            if isinstance(manager, Progress):
-                manager.print(message_to_print)
+        self.message_handler.print(message_to_print)
 
     def print_message_in_console(self, message_to_print):
-        for manager in self.context_managers:
-            if isinstance(manager, Progress):
-                manager.console.print(message_to_print)
+        self.message_handler.print(message_to_print)
 
 
 @dataclass(frozen=True, eq=True)
