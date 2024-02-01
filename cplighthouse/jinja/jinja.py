@@ -163,22 +163,20 @@ def get_templates_folder_path():
     return template_folder
 
 
-def path_verification(path: str):
-    path = str(path)
-
+def path_verification(path):
     if not path:
         return ""
+    path = Path(path)
 
-    path_split = path.split(".")
-    if path_split[-1] != "html":
-        raise typer.BadParameter("This file does not have the extension '.html'")
+    if "html" not in path.suffix:
+        raise typer.BadParameter(f"{path.name} is not an html filename.")
 
     try:
-        if Path(path).is_absolute():
+        if path.is_absolute():
             validate_filepath(path, platform="auto")
         else:
             validate_filepath(path)
     except ValidationError as e:
         raise typer.BadParameter(str(e))
 
-    return path
+    return str(path)

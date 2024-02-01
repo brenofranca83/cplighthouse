@@ -80,7 +80,7 @@ def test_path_validate_with_absolute_path():
 def test_path_verification_without_html_extension():
     # Given
     path = "cplighthouse.py"
-    expected = "This file does not have the extension '.html'"
+    expected = "cplighthouse.py is not an html filename."
 
     # When
     with pytest.raises(BadParameter) as error:
