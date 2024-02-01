@@ -163,7 +163,7 @@ def get_templates_folder_path():
     return template_folder
 
 
-def path_verification(path):
+def html_report_path_verification(path):
     if not path:
         return ""
     path = Path(path)

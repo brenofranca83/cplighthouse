@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from typer import BadParameter
 
-from cplighthouse.jinja.jinja import creating_report, path_verification
+from cplighthouse.jinja.jinja import creating_report, html_report_path_verification
 
 
 def cleaned_html(html):
@@ -60,7 +60,7 @@ def test_path_validate_with_relative_path():
     path = "cplighthouse.html"
 
     # When
-    path_received = path_verification(path)
+    path_received = html_report_path_verification(path)
 
     # Then
     assert path == path_received
@@ -71,7 +71,7 @@ def test_path_validate_with_absolute_path():
     path = "/home/pedro/cplighthouse/cplighthouse.html"
 
     # When
-    path_received = path_verification(path)
+    path_received = html_report_path_verification(path)
 
     # Then
     assert path == path_received
@@ -84,7 +84,7 @@ def test_path_verification_without_html_extension():
 
     # When
     with pytest.raises(BadParameter) as error:
-        path_verification(path)
+        html_report_path_verification(path)
     result = str(error.value)
 
     # Then
@@ -99,7 +99,7 @@ def test_path_verification_with_invalidate_relative_path():
 
     # When
     with pytest.raises(BadParameter) as error:
-        path_verification(path)
+        html_report_path_verification(path)
     result = str(error.value)
 
     # Then
@@ -113,7 +113,7 @@ def test_path_verification_with_invalidate_absolute_path():
     error_expected += "'/home/pedro:/cplighthouse/cplighthouse.html'"
 
     # When
-    path_received = path_verification(path)
+    path_received = html_report_path_verification(path)
 
     # Then
     assert path_received == path

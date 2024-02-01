@@ -12,7 +12,7 @@ from cplighthouse.__init__ import __version__
 from cplighthouse.core.detector import identify_stacks
 from cplighthouse.core.managers import IdentifierPluginFactory
 from cplighthouse.core.stack_identifiers import ProjectMetadata
-from cplighthouse.jinja.jinja import path_verification
+from cplighthouse.jinja.jinja import html_report_path_verification
 
 from .git import git_clone
 
@@ -51,7 +51,7 @@ html_report_option = typer.Option(
     prompt_required=False,
     help="html report",
     dir_okay=False,
-    callback=path_verification,
+    callback=html_report_path_verification,
 )
 html_report_option_default = Path("cplighthouse.html")
 
