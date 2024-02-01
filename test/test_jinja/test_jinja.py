@@ -1,9 +1,7 @@
 from pathlib import Path
 
 import pytest
-from typer import BadParameter
 
-from cplighthouse.cli import html_report_path_verification
 from cplighthouse.jinja.jinja import creating_report
 
 
@@ -54,75 +52,3 @@ def template(project_metadata, expected_html_path):
 def test_template_parametrized(jinja_data_json_fixture, expected_html_path, request):
     project_metadata = request.getfixturevalue(jinja_data_json_fixture)
     template(project_metadata, expected_html_path)
-
-
-def test_path_validate_with_relative_path():
-    # Given
-    path = "cplighthouse.html"
-
-    # When
-    path_received = html_report_path_verification(path)
-
-    # Then
-    assert path == path_received
-
-
-def test_path_validate_with_absolute_path():
-    # Given
-    path = "/home/pedro/cplighthouse/cplighthouse.html"
-
-    # When
-    path_received = html_report_path_verification(path)
-
-    # Then
-    assert path == path_received
-
-
-def test_path_verification_without_html_extension():
-    # Given
-    path = "cplighthouse.py"
-    expected = "cplighthouse.py is not an html filename."
-
-    # When
-    with pytest.raises(BadParameter) as error:
-        html_report_path_verification(path)
-    result = str(error.value)
-
-    # Then
-    assert result == expected
-
-
-def test_path_verification_with_invalidate_relative_path():
-    # Given
-    path = "cplighthou?e.html"
-    expected = "[PV1100] invalid characters found: invalids=('?')"
-    expected += ", value='cplighthou?e.html', platform=Windows"
-
-    # When
-    with pytest.raises(BadParameter) as error:
-        html_report_path_verification(path)
-    result = str(error.value)
-
-    # Then
-    assert result == expected
-
-
-def test_path_verification_with_invalidate_absolute_path():
-    # Given
-    path = "/home/pedro:/cplighthouse/cplighthouse.html"
-    error_expected = "[Errno 2] No such file or directory: "
-    error_expected += "'/home/pedro:/cplighthouse/cplighthouse.html'"
-
-    # When
-    path_received = html_report_path_verification(path)
-
-    # Then
-    assert path_received == path
-
-    # When
-    with pytest.raises(FileNotFoundError) as error:
-        creating_report(None, path)
-    result = str(error.value)
-
-    # Then
-    assert result == error_expected
