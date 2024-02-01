@@ -1,9 +1,7 @@
 from pathlib import Path
 from shutil import copy
 
-import typer
 from jinja2 import Environment, FileSystemLoader
-from pathvalidate import ValidationError, validate_filepath
 
 
 class Report:
@@ -161,22 +159,3 @@ def get_templates_folder_path():
     path_to_current_folder = path_to_current_file.parent
     template_folder = path_to_current_folder / "templates"
     return template_folder
-
-
-def html_report_path_verification(path):
-    if not path:
-        return ""
-    path = Path(path)
-
-    if "html" not in path.suffix:
-        raise typer.BadParameter(f"{path.name} is not an html filename.")
-
-    try:
-        if path.is_absolute():
-            validate_filepath(path, platform="auto")
-        else:
-            validate_filepath(path)
-    except ValidationError as e:
-        raise typer.BadParameter(str(e))
-
-    return str(path)

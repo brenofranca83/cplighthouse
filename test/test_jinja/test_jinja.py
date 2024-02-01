@@ -3,7 +3,8 @@ from pathlib import Path
 import pytest
 from typer import BadParameter
 
-from cplighthouse.jinja.jinja import creating_report, html_report_path_verification
+from cplighthouse.cli import html_report_path_verification
+from cplighthouse.jinja.jinja import creating_report
 
 
 def cleaned_html(html):
