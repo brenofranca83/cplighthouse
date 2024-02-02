@@ -71,7 +71,7 @@ requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.taskipy.tasks]
-lint = {cmd = "isort --check --diff . && flake8 . && black --check --diff . && prospector --no-autodetect && pip-audit --desc --ignore-vuln PYSEC-2021-878", help = "lint code"}
+lint = {cmd = "isort --check --diff . && flake8 . && black --check --diff . && prospector --no-autodetect && pip-audit --desc", help = "lint code"}
 format = {cmd = "isort . && black .", help = "format code"}
 test = {cmd = "pytest", help = "run tests"}
 test-coverage = {cmd = "coverage run --branch -m pytest", help = "run tests with coverage"}
