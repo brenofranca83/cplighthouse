@@ -67,12 +67,17 @@ class HtmlReportOutput(SimpleIdentificationProcessPlugin):
     name: str = field(init=False, default="ProjectMetadataTracker")
 
     def process_ended(self, resource: Resource):
-        project_metadata_dict = resource.get_project_metadata_dict(self.name)
-        if project_metadata_dict:
-            html_report_file_path = resource.options["html_report"]
-            html_msg = "Writing Html Report to [bold green]"
-            html_msg += f"{html_report_file_path}[/bold green]"
-
-            if html_report_file_path:
+        html_report_file_path = resource.options["html_report"]
+        if html_report_file_path:
+            project_metadata_dict = resource.get_project_metadata_dict(self.name)
+            if project_metadata_dict:
+                html_msg = "Writing Html Report to [bold green]"
+                html_msg += f"{html_report_file_path}[/bold green]"
                 creating_report(project_metadata_dict, html_report_file_path)
                 resource.print_message(html_msg)
+            else:
+                html_msg_without_projects = "[bold blue]No projects found![/bold blue]"
+                html_msg_without_projects += (
+                    "[bold blue] Therefore, the html report was not created[/bold blue]"
+                )
+                resource.print_message(html_msg_without_projects)
