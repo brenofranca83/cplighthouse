@@ -151,7 +151,7 @@ The `identify-stack` command has a parameter called `html-report`, this command 
 $ {{commands.identify}} {{example_folder}} --html-report filename_example.html
 ```
 </div>
-If the filename is not provided, the default name is output.html.
+If the filename is not provided, the default name is cplighthouse.html.
 
 In the following image, a report was generated for the example used in the data.json in the section `Identifying a Technology Stack`. The paths in the folders and files sections have a tooltip, which allows you to see the absolute path when the mouse is over the path. Furthermore, the Project Dependencies and Source Files sections have a collapsible button that shows or hides the content of the section.
 
