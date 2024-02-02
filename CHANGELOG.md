@@ -1,3 +1,26 @@
+## v0.6.0 (2024-02-02)
+
+### Feat
+
+- **jinja**: adds a path validation function
+
+### Refactor
+
+- **project-metadata-middleware**: avoids unnecessary processing and prints a message when no projects are found
+- **vscode**: remove vscode config file
+- **__init__**: removes dead code
+- **html_report_path_verification**: tests moved from test_jinja to test_cli
+- **html_report_path_verification**: moving from jinja to cli
+- **path_verification**: renamed to html_report_path_verification
+- **path_verification**: crossplatform checking if file is html
+- **stack_identifiers**: isolating resource class from external dependency
+- **message_handlers**: decoupling implementation details from resource class
+- **jinja**: refactor the path relative to source folder function and adds defensive programming
+
+### Perf
+
+- **project_metadata_middleware**: modularizes functions
+
 ## v0.5.1 (2023-12-15)
 
 ### Fix
