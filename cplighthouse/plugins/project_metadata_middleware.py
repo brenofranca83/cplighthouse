@@ -10,6 +10,7 @@ from cplighthouse.core.stack_identifiers import (
     Resource,
     SimpleIdentificationProcessPlugin,
 )
+from cplighthouse.jinja.jinja import creating_report
 
 
 @dataclass
@@ -33,16 +34,14 @@ class ProjectMetadataTracker(SimpleIdentificationProcessPlugin):
             cache["list"] = [project]
 
     def process_ended(self, resource: Resource):
-        cache: dict = resource.cache[self.name]
-        project_metadata_list = cache.get("list")
-        if project_metadata_list:
-            project_metadata_dict = ProjectMetadata.list_to_dict(project_metadata_list)
+        project_metadata_dict = resource.get_project_metadata_dict(self.name)
+        if project_metadata_dict:
             self._print_table(project_metadata_dict, resource)
             self._write_json_output(project_metadata_dict, resource)
         else:
-            for manager in resource.context_managers:
-                if isinstance(manager, Progress):
-                    manager.console.print("[bold blue]No projects found![/bold blue]")
+            resource.print_message_in_console(
+                "[bold blue]No projects found![/bold blue]"
+            )
 
     def _print_table(self, object_dict, resource: Resource):
         for manager in resource.context_managers:
@@ -60,6 +59,25 @@ class ProjectMetadataTracker(SimpleIdentificationProcessPlugin):
         if json_output:
             with open(json_output, "w", encoding="UTF-8") as json_file:
                 json.dump(stacks_dict, json_file, default=str, indent=4)
-            for manager in resource.context_managers:
-                if isinstance(manager, Progress):
-                    manager.print(json_msg)
+            resource.print_message(json_msg)
+
+
+@dataclass
+class HtmlReportOutput(SimpleIdentificationProcessPlugin):
+    name: str = field(init=False, default="ProjectMetadataTracker")
+
+    def process_ended(self, resource: Resource):
+        html_report_file_path = resource.options["html_report"]
+        if html_report_file_path:
+            project_metadata_dict = resource.get_project_metadata_dict(self.name)
+            if project_metadata_dict:
+                html_msg = "Writing Html Report to [bold green]"
+                html_msg += f"{html_report_file_path}[/bold green]"
+                creating_report(project_metadata_dict, html_report_file_path)
+                resource.print_message(html_msg)
+            else:
+                html_msg_without_projects = "[bold blue]No projects found![/bold blue]"
+                html_msg_without_projects += (
+                    "[bold blue] Therefore, the html report was not created[/bold blue]"
+                )
+                resource.print_message(html_msg_without_projects)

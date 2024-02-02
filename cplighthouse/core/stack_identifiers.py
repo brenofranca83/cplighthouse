@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any, ContextManager, Generator, List, Set, Union
 
 from cplighthouse.core.finders import get_paths_generator
+from cplighthouse.core.message_handlers import ResourceMessageHandler
 
 default_dict_of_dicts = partial(defaultdict, dict)
 
@@ -43,11 +44,27 @@ class Resource:
         self.context_manager_objects = [
             manager.__enter__() for manager in self.context_managers
         ]
+        self.message_handler = ResourceMessageHandler(self.context_manager_objects)
         return self
 
     def __exit__(self, *args):
         for manager in self.context_managers:
             manager.__exit__(*args)
+
+    def get_project_metadata_dict(self, name_of_project_metadata_tracker: str):
+        cache: dict = self.cache[name_of_project_metadata_tracker]
+        project_metadata_list = cache.get("list")
+        if project_metadata_list:
+            project_metadata_dict = ProjectMetadata.list_to_dict(project_metadata_list)
+            return project_metadata_dict
+
+        return None
+
+    def print_message(self, message_to_print):
+        self.message_handler.print(message_to_print)
+
+    def print_message_in_console(self, message_to_print):
+        self.message_handler.print(message_to_print)
 
 
 @dataclass(frozen=True, eq=True)

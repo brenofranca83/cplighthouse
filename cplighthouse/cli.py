@@ -1,10 +1,13 @@
 from collections import defaultdict
+from pathlib import Path
 from typing import ContextManager, List, Optional
 
 import typer
+from pathvalidate import ValidationError, validate_filepath
 from rich.console import Console
 from rich.progress import Progress
 from rich.table import Table
+from typing_extensions import Annotated
 
 from cplighthouse.__init__ import __version__
 from cplighthouse.core.detector import identify_stacks
@@ -45,12 +48,42 @@ git_url_option = typer.Option(
 )
 
 
+def html_report_path_verification(path):
+    if not path:
+        return ""
+    path = Path(path)
+
+    if "html" not in path.suffix:
+        raise typer.BadParameter(f"{path.name} is not an html filename.")
+
+    try:
+        if path.is_absolute():
+            validate_filepath(path, platform="auto")
+        else:
+            validate_filepath(path)
+    except ValidationError as e:
+        raise typer.BadParameter(str(e))
+
+    return str(path)
+
+
+html_report_option = typer.Option(
+    prompt="Write the HTML report filename/path",
+    prompt_required=False,
+    help="html report",
+    dir_okay=False,
+    callback=html_report_path_verification,
+)
+html_report_option_default = Path("cplighthouse.html")
+
+
 @app.command()
 def identify_stack(
     folder: str = folder_argument,
     verbose: Optional[bool] = verbose_option,
     json_output: Optional[str] = json_output_option,
     git_url: Optional[str] = git_url_option,
+    html_report: Annotated[Path, html_report_option] = html_report_option_default,
 ):
     """
     Identify all tech stacks in a folder and extract their metadata
@@ -60,12 +93,14 @@ def identify_stack(
     if git_url:
         cloning_result = git_clone(git_url, folder)
         console.print(cloning_result)
+
     stacks = decorated_identify_stacks(
         managers,
         folder=folder,
         verbose=verbose,
         json_output=json_output,
         git_url=git_url,
+        html_report=html_report,
     )
     console.print("\n[bold green] Finished!")
     return stacks

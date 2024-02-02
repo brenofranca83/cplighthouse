@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>Stack Report</title>
+		<!-- Credits to the Original Model -->
+		<meta name="author" content="Sparksuite">
+		<!-- Link to Original Repository and License -->
+		<!-- <link href="https://github.com/sparksuite/simple-html-invoice-template"> -->
+		<link rel="license" href="https://github.com/sparksuite/simple-html-invoice-template/blob/master/LICENSE">
+		<style>
+			.invoice-box {
+				max-width: 800px;
+				margin: auto;
+				padding: 30px;
+				border: 1px solid #eee;
+				box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+				font-size: 16px;
+				line-height: 24px;
+				font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif;
+				color: #555;
+			}
+
+			.invoice-box table {
+				width: 100%;
+				line-height: inherit;
+				text-align: left;
+			}
+
+			.invoice-box table td {
+				padding: 5px;
+				vertical-align: top;
+			}
+
+			.invoice-box table tr td:nth-child(2) {
+				text-align: right;
+			}
+
+			.invoice-box table tr.top table td {
+				padding-bottom: 20px;
+			}
+
+			.invoice-box table tr.top table td.title {
+				font-size: 45px;
+				line-height: 45px;
+				color: #333;
+			}
+
+			.invoice-box table tr.information table td {
+				padding-bottom: 40px;
+			}
+
+			.invoice-box table tr.heading td {
+				background: #eee;
+				border-bottom: 1px solid #ddd;
+				font-weight: bold;
+			}
+
+			.invoice-box table tr.heading_name td {
+				color: white;
+				background: rgb(23, 212, 222);
+				border-bottom: 1px solid #ddd;
+				font-weight: bold;
+			}
+
+			.invoice-box table tr.heading_stack td {
+				color: white;
+				background: rgb(23 164 222);
+				border-bottom: 1px solid #ddd;
+				font-weight: bold;
+			}
+
+			.invoice-box table tr.details td {
+				padding-bottom: 20px;
+			}
+
+			.invoice-box table tr.item td {
+				border-bottom: 1px solid #eee;
+			}
+
+			.invoice-box table tr.item.last td {
+				border-bottom: none;
+			}
+
+			.invoice-box table tr.total td:nth-child(2) {
+				border-top: 2px solid #eee;
+				font-weight: bold;
+			}
+
+			@media only screen and (max-width: 600px) {
+				.invoice-box table tr.top table td {
+					width: 100%;
+					display: block;
+					text-align: center;
+				}
+
+				.invoice-box table tr.information table td {
+					width: 100%;
+					display: block;
+					text-align: center;
+				}
+			}
+
+			/** RTL **/
+			.invoice-box.rtl {
+				direction: rtl;
+				font-family: Tahoma, 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif;
+			}
+
+			.invoice-box.rtl table {
+				text-align: right;
+			}
+
+			.invoice-box.rtl table tr td:nth-child(2) {
+				text-align: left;
+			}
+
+			.tooltip, .collapse .tooltip {
+				position: relative;
+				display: inline-block;
+				border-bottom: 1px dotted black; /* If you want dots under the hoverable text */
+			  }
+
+			  /* Tooltip text */
+			  .tooltip .tooltiptext {
+				visibility: hidden;
+				width: 120px;
+				background-color: #555;
+				color: #fff;
+				text-align: center;
+				padding: 5px 0;
+				border-radius: 6px;
+
+				/* Position the tooltip text */
+				position: absolute;
+				z-index: 1;
+				bottom: 125%;
+				left: 50%;
+				margin-left: -60px;
+
+				/* Fade in tooltip */
+				opacity: 0;
+				transition: opacity 0.3s;
+			  }
+
+			  /* Tooltip arrow */
+			  .tooltip .tooltiptext::after {
+				content: "";
+				position: absolute;
+				top: 100%;
+				left: 50%;
+				margin-left: -5px;
+				border-width: 5px;
+				border-style: solid;
+				border-color: #555 transparent transparent transparent;
+			  }
+
+			  /* Show the tooltip text when you mouse over the tooltip container */
+			  .tooltip:hover .tooltiptext {
+				visibility: visible;
+				opacity: 1;
+				height: auto;
+				width: auto;
+			  }
+
+			  .hide-me{
+				display: none;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="invoice-box">
+			<table cellpadding="0" cellspacing="0">
+				<tr class="top">
+					<td colspan="2">
+						<table>
+							<tr>
+								<td class="title">
+									<img
+										src=logo.png
+										style="width: 100%; max-width: 300px"
+									/>
+								</td>
+
+							</tr>
+						</table>
+					</td>
+				</tr>
+
+				<tr class="information">
+					<td colspan="2">
+						<table>
+							<tr>
+								<td >
+									<b>Continuous Practices Light House<br />
+									</b>
+								</td>
+							</tr>
+							<tr>
+								<td style="text-align: center;">
+									<b>Stack Report:</b>
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+
+
+
+					<tr class="heading_stack">
+						<td>Plug-in Report (tech stack name and version compatibility)
+						</td>
+						<td></td>
+					</tr>
+
+					<tr class="details">
+						<td>java >=8</td>
+					</tr>
+
+
+
+
+
+
+
+
+								<tr class="heading_name">
+									<td>Project Name</td>
+									<td></td>
+								</tr>
+									<td>Java Project</td>
+								</tr>
+
+
+
+
+
+								<tr class="heading">
+									<td>Build Descriptor Path</td>
+									<td></td>
+								</tr>
+									<td>springboot-shiro/pom.xml</td>
+								</tr>
+
+
+
+
+								<tr class="heading">
+									<td colspan="4" class="categoryHeader">Project Dependecies
+										<button type="button" onclick="test('dependencies', 'Java Project')" id="dependenciesButtonJava Project">+</button>
+									</td>
+								</tr>
+
+								<tr class="dependenciesButtonJava Project hide-me">
+									<td> <b>Name</b></td>
+									<td><b>Version</b></td>
+								</tr>
+
+
+									<tr class="dependenciesButtonJava Project hide-me">
+
+
+											<td>org.springframework.boot.spring-boot-starter</td>
+
+
+
+											<td>3.1.0</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonJava Project hide-me">
+
+
+											<td>Java.spring-boot-starter-test</td>
+
+
+
+											<td>5.0.1</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonJava Project hide-me">
+
+
+											<td>Java.spring-boot-starter-web</td>
+
+
+
+											<td>1.1.2</td>
+
+
+									</tr>
+
+									<tr class="dependenciesButtonJava Project hide-me">
+
+
+											<td>Java.spring-boot-starter-thymeleaf</td>
+
+
+
+											<td>3.4.0</td>
+
+
+									</tr>
+
+
+
+
+
+
+								<tr class="heading">
+									<td>Project Source Folders</td>
+									<td></td>
+								</tr>
+
+
+									<tr >
+										<td>
+											<div class="tooltip">
+												../projetos/Java/springboot-shiro
+												<span class="tooltiptext">../projetos/Java/springboot-shiro</span>
+											</div>
+										</td>
+									</tr>
+
+
+
+
+
+
+
+								<tr class="heading">
+									<td colspan="4" class="categoryHeader">
+										Project Source Files
+										<button type="button" onclick="test('source_files', 'Java Project')" id="source_filesButtonJava Project">+</button>
+									</td>
+								</tr>
+
+
+									<tr class="source_filesButtonJava Project hide-me">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot/demo/common/domain/QueryRequest.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/domain/QueryRequest.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonJava Project hide-me">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot/demo/common/domain/ResponseBo.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/domain/ResponseBo.java</span>
+											</div>
+										</td>
+									</tr>
+
+									<tr class="source_filesButtonJava Project hide-me">
+										<td>
+											<div class="tooltip">
+												springboot-shiro/src/main/java/com/springboot...ommon/config/generatir/CodeGenerator.java
+												<span class="tooltiptext">../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/generatir/CodeGenerator.java</span>
+											</div>
+										</td>
+									</tr>
+
+
+
+
+						<tr class="heading">
+							<td></td>
+							<td></td>
+						</tr>
+							<td></td>
+						</tr>
+
+
+			</table>
+		</div>
+		<script>
+			function test(section, project_name) {
+				var collapse = document.getElementsByClassName(section + "Button" + project_name);
+
+				for (var i = 0; i < collapse.length; i++) {
+				  collapse[i].classList.toggle("hide-me");
+				}
+				button = document.getElementById(section + "Button" + project_name);
+				button.innerHTML = button.innerHTML === "+" ? "-" : "+";
+			}
+		</script>
+	</body>
+</html>

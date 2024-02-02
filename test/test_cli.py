@@ -1,10 +1,13 @@
 import json
 import re
 
+import pytest
+from typer import BadParameter
 from typer.testing import CliRunner
 
 from cplighthouse.__init__ import __version__
-from cplighthouse.cli import app
+from cplighthouse.cli import app, html_report_path_verification
+from cplighthouse.jinja.jinja import creating_report
 
 runner = CliRunner()
 SUCCESS_EXIT_CODE = 0
@@ -192,3 +195,75 @@ def test_identify_stack_command_from_invalid_repo(empty_folder, invalid_repo):
     # then
     assert result.exit_code != SUCCESS_EXIT_CODE
     assert expected_error_message in error_message
+
+
+def test_path_validate_with_relative_path():
+    # Given
+    path = "cplighthouse.html"
+
+    # When
+    path_received = html_report_path_verification(path)
+
+    # Then
+    assert path == path_received
+
+
+def test_path_validate_with_absolute_path():
+    # Given
+    path = "/home/pedro/cplighthouse/cplighthouse.html"
+
+    # When
+    path_received = html_report_path_verification(path)
+
+    # Then
+    assert path == path_received
+
+
+def test_path_verification_without_html_extension():
+    # Given
+    path = "cplighthouse.py"
+    expected = "cplighthouse.py is not an html filename."
+
+    # When
+    with pytest.raises(BadParameter) as error:
+        html_report_path_verification(path)
+    result = str(error.value)
+
+    # Then
+    assert result == expected
+
+
+def test_path_verification_with_invalidate_relative_path():
+    # Given
+    path = "cplighthou?e.html"
+    expected = "[PV1100] invalid characters found: invalids=('?')"
+    expected += ", value='cplighthou?e.html', platform=Windows"
+
+    # When
+    with pytest.raises(BadParameter) as error:
+        html_report_path_verification(path)
+    result = str(error.value)
+
+    # Then
+    assert result == expected
+
+
+def test_path_verification_with_invalidate_absolute_path():
+    # Given
+    path = "/home/pedro:/cplighthouse/cplighthouse.html"
+    error_expected = "[Errno 2] No such file or directory: "
+    error_expected += "'/home/pedro:/cplighthouse/cplighthouse.html'"
+
+    # When
+    path_received = html_report_path_verification(path)
+
+    # Then
+    assert path_received == path
+
+    # When
+    with pytest.raises(FileNotFoundError) as error:
+        creating_report(None, path)
+    result = str(error.value)
+
+    # Then
+    assert result == error_expected

@@ -144,6 +144,39 @@ $ {{commands.identify}} {{example_folder}} --git-url https://gitlab.com/author/p
 ```
 </div>
 
+#### Html-report parameter
+The `identify-stack` command has a parameter called `html-report`, this command generates an HTML report about what the tool obtained when running the `{{commands.identify}}` command. This parameter will have an optional filename, which the user can provide when executing the command:
+<div class="termy">
+``` {.console .no-copy}
+$ {{commands.identify}} {{example_folder}} --html-report filename_example.html
+```
+</div>
+If the filename is not provided, the default name is cplighthouse.html.
+
+In the following image, a report was generated for the example used in the data.json in the section `Identifying a Technology Stack`. The paths in the folders and files sections have a tooltip, which allows you to see the absolute path when the mouse is over the path. Furthermore, the Project Dependencies and Source Files sections have a collapsible button that shows or hides the content of the section.
+
+![Html report](assets/html_report_example_1_stack.png)
+
+Explaining the sections:
+
+`Plug-in Report (tech stack name and version compatibility)	`:
+    Plug-in Report is the found tech stack and the version compatibility of our respective plug-in.
+
+`Project Name`:
+    The project name.
+
+`Build Descriptor Path`:
+    The Build Descriptor Path is the path to the file that contains the project definition.
+
+`Project Dependencies`:
+    The dependencies of the project.
+
+`Project Source folders`:
+    The root source folders of the project.
+
+`Project Source files`:
+    The source files of the project.
+
 ### Checking the cli version
 
 You can check the version of the cli by running the following command:
