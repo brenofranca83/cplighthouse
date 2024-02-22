@@ -4,16 +4,13 @@ from typing import Set, Union
 
 import fastjsonschema
 
+from cplighthouse.core.build_systems.package_json_validation import (
+    validate_https___json_schemastore_org_package_json as validate_package_json,
+)
 from cplighthouse.core.exceptions import CPLightHouseException
 from cplighthouse.core.stack_identifiers import BuildInfoProvider, Dependency
 
 dependency_set_factory = Dependency.set_factory_from_dict
-
-this_folder = Path(__file__).parent
-package_json_schema_path = this_folder / "package-json-schema.json"
-with package_json_schema_path.open(encoding="UTF-8") as schema:
-    package_json_schema = json.load(schema)
-validate_package_json_function = fastjsonschema.compile(package_json_schema)
 
 
 class PackageJson(BuildInfoProvider):
@@ -44,9 +41,10 @@ class PackageJson(BuildInfoProvider):
         self.name = self._get_project_name()
         self._initiate_dependencies()
 
-    def _assert_package_json(self, package_json_dict):
+    @staticmethod
+    def _assert_package_json(package_json_dict):
         try:
-            validate_package_json_function(package_json_dict)
+            validate_package_json(package_json_dict)
         except fastjsonschema.JsonSchemaValueException as exception:
             raise InvalidPackageJsonException(exception.message) from exception
 
