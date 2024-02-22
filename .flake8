@@ -5,3 +5,4 @@ extend-ignore = E203, E501
 extend-exclude = env
     .env
     .venv
+    cplighthouse/core/build_systems/package_json_validation.py

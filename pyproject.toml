@@ -45,6 +45,14 @@ mdx-include = "^1.4.2"
 
 [tool.isort]
 profile = "black"
+extend_skip = ["cplighthouse/core/build_systems/package_json_validation.py"]
+
+[tool.black]
+force-exclude = '''
+(
+    cplighthouse/core/build_systems/package_json_validation.py
+)
+'''
 
 [tool.commitizen]
 name = "cz_conventional_commits"
