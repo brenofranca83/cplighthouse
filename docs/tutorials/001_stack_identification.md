@@ -5,11 +5,9 @@
 {%set pom_xml = example_folder + pom_xml_name %}
 {%set plugin_abstract_class = "[IdentifierPlugin][cplighthouse.core.stack_identifiers.IdentifierPlugin]" %}
 {%set simple_plugin_abstract_class = "[SimpleFilesAndFoldersIdentifierPlugin][cplighthouse.core.stack_identifiers.SimpleFilesAndFoldersIdentifierPlugin]" %}
-{%set get_project_type_method = "[get_project_type][cplighthouse.core.stack_identifiers.IdentifierPlugin.get_project_type]" %}
 {%set load_metadata_method = "[load_metadata_object][cplighthouse.core.stack_identifiers.FilesAndFoldersIdentifierPlugin.load_metadata_object]" %}
 {%set dependency_class = "[Dependency][cplighthouse.core.stack_identifiers.Dependency]" %}
 {%set project_data_class = "[ProjectData][cplighthouse.core.stack_identifiers.ProjectData]" %}
-{%set project_type_class = "[ProjectType][cplighthouse.core.stack_identifiers.ProjectType]" %}
 {%set java_identifier_plugin = "[JavaIdentifierPlugin][cplighthouse.plugins.java_identifier.JavaIdentifierPlugin]" %}
 ## A simple identifier plugin
 
@@ -74,7 +72,7 @@ To implement a plugin, you have to inherit from the {{ plugin_abstract_class }} 
 
 #### Simple Identification
 
-To implement a simple plugin that identifies a stack by looking at the files and folders of a repository you have to inherit from {{ simple_plugin_abstract_class }} and implement two methods: {{ get_project_type_method }} and {{ load_metadata_method }}. Don't worry if it sounds complicated, we will go through it step by step.
+The easiest way to implement a very simple plugin that identifies a stack by looking at the files and folders of a repository is to inherit from {{ simple_plugin_abstract_class }}, setup the metadata and implement one method ({{ load_metadata_method }}). It is easy, we will go through it step by step.
 
 
 ```Python linenums="1" title="{{ tutorial_name }}"
@@ -82,43 +80,42 @@ To implement a simple plugin that identifies a stack by looking at the files and
 ```
 
 ##### Imports
-```Python linenums="4" hl_lines="5"
+```Python linenums="4"
 {! {{ tutorial_file }} [ln:4-9] !}
 ```
 
+We will create a class which inherits from the {{ simple_plugin_abstract_class }} class. The {{ dependency_class }} and {{ project_data_class }} classes will be used on our implementation. We will talk about them as we go.
 
-We will create a class which inherits from the {{ simple_plugin_abstract_class }} class. The {{ dependency_class }}, {{ project_data_class }}, and {{ project_type_class }} classes will be used on our implementation. We will talk about them as we go.
+##### Stack Metadata
 
-##### get_project_type()
-
-The {{ get_project_type_method }} method defines the characteristics of the technology stack that will be identified by this plugin. It must return a {{ project_type_class }} object. The {{ project_type_class }} has four mandatory attributes: `name`, `version`, `metadata_file_names`, and `source_file_extensions`.
+There are some metadata that define the characteristics of the technology stack that will be identified by this plugin. The {{ simple_plugin_abstract_class }} has three mandatory attributes: `NAME`, `VERSION`, and `SOURCE_EXTENSIONS`. The metadata also has two mutually exclusive attributes: `BUILD_DESCRIPTORS`, and `BUILD_DESCRIPTORS_EXTENSIONS`. They are all exemplified below.
 
 ```Python linenums="12"
-{! {{ tutorial_file }} [ln:12-19] !}
+{! {{ tutorial_file }} [ln:12-15] !}
 ```
 
-1. The `name` attribute is the name of the technology stack
-2. The `version` attribute is a version range of the technology stacks this plugin can identify. So if
+1. The `NAME` attribute is the name of the technology stack
+2. The `VERSION` attribute is a version range of the technology stacks this plugin can identify. So if
    your plugin can only identify the version `1.0.0`, that's what you will use. Alternatively, you can
-   use something like `>=2.0` or `^3.2` for example.
-3. The `metadata_file_names` attribute expects a list with the exact names of the metadata files that will be used to identify the technology stack. For example, if you are implementing a plugin that identifies a Java stack by looking for the `pom.xml` file, you will use `["pom.xml"]` as the value of the `metadata_file_names` attribute. If you are implementing a plugin that identifies a Python stack by looking for the `poetry` or `pip` definitions, you will use `["pyproject.toml", "requirements.txt"]` as the value of the `metadata_file_names` attribute.
-4. The `source_file_extensions` attribute expects a list of all the file extensions that will be used to identify the source files of the technology stack. For example, if you are implementing a plugin that identifies a Java stack by looking for the `java` files, you will use `["java"]` as its value. If you are implementing a plugin that identifies a JavaScript stack by looking for the `js`, `html`, and `css` files, you will use `["js","html","css"]` as the value of the `source_file_extensions` attribute.
+   use something like `>=2.0` (if your plugin can only identify versions 2.0 or above) or `^3.2` (if your plugin can identify versions between 3.2 and 4) for example. This is not the exact version of the technology stack, but a range of versions that your plugin can identify.
+3. The `BUILD_DESCRIPTORS` attribute expects a list with the exact names of the metadata files that will be used to identify the technology stack. For example, if you are implementing a plugin that identifies a Java stack by looking for the `pom.xml` file, you will use `["pom.xml"]` as the value of the `BUILD_DESCRIPTORS` attribute. If you are implementing a plugin that identifies a Python stack by looking for the `poetry` or `pip` definitions, you will use `["pyproject.toml", "requirements.txt"]` as the value of the `BUILD_DESCRIPTORS` attribute. This attribute is mutually exclusive with the `BUILD_DESCRIPTORS_EXTENSIONS` attribute. You can use only one of them. It is useful if you are implementing a plugin that identifues a stack like C# stack by looking for a `csproj` file with an arbitrary name, you will use `["csproj"]` as the value of the `BUILD_DESCRIPTORS_EXTENSIONS` attribute; this way you can find a `project_a.csproj` build descriptor as well as a `project_b.csproj`.
+4. The `SOURCE_EXTENSIONS` attribute expects a list of all the file extensions that will be used to identify the source files of the technology stack. For example, if you are implementing a plugin that identifies a Java stack by looking for the `java` files, you will use `["java"]` as its value. If you are implementing a plugin that identifies a JavaScript stack by looking for the `js`, `html`, and `css` files, you will use `["js","html","css"]` as the value of the `SOURCE_EXTENSIONS` attribute.
 
-Implementing the {{ get_project_type_method }} method is enough to describe the compatible technology stacks in a way that {{ simple_plugin_abstract_class }} can do the heavy lifting - this class implements all the logic to find the related metadata files and the correspondent source files, so you don't have to. All you have to implement is the {{ load_metadata_method }} method.
+Defining this metadata is enough to describe the compatible technology stacks in a way that {{ simple_plugin_abstract_class }} can do the heavy lifting - this class implements all the logic to find the related metadata files and the correspondent source files, so you don't have to. All you have to implement is the {{ load_metadata_method }} method.
 
 ##### load_metadata_object()
 
 The {{ load_metadata_method }} method is a generator that yields {{ project_data_class }} objects. The {{ project_data_class }} has four mandatory attributes: `name`, `path`, `dependencies`, and `source_folders`. The method was designed as a generator because it is possible to identify several different projects using that same technology stack in a single repository. A good example of this is a repository that contains a backend and a frontend project. Both projects can be identified as Java projects, but they are different projects. Implementing {{ load_metadata_method }} as a generator allows you to identify both projects if you can identify them from your metadata, just create a loop and yield a {{ project_data_class }} object for each project.
 
-```Python linenums="21"
-{! {{ tutorial_file }} [ln:21-34] !}
+```Python linenums="18"
+{! {{ tutorial_file }} [ln:18-30] !}
 ```
 
 1. The [Generator](https://docs.python.org/3/library/typing.html#typing.Generator) type hint indicates that
    the {{ load_metadata_method }} method is a [generator](https://realpython.com/introduction-to-python-generators/)
    that yields {{ project_data_class }} objects.
 2. `path` is a [Path](https://docs.python.org/3/library/pathlib.html#basic-use) pointing to one of the
-   `metadata_file_names` you defined when implementing the [get_project_type](#get_project_type) method. You can
+   `BUILD_DESCRIPTORS_EXTENSIONS` you defined in the [metadata](#stack-metadata). You can
    just read it and start extracting metadata information from it.
 3. The {{ dependency_class }} object represents a dependency of the technology stack. It has two mandatory
    attributes: `name` and `version`. This object is meant to represent a dependency of the technology stack,

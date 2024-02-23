@@ -4,19 +4,15 @@ from typing import Generator
 from cplighthouse.core.stack_identifiers import (
     Dependency,
     ProjectData,
-    ProjectType,
     SimpleFilesAndFoldersIdentifierPlugin,
 )
 
 
 class ExampleIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
-    def get_project_type(self) -> ProjectType:
-        return ProjectType(
-            name="example",  # (1)
-            version="1.0.0",  # (2)
-            metadata_file_names=["example.txt"],  # (3)
-            source_file_extensions=["txt"],  # (4)
-        )
+    NAME = "example"  # (1)
+    VERSION = "1.0.0"  # (2)
+    BUILD_DESCRIPTORS = ["example.txt"]  # (3)
+    SOURCE_EXTENSIONS = ["txt"]  # (4)
 
     # (1)
     def load_metadata_object(self, path: Path) -> Generator[ProjectData, None, None]:
