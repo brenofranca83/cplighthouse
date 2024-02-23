@@ -27,6 +27,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any, ContextManager, Generator, List, Set, Union
 
+from cplighthouse.core.exceptions import CPLightHouseException
 from cplighthouse.core.finders import get_paths_generator
 from cplighthouse.core.message_handlers import ResourceMessageHandler
 
@@ -538,6 +539,23 @@ class ProjectDataBuildProvider(ProjectData, BuildInfoProvider):
             "dependencies"
         ] = self.dependencies  # this preserves dependencies instances
         return info
+
+
+class FilesAndFoldersIdentifierPluginImproperlyConfiguredError(CPLightHouseException):
+    def __init__(self, plugin):
+        plugin_name = plugin._get_plugin_name()
+        name = plugin.NAME
+        version = plugin.VERSION
+        build_descriptors = plugin.BUILD_DESCRIPTORS
+        build_descriptors_extensions = plugin.BUILD_DESCRIPTORS_EXTENSIONS
+        source_extensions = plugin.SOURCE_EXTENSIONS
+        self.message = (
+            f"Plugin {plugin_name} must properly set the attributes"
+            f"{name=}, {version=}, "
+            f"{build_descriptors=} or {build_descriptors_extensions=}, "
+            f"and {source_extensions=} attributes."
+        )
+        super().__init__(self.message)
 
 
 class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
