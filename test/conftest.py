@@ -37,6 +37,7 @@ from .java_fixtures import (
     make_lombok_dependency,
     make_maven_project,
 )
+from .node_fixtures import get_node_identifier, make_node_project_with_6_src_files
 from .react_fixtures import (
     get_react_identifier,
     make_2_react_projects_with_14_src_files,
@@ -164,6 +165,17 @@ def react_project_with_source_files_in_the_root_path(data_folder_fixture):
     project_path = make_react_project_with_source_files_in_the_root_path(
         data_folder_fixture
     )
+    yield project_path
+
+
+@pytest.fixture
+def node_identifier():
+    return get_node_identifier()
+
+
+@pytest.fixture
+def node_project_with_6_src_files_fixture(data_folder_fixture):
+    project_path = make_node_project_with_6_src_files(data_folder_fixture)
     yield project_path
 
 
