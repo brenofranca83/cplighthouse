@@ -5,15 +5,14 @@ from cplighthouse.core.build_systems.npm import PackageJson
 from cplighthouse.core.stack_identifiers import (
     BuildInfoProvider,
     ProjectData,
-    ProjectType,
     SimpleFilesAndFoldersIdentifierPlugin,
 )
 
 
 class NodeIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
     NAME, VERSION = "node", "*"
-    PACKAGE_JSON = "package.json"
-    EXTENSIONS = ["js", "mjs", "cjs"]
+    BUILD_DESCRIPTORS = ["package.json"]
+    SOURCE_EXTENSIONS = ["js", "mjs", "cjs"]
     NODE_DEPENDENCIES = [
         "socket.io",
         "puppeteer",
@@ -57,14 +56,6 @@ class NodeIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
         )
 
         return project
-
-    def get_project_type(self) -> ProjectType:
-        return ProjectType(
-            name=self.NAME,
-            version=self.VERSION,
-            metadata_file_names=[self.PACKAGE_JSON],
-            source_file_extensions=self.EXTENSIONS,
-        )
 
     def load_metadata_object(
         self, path: Path

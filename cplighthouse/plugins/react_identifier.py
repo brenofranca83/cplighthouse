@@ -5,7 +5,6 @@ from cplighthouse.core.build_systems.npm import PackageJson
 from cplighthouse.core.stack_identifiers import (
     BuildInfoProvider,
     ProjectData,
-    ProjectType,
     SimpleFilesAndFoldersIdentifierPlugin,
 )
 
@@ -14,8 +13,8 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
     """Identifies React projects"""
 
     NAME, VERSION = "react", "^18.2.0"
-    PACKAGE_JSON = "package.json"
-    EXTENSIONS = ["js", "ts", "tsx", "jsx", "css"]
+    BUILD_DESCRIPTORS = ["package.json"]
+    SOURCE_EXTENSIONS = ["js", "ts", "tsx", "jsx", "css"]
 
     @staticmethod
     def sets_source_folders(
@@ -49,14 +48,6 @@ class ReactIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
         )
 
         return project
-
-    def get_project_type(self) -> ProjectType:
-        return ProjectType(
-            name=self.NAME,
-            version=self.VERSION,
-            metadata_file_names=[self.PACKAGE_JSON],
-            source_file_extensions=self.EXTENSIONS,
-        )
 
     def load_metadata_object(
         self, path: Path

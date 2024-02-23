@@ -6,7 +6,6 @@ from cplighthouse.core.stack_identifiers import (
     BuildInfoProvider,
     FilesAndFoldersIdentifierPlugin,
     ProjectData,
-    ProjectType,
 )
 from cplighthouse.plugins.angular.workspace import AngularPackageJson, AngularWorkspace
 
@@ -15,20 +14,13 @@ class AngularIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
     """Identifies Angular projects"""
 
     NAME, VERSION = "angular", ">=6,^16"
-    PACKAGE_JSON, ANGULAR_JSON = "package.json", "angular.json"
-    EXTENSIONS = ["ts", "css", "html"]
+    BUILD_DESCRIPTORS = ["package.json", "angular.json"]
+    SOURCE_EXTENSIONS = ["ts", "css", "html"]
 
     def __init__(self):
         super().__init__()
         self.projects = defaultdict(dict)
-
-    def get_project_type(self) -> ProjectType:
-        return ProjectType(
-            name=self.NAME,
-            version=self.VERSION,
-            metadata_file_names=[self.PACKAGE_JSON, self.ANGULAR_JSON],
-            source_file_extensions=self.EXTENSIONS,
-        )
+        self.PACKAGE_JSON, self.ANGULAR_JSON = self.BUILD_DESCRIPTORS
 
     def get_projects_from_metadata(
         self, metadata_object: BuildInfoProvider
