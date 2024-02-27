@@ -144,7 +144,7 @@ simple_angular_json_content = r"""
 }
 """  # noqa
 
-package_json_content_not_angular = r"""
+package_json_content_not_angular_react_and_node = r"""
 {
   "name": "not_angular",
   "version": "0.0.0",
@@ -282,7 +282,7 @@ def make_node_modules(folder_path):
 
 def make_generic_project_with_15_files(folder_path):
     project_files = {
-        "package.json": package_json_content_not_angular,
+        "package.json": package_json_content_not_angular_react_and_node,
         "src/logo.ico": None,
         "src/icon.png": None,
         "src/main.ts": None,
