@@ -1,4 +1,4 @@
-from test.base_fixtures import create_project
+from test.base_fixtures import create_project, make_dependency
 
 from cplighthouse.plugins.node_identifier import NodeIdentifierPlugin
 
@@ -61,6 +61,43 @@ simple_package_json_content = r"""
 }
 """
 
+simple_package_json_content_with_workspace = r"""
+{
+  "name": "enduro",
+  "version": "1.4.46",
+  "workspaces": ["packages/*"],
+  "description": "Minimalistic, lean & mean static page generator / cms",
+  "main": "index.js",
+  "author": {
+    "name": "Martin Gottweis"
+  },
+  "dependencies": {
+    "express": "^4.16.2",
+    "express-session": "^1.15.6",
+    "lodash": "^4.15.0",
+    "mkdirp": "^0.5.1",
+    "socket.io": "^2.0.4",
+    "stringify-object": "^3.2.1",
+    "tar": "^4.2.0",
+    "urldecode": "^1.0.1",
+    "yargs": "^9.0.1"
+  },
+  "engines": {
+    "node": ">= 6"
+  },
+  "optionalDependencies": {},
+  "readme": "README.md",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Gottwik/enduro.git"
+  },
+  "scripts": {
+    "test": "mocha --recursive --bail",
+    "to": "mocha --recursive --bail --grep online_test -i"
+  }
+}
+"""
+
 
 def make_node_project_with_6_src_files(folder_path):
     project_files = {
@@ -74,3 +111,73 @@ def make_node_project_with_6_src_files(folder_path):
         "src/setupTests.js": None,
     }
     return create_project(folder_path, project_files)
+
+
+def make_nested_node_project(folder_path):
+    project_files = {
+        "nested/package.json": simple_package_json_content,
+        "nested/src/App.js": None,
+        "nested/src/App.test.js": None,
+        "nested/src/index.mjs": None,
+        "nested/src/index.js": None,
+        "nested/src/logo.svg": None,
+        "nested/src/reportWebVitals.js": None,
+        "nested/src/setupTests.js": None,
+    }
+    return create_project(folder_path, project_files)
+
+
+def make_node_project_with_source_file_in_packages(folder_path):
+    project_files = {
+        "package.json": simple_package_json_content_with_workspace,
+        "packages/App.js": None,
+        "packages/App.test.js": None,
+        "packages/index.mjs": None,
+        "packages/index.js": None,
+        "packages/logo.svg": None,
+        "packages/reportWebVitals.js": None,
+        "packages/setupTests.js": None,
+    }
+    return create_project(folder_path, project_files)
+
+
+def make_node_project_with_source_files_in_the_root_path(folder_path):
+    project_files = {
+        "package.json": simple_package_json_content,
+        "App.js": None,
+        "App.test.js": None,
+        "index.cjs": None,
+        "index.js": None,
+        "logo.svg": None,
+        "reportWebVitals.js": None,
+        "setupTests.js": None,
+    }
+    return create_project(folder_path, project_files)
+
+
+def make_node_modules(folder_path):
+    project_files = {
+        "node_modules/nested/package.json": simple_package_json_content,
+        "node_modules/nested/src/App.js": None,
+        "node_modules/nested/src/App.test.js": None,
+        "node_modules/nested/src/index.cjs": None,
+        "node_modules/nested/src/index.js": None,
+        "node_modules/nested/src/logo.svg": None,
+        "node_modules/nested/src/reportWebVitals.js": None,
+        "node_modules/nested/src/setupTests.js": None,
+    }
+    return create_project(folder_path, project_files)
+
+
+def make_2_node_projects_with_12_src_files(folder_path):
+    folder = make_nested_node_project(folder_path)
+    return make_node_project_with_6_src_files(folder)
+
+
+def make_node_project_with_node_modules(folder_path):
+    folder = make_node_modules(folder_path)
+    return make_node_project_with_6_src_files(folder)
+
+
+def make_mkdirp_dependency():
+    return make_dependency("mkdirp", "^0.5.1")

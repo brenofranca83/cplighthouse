@@ -16,6 +16,17 @@ def test_node_package_json_should_return_1_stack(
     assert len(stack_list) == 1
 
 
+def test_node_package_json_should_return_2_stacks(
+    two_node_project_with_12_src_files_fixture, node_identifier
+):
+    # when
+    stack_list = node_identifier.identify_stack(
+        two_node_project_with_12_src_files_fixture
+    )
+    # then
+    assert len(stack_list) == 2
+
+
 def test_node_package_json_should_detect_the_correct_stack(
     node_project_with_6_src_files_fixture,
     node_identifier,
@@ -24,3 +35,103 @@ def test_node_package_json_should_detect_the_correct_stack(
     [project] = node_identifier.identify_stack(node_project_with_6_src_files_fixture)
     # then
     assert project.project_type.name == "node"
+
+
+def test_node_package_json_should_detect_6_source_files(
+    node_project_with_6_src_files_fixture,
+    node_identifier,
+):
+    # when
+    [project] = node_identifier.identify_stack(node_project_with_6_src_files_fixture)
+    # then
+    assert len(project.project_data.source_files) == 6
+
+
+def test_node_package_json_should_detect_12_source_files(
+    two_node_project_with_12_src_files_fixture,
+    node_identifier,
+):
+    # when
+    [project1, project2] = node_identifier.identify_stack(
+        two_node_project_with_12_src_files_fixture
+    )
+    # then
+    list1 = project1.project_data.source_files
+    list2 = project2.project_data.source_files
+    whole_list = list1 + list2
+    assert len(whole_list) == 12
+
+
+def test_node_package_json_should_detect_9_dependencies(
+    node_project_with_6_src_files_fixture,
+    node_identifier,
+):
+    # when
+    [project] = node_identifier.identify_stack(node_project_with_6_src_files_fixture)
+    # then
+    assert len(project.project_data.dependencies) == 9
+
+
+def test_other_package_json_should_not_detect_node(
+    other_framework_project_fixture,
+    node_identifier,
+):
+    # when
+    stack_list = node_identifier.identify_stack(other_framework_project_fixture)
+    # then
+    assert not stack_list
+
+
+def test_node_package_json_should_detect_a_specific_dependency(
+    node_project_with_6_src_files_fixture,
+    node_identifier,
+    mkdirp_dependency_fixture,
+):
+    # when
+    [project] = node_identifier.identify_stack(node_project_with_6_src_files_fixture)
+    # then
+    assert mkdirp_dependency_fixture in project.project_data.dependencies
+
+
+def test_other_package_json_with_node_modules_should_not_detect_node(
+    other_framework_project_with_node_modules_fixture,
+    node_identifier,
+):
+    # when
+    stack_list = node_identifier.identify_stack(
+        other_framework_project_with_node_modules_fixture
+    )
+    # then
+    assert not stack_list
+
+
+def test_node_package_json_should_detect_6_src_files_even_with_node_modules(
+    node_project_with_node_modules_fixture, node_identifier
+):
+    # when
+    [project] = node_identifier.identify_stack(node_project_with_node_modules_fixture)
+    # then
+    assert len(project.project_data.source_files) == 6
+
+
+def test_node_package_json_with_workspace_should_detect_6_source_files(
+    node_project_with_source_files_in_packages,
+    node_identifier,
+):
+    # when
+    [project] = node_identifier.identify_stack(
+        node_project_with_source_files_in_packages
+    )
+    # then
+    assert len(project.project_data.source_files) == 6
+
+
+def test_node_package_json_with_source_files_in_the_root_path_should_detect_6_source_files(
+    node_project_with_source_files_in_the_root_path, node_identifier
+):
+    # when
+    [project] = node_identifier.identify_stack(
+        node_project_with_source_files_in_the_root_path
+    )
+    # then
+    assert len(project.project_data.source_files) == 6

@@ -37,7 +37,15 @@ from .java_fixtures import (
     make_lombok_dependency,
     make_maven_project,
 )
-from .node_fixtures import get_node_identifier, make_node_project_with_6_src_files
+from .node_fixtures import (
+    get_node_identifier,
+    make_2_node_projects_with_12_src_files,
+    make_mkdirp_dependency,
+    make_node_project_with_6_src_files,
+    make_node_project_with_node_modules,
+    make_node_project_with_source_file_in_packages,
+    make_node_project_with_source_files_in_the_root_path,
+)
 from .react_fixtures import (
     get_react_identifier,
     make_2_react_projects_with_14_src_files,
@@ -169,6 +177,12 @@ def react_project_with_source_files_in_the_root_path(data_folder_fixture):
 
 
 @pytest.fixture
+def web_vitals_dependency_fixture():
+    dependency = make_web_vitals_dependency()
+    yield dependency
+
+
+@pytest.fixture
 def node_identifier():
     return get_node_identifier()
 
@@ -180,8 +194,34 @@ def node_project_with_6_src_files_fixture(data_folder_fixture):
 
 
 @pytest.fixture
-def web_vitals_dependency_fixture():
-    dependency = make_web_vitals_dependency()
+def two_node_project_with_12_src_files_fixture(data_folder_fixture):
+    project_path = make_2_node_projects_with_12_src_files(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def node_project_with_node_modules_fixture(data_folder_fixture):
+    project_path = make_node_project_with_node_modules(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def node_project_with_source_files_in_packages(data_folder_fixture):
+    project_path = make_node_project_with_source_file_in_packages(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def node_project_with_source_files_in_the_root_path(data_folder_fixture):
+    project_path = make_node_project_with_source_files_in_the_root_path(
+        data_folder_fixture
+    )
+    yield project_path
+
+
+@pytest.fixture
+def mkdirp_dependency_fixture():
+    dependency = make_mkdirp_dependency()
     yield dependency
 
 
