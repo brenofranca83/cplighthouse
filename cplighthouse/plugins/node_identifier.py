@@ -19,13 +19,10 @@ class NodeIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
         "express",
         "hapi",
         "koa",
-        "nestJS",
-        "Total",
-        "Sails.js",
-        "LoopBack",
+        "nestjs",
+        "loopback",
         "meteor",
-        "adonisJS",
-        "derbyJS",
+        "adonisjs",
     ]
 
     def sets_source_folders(
