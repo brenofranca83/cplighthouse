@@ -1,3 +1,6 @@
+import pytest
+
+
 def test_node_plugin_name(node_identifier):
     # when
     expected = "node"
@@ -62,14 +65,14 @@ def test_node_package_json_should_detect_12_source_files(
     assert len(whole_list) == 12
 
 
-def test_node_package_json_should_detect_9_dependencies(
+def test_node_package_json_should_detect_11_dependencies(
     node_project_with_6_src_files_fixture,
     node_identifier,
 ):
     # when
     [project] = node_identifier.identify_stack(node_project_with_6_src_files_fixture)
     # then
-    assert len(project.project_data.dependencies) == 9
+    assert len(project.project_data.dependencies) == 11
 
 
 def test_other_package_json_should_not_detect_node(
@@ -82,15 +85,32 @@ def test_other_package_json_should_not_detect_node(
     assert not stack_list
 
 
-def test_node_package_json_should_detect_a_specific_dependency(
+def node_package_json_should_detect_a_specific_dependency(
     node_project_with_6_src_files_fixture,
     node_identifier,
-    mkdirp_dependency_fixture,
+    dependency_fixture,
 ):
     # when
     [project] = node_identifier.identify_stack(node_project_with_6_src_files_fixture)
     # then
-    assert mkdirp_dependency_fixture in project.project_data.dependencies
+    assert dependency_fixture in project.project_data.dependencies
+
+
+@pytest.mark.parametrize(
+    "dependency_fixture",
+    [
+        ("express_socket_puppeteer_dependency_fixture"),
+        ("hapi_koa_nestjs_dependency_fixture"),
+        ("loopback_meteor_adonisjs_dependency_fixture"),
+    ],
+)
+def test_node_package_json_should_detect_a_specific_dependency_parametrized(
+    node_project_with_6_src_files_fixture, node_identifier, dependency_fixture, request
+):
+    dependency_fixture = request.getfixturevalue(dependency_fixture)
+    node_package_json_should_detect_a_specific_dependency(
+        node_project_with_6_src_files_fixture, node_identifier, dependency_fixture
+    )
 
 
 def test_other_package_json_with_node_modules_should_not_detect_node(

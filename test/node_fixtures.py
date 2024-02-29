@@ -23,13 +23,15 @@ simple_package_json_content = r"""
     "url": "https://github.com/Gottwik/Enduro/issues"
   },
   "dependencies": {
-    "express": "^4.16.2",
-    "express-session": "^1.15.6",
-    "lodash": "^4.15.0",
-    "mkdirp": "^0.5.1",
-    "socket.io": "^2.0.4",
-    "stringify-object": "^3.2.1",
-    "tar": "^4.2.0",
+    "express": "",
+    "socket.io": "",
+    "puppeteer": "",
+    "hapi": "",
+    "koa": "",
+    "nestjs": "",
+    "loopback": "",
+    "meteor": "",
+    "adonisjs": "",
     "urldecode": "^1.0.1",
     "yargs": "^9.0.1"
   },
@@ -179,5 +181,25 @@ def make_node_project_with_node_modules(folder_path):
     return make_node_project_with_6_src_files(folder)
 
 
-def make_mkdirp_dependency():
-    return make_dependency("mkdirp", "^0.5.1")
+def make_express_socket_puppeteer_dependency():
+    return (
+        make_dependency("express", "")
+        and make_dependency("socket.io", "")
+        and make_dependency("puppeteer", "")
+    )
+
+
+def make_hapi_koa_nestjs_dependency():
+    return (
+        make_dependency("hapi", "")
+        and make_dependency("koa", "")
+        and make_dependency("nestjs", "")
+    )
+
+
+def make_loopback_meteor_adonisjs_dependency():
+    return (
+        make_dependency("loopback", "")
+        and make_dependency("meteor", "")
+        and make_dependency("adonisjs", "")
+    )
