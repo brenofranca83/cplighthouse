@@ -73,20 +73,40 @@ simple_package_json_content_with_workspace = r"""
   "author": {
     "name": "Martin Gottweis"
   },
+  "bin": {
+    "enduro": "./cli.js"
+  },
+  "bugs": {
+    "url": "https://github.com/Gottwik/Enduro/issues"
+  },
   "dependencies": {
-    "express": "^4.16.2",
-    "express-session": "^1.15.6",
-    "lodash": "^4.15.0",
-    "mkdirp": "^0.5.1",
-    "socket.io": "^2.0.4",
-    "stringify-object": "^3.2.1",
-    "tar": "^4.2.0",
+    "express": "",
+    "socket.io": "",
+    "puppeteer": "",
+    "hapi": "",
+    "koa": "",
+    "nestjs": "",
+    "loopback": "",
+    "meteor": "",
+    "adonisjs": "",
     "urldecode": "^1.0.1",
     "yargs": "^9.0.1"
+  },
+  "dist": {
+    "shasum": "4ceaaf61faa0bb11163f545f98bfb0efa36297e2",
+    "tarball": "https://registry.npmjs.org/enduro/-/enduro-1.4.38.tgz"
   },
   "engines": {
     "node": ">= 6"
   },
+  "gitHead": "c662f44c8f1fe8d8210c4442b6efb58e2e7cca2f",
+  "homepage": "http://www.endurojs.com",
+  "keywords": [
+    "cms",
+    "page generator",
+    "handlebars",
+    "static page generator"
+  ],
   "optionalDependencies": {},
   "readme": "README.md",
   "repository": {
