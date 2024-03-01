@@ -14,14 +14,12 @@ class NodeIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
     BUILD_DESCRIPTORS = ["package.json"]
     SOURCE_EXTENSIONS = ["js", "mjs", "cjs"]
     NODE_DEPENDENCIES = [
-        "socket.io",
         "puppeteer",
         "express",
         "hapi",
         "koa",
         "nestjs",
         "loopback",
-        "meteor",
         "adonisjs",
     ]
 
