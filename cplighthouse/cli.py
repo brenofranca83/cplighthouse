@@ -7,7 +7,6 @@ from pathvalidate import ValidationError, validate_filepath
 from rich.console import Console
 from rich.progress import Progress
 from rich.table import Table
-from typing_extensions import Annotated
 
 from cplighthouse.__init__ import __version__
 from cplighthouse.core.detector import identify_stacks
@@ -68,13 +67,13 @@ def html_report_path_verification(path):
 
 
 html_report_option = typer.Option(
+    None,
     prompt="Write the HTML report filename/path",
     prompt_required=False,
     help="html report",
     dir_okay=False,
     callback=html_report_path_verification,
 )
-html_report_option_default = Path("cplighthouse.html")
 
 
 @app.command()
@@ -83,7 +82,7 @@ def identify_stack(
     verbose: Optional[bool] = verbose_option,
     json_output: Optional[str] = json_output_option,
     git_url: Optional[str] = git_url_option,
-    html_report: Annotated[Path, html_report_option] = html_report_option_default,
+    html_report: Optional[str] = html_report_option,
 ):
     """
     Identify all tech stacks in a folder and extract their metadata
