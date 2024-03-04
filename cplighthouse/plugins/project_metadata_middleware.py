@@ -1,5 +1,6 @@
 import json
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from rich.progress import Progress
 from rich.table import Table
@@ -67,8 +68,9 @@ class HtmlReportOutput(SimpleIdentificationProcessPlugin):
     name: str = field(init=False, default="ProjectMetadataTracker")
 
     def process_ended(self, resource: Resource):
-        html_report_file_path = resource.options["html_report"]
-        if html_report_file_path:
+        html_report_file_str = resource.options["html_report"]
+        if html_report_file_str:
+            html_report_file_path = Path(html_report_file_str)
             project_metadata_dict = resource.get_project_metadata_dict(self.name)
             if project_metadata_dict:
                 html_msg = "Writing Html Report to [bold green]"
