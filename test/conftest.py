@@ -44,6 +44,7 @@ from .node_fixtures import (
     make_hapi_koa_nestjs_dependency,
     make_loopback_meteor_adonisjs_dependency,
     make_node_project_with_6_src_files,
+    make_node_project_with_a_real_package_json,
     make_node_project_with_node_modules,
     make_node_project_with_source_file_in_packages,
     make_node_project_with_source_files_in_the_root_path,
@@ -198,6 +199,12 @@ def node_project_with_6_src_files_fixture(data_folder_fixture):
 @pytest.fixture
 def two_node_project_with_12_src_files_fixture(data_folder_fixture):
     project_path = make_2_node_projects_with_12_src_files(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def node_project_with_a_real_package_json(data_folder_fixture):
+    project_path = make_node_project_with_a_real_package_json(data_folder_fixture)
     yield project_path
 
 

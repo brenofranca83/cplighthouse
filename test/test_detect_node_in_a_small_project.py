@@ -50,6 +50,14 @@ def test_node_package_json_should_detect_6_source_files(
     assert len(project.project_data.source_files) == 6
 
 
+def test_node_with_a_real_package_json_should_return_1_stack(
+    node_project_with_a_real_package_json, node_identifier
+):
+    stack_list = node_identifier.identify_stack(node_project_with_a_real_package_json)
+    # then
+    assert len(stack_list) == 1
+
+
 def test_node_package_json_should_detect_12_source_files(
     two_node_project_with_12_src_files_fixture,
     node_identifier,
