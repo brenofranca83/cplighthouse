@@ -61,4 +61,4 @@ class NodeIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
                 if package_json.has_dependency(dependency):
                     project = self.sets_project_data(package_json, path)
                     yield project
-                break
+                    break
