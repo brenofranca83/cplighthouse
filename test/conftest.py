@@ -61,6 +61,7 @@ from .react_fixtures import (
 from .test_jinja.jinja_fixtures import (
     project_metadata_with_1_project,
     project_metadata_with_2_project,
+    project_metadata_with_2_projects_with_the_same_name,
     project_metadata_with_2_stacks,
     project_metadata_with_2_stacks_and_nested_projects,
     project_metadata_with_3_stacks,
@@ -329,6 +330,11 @@ def java_project_fixture(data_folder_fixture):
 @pytest.fixture
 def jinja_project_metadata_with_1_project_fixture():
     return project_metadata_with_1_project
+
+
+@pytest.fixture
+def jinja_project_metadata_with_2_projects_with_the_same_name_fixture():
+    return project_metadata_with_2_projects_with_the_same_name
 
 
 @pytest.fixture

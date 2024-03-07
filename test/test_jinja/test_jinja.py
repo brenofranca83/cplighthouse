@@ -40,6 +40,10 @@ def template(project_metadata, expected_html_path):
             "./test/test_jinja/template_of_tests/expected_2_stacks.html",
         ),
         (
+            "jinja_project_metadata_with_2_projects_with_the_same_name_fixture",
+            "./test/test_jinja/template_of_tests/expected_2_projects_with_the_same_name.html",
+        ),
+        (
             "jinja_project_metadata_with_2_stacks_and_projects_fixture",
             "./test/test_jinja/template_of_tests/expected_2_stacks_with_nested_projects.html",
         ),

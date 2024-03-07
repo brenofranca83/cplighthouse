@@ -30,6 +30,56 @@ project_metadata_with_1_project = {
     ]
 }
 
+project_metadata_with_2_projects_with_the_same_name = {
+    "java >=8": [
+        {
+            "name": "Java Project",
+            "path": Path("../projetos/Java/springboot-shiro/pom.xml"),
+            "dependencies": [
+                {
+                    "name": "org.springframework.boot.spring-boot-starter",
+                    "version": "3.1.0",
+                },
+                {"name": "Java.spring-boot-starter-test", "version": "5.0.1"},
+                {"name": "Java.spring-boot-starter-web", "version": "1.1.2"},
+                {"name": "Java.spring-boot-starter-thymeleaf", "version": "3.4.0"},
+            ],
+            "source_folders": [Path("../projetos/Java/springboot-shiro")],
+            "source_files": [
+                Path(
+                    "../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/domain/QueryRequest.java"
+                ),
+                Path(
+                    "../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/domain/ResponseBo.java"
+                ),
+                Path(
+                    "../projetos/Java/springboot-shiro/src/main/java/com/springboot/demo/common/config/generatir/CodeGenerator.java"
+                ),
+            ],
+        },
+        {
+            "name": "Java Project",
+            "path": Path("../projetos/Java/springboot-shiro/teste/pom.xml"),
+            "dependencies": [
+                {
+                    "name": "org.springframework.boot.spring-boot-starter",
+                    "version": "3.1.0",
+                },
+                {"name": "Java.spring-boot-starter-web", "version": "1.1.2"},
+                {"name": "Java.spring-boot-starter-thymeleaf", "version": "3.4.0"},
+            ],
+            "source_folders": [Path("../projetos/Java/springboot-shiro/teste/src")],
+            "source_files": [
+                Path(
+                    "../projetos/Java/springboot-shiro/teste/src/main/java/com/springboot/demo/common/domain/Response.java"
+                ),
+                Path(
+                    "../projetos/Java/springboot-shiro/teste/src/main/java/com/springboot/demo/common/config/generatir/Generator.java"
+                ),
+            ],
+        },
+    ]
+}
 
 project_metadata_with_2_project = {
     "java >=8": [
