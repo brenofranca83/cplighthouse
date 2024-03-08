@@ -12,7 +12,7 @@ from cplighthouse.core.stack_identifiers import (
 class NodeIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
     NAME, VERSION = "node", "*"
     BUILD_DESCRIPTORS = ["package.json"]
-    SOURCE_EXTENSIONS = ["js", "mjs", "cjs"]
+    SOURCE_EXTENSIONS = ["js", "ts", "mjs", "cjs"]
     NODE_DEPENDENCIES = [
         "puppeteer",
         "express",
