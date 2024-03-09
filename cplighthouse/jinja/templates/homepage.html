@@ -298,7 +298,12 @@
 									<td>Build Descriptor Path</td>
 									<td></td>
 								</tr>
-									<td>{{ (project["source_folders"]|path_relative_to_the_repository(project[section]))|simplify_path }}</td>
+									<td>
+										<div class="tooltip">
+											{{ (project["source_folders"]|path_relative_to_the_repository(project[section]))|simplify_path }}
+											<span class="tooltiptext">{{ project[section] }}</span>
+										</div>
+									</td>
 								</tr>
 							{% endif %}
 						{% endfor %}
