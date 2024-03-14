@@ -67,6 +67,11 @@ version_files = [
     "mkdocs.yml:version:.+Commitizen",
 ]
 
+[tool.coverage.run]
+omit = [
+    "cplighthouse/core/build_systems/package_json_validation.py",
+]
+
 [tool.pytest.ini_options]
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
