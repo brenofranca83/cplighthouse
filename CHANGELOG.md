@@ -1,3 +1,22 @@
+## v0.7.0 (2024-03-14)
+
+### Feat
+
+- **jinja**: implements tooltip in the build descriptor path
+
+### Fix
+
+- **node**: adds typescript in the source extensions
+- **jinja-template**: toggle button was buggy when there were multiple projects with the same name
+- **node**: command break with wrong indentation
+- **node**: dependency list
+
+### Refactor
+
+- **project-metadata-middleware**: adds some defensive programming
+- **cli**: now the HTML is not supposed to be rendered when the html-report parameter is not passed
+- **node**: changes to the Node.js dependencies list
+
 ## v0.6.0 (2024-02-02)
 
 ### Feat
