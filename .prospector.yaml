@@ -1,0 +1,2 @@
+ignore-paths:
+  - cplighthouse/core/build_systems/package_json_validation.py

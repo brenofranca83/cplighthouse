@@ -37,6 +37,18 @@ from .java_fixtures import (
     make_lombok_dependency,
     make_maven_project,
 )
+from .node_fixtures import (
+    get_node_identifier,
+    make_2_node_projects_with_12_src_files,
+    make_express_socket_puppeteer_dependency,
+    make_hapi_koa_nestjs_dependency,
+    make_loopback_meteor_adonisjs_dependency,
+    make_node_project_with_6_src_files,
+    make_node_project_with_a_real_package_json,
+    make_node_project_with_node_modules,
+    make_node_project_with_source_file_in_packages,
+    make_node_project_with_source_files_in_the_root_path,
+)
 from .react_fixtures import (
     get_react_identifier,
     make_2_react_projects_with_14_src_files,
@@ -49,6 +61,7 @@ from .react_fixtures import (
 from .test_jinja.jinja_fixtures import (
     project_metadata_with_1_project,
     project_metadata_with_2_project,
+    project_metadata_with_2_projects_with_the_same_name,
     project_metadata_with_2_stacks,
     project_metadata_with_2_stacks_and_nested_projects,
     project_metadata_with_3_stacks,
@@ -174,6 +187,67 @@ def web_vitals_dependency_fixture():
 
 
 @pytest.fixture
+def node_identifier():
+    return get_node_identifier()
+
+
+@pytest.fixture
+def node_project_with_6_src_files_fixture(data_folder_fixture):
+    project_path = make_node_project_with_6_src_files(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def two_node_project_with_12_src_files_fixture(data_folder_fixture):
+    project_path = make_2_node_projects_with_12_src_files(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def node_project_with_a_real_package_json(data_folder_fixture):
+    project_path = make_node_project_with_a_real_package_json(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def node_project_with_node_modules_fixture(data_folder_fixture):
+    project_path = make_node_project_with_node_modules(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def node_project_with_source_files_in_packages(data_folder_fixture):
+    project_path = make_node_project_with_source_file_in_packages(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def node_project_with_source_files_in_the_root_path(data_folder_fixture):
+    project_path = make_node_project_with_source_files_in_the_root_path(
+        data_folder_fixture
+    )
+    yield project_path
+
+
+@pytest.fixture
+def express_socket_puppeteer_dependency_fixture():
+    dependency = make_express_socket_puppeteer_dependency()
+    yield dependency
+
+
+@pytest.fixture
+def hapi_koa_nestjs_dependency_fixture():
+    dependency = make_hapi_koa_nestjs_dependency()
+    yield dependency
+
+
+@pytest.fixture
+def loopback_meteor_adonisjs_dependency_fixture():
+    dependency = make_loopback_meteor_adonisjs_dependency()
+    yield dependency
+
+
+@pytest.fixture
 def angular_project_with_13_src_files_fixture(data_folder_fixture):
     project_path = make_angular_project_with_13_src_files(data_folder_fixture)
     yield project_path
@@ -256,6 +330,11 @@ def java_project_fixture(data_folder_fixture):
 @pytest.fixture
 def jinja_project_metadata_with_1_project_fixture():
     return project_metadata_with_1_project
+
+
+@pytest.fixture
+def jinja_project_metadata_with_2_projects_with_the_same_name_fixture():
+    return project_metadata_with_2_projects_with_the_same_name
 
 
 @pytest.fixture

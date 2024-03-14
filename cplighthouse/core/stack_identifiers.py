@@ -27,6 +27,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any, ContextManager, Generator, List, Set, Union
 
+from cplighthouse.core.exceptions import CPLightHouseException
 from cplighthouse.core.finders import get_paths_generator
 from cplighthouse.core.message_handlers import ResourceMessageHandler
 
@@ -540,10 +541,76 @@ class ProjectDataBuildProvider(ProjectData, BuildInfoProvider):
         return info
 
 
+class FilesAndFoldersIdentifierPluginImproperlyConfiguredError(CPLightHouseException):
+    def __init__(self, plugin):
+        plugin_name = plugin._get_plugin_name()
+        name = plugin.NAME
+        version = plugin.VERSION
+        build_descriptors = plugin.BUILD_DESCRIPTORS
+        build_descriptors_extensions = plugin.BUILD_DESCRIPTORS_EXTENSIONS
+        source_extensions = plugin.SOURCE_EXTENSIONS
+        self.message = (
+            f"Plugin {plugin_name} must properly set the attributes"
+            f"{name=}, {version=}, "
+            f"{build_descriptors=} or {build_descriptors_extensions=}, "
+            f"and {source_extensions=} attributes."
+        )
+        super().__init__(self.message)
+
+
 class FilesAndFoldersIdentifierPlugin(IdentifierPlugin):
     """This plugin identifies projects by looking for specific files and folders in the"""
 
+    # Mandatory attributes
+    # Name of the stack and its version
+    NAME, VERSION = "", ""
+    # a list of buid descriptor files (e.g., package.json, pom.xml) that describe the project
+    BUILD_DESCRIPTORS = []
+    # Don't mix this with BUILD_DESCRIPTORS, choose one or the other
+    # a list of buid descriptor extensions (e.g., csproj, json) that describe the project
+    BUILD_DESCRIPTORS_EXTENSIONS = []
+    # a list of source file extensions (e.g., js, java, py, css) that the project uses
+    SOURCE_EXTENSIONS = []
+    # Optional attributes
+    # a list of standard paths that the plugin should avoid
     FORBIDDEN_PATHS = ["node_modules", ".git", ".angular"]
+    # an extended list of paths that the plugin should avoid
+    EXTENDED_FORBIDDEN_PATHS = []
+
+    def __init__(self):
+        super().__init__()
+        mandatory_attributes_are_set = all(
+            [
+                self.NAME,
+                self.VERSION,
+                bool(self.BUILD_DESCRIPTORS) ^ bool(self.BUILD_DESCRIPTORS_EXTENSIONS),
+                self.SOURCE_EXTENSIONS,
+            ]
+        )
+        if mandatory_attributes_are_set:
+            self._set_project_type()
+        else:
+            raise FilesAndFoldersIdentifierPluginImproperlyConfiguredError(self)
+
+    def _set_project_type(self):
+        self.FORBIDDEN_PATHS.extend(self.EXTENDED_FORBIDDEN_PATHS)
+        if self.BUILD_DESCRIPTORS:
+            self._project_type = ProjectType(
+                name=self.NAME,
+                version=self.VERSION,
+                metadata_file_names=self.BUILD_DESCRIPTORS,
+                source_file_extensions=self.SOURCE_EXTENSIONS,
+            )
+        else:
+            self._project_type = ProjectType(
+                name=self.NAME,
+                version=self.VERSION,
+                metadata_file_extensions=self.BUILD_DESCRIPTORS_EXTENSIONS,
+                source_file_extensions=self.SOURCE_EXTENSIONS,
+            )
+
+    def get_project_type(self) -> ProjectType:
+        return self._project_type
 
     @abstractmethod
     def load_metadata_object(

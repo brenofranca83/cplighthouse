@@ -220,23 +220,23 @@
 
 					{% for project in stack_list[stack] %}
 						{% set name = project["name"] %}
-
+						{% set build_descriptor_path = project["path"] %}
 						{% for section in project %}
 
 							{% if "dependencies" == section %}
 								<tr class="heading">
 									<td colspan="4" class="categoryHeader">Project Dependecies
-										<button type="button" onclick="test('dependencies', '{{name}}')" id="dependenciesButton{{name}}">+</button>
+										<button type="button" onclick="test('dependencies', '{{name}}', '{{build_descriptor_path}}')" id="dependenciesButton{{name}}{{build_descriptor_path}}">+</button>
 									</td>
 								</tr>
 
-								<tr class="dependenciesButton{{name}} hide-me">
+								<tr class="dependenciesButton{{name}}{{build_descriptor_path}} hide-me">
 									<td> <b>Name</b></td>
 									<td><b>Version</b></td>
 								</tr>
 
 								{% for dependency in project[section] %}
-									<tr class="dependenciesButton{{name}} hide-me">
+									<tr class="dependenciesButton{{name}}{{build_descriptor_path}} hide-me">
 									{% for key in dependency %}
 										{% if key == "version" and not dependency[key] %}
 											<td>empty</td>
@@ -269,12 +269,12 @@
 								<tr class="heading">
 									<td colspan="4" class="categoryHeader">
 										Project Source Files
-										<button type="button" onclick="test('source_files', '{{name}}')" id="source_filesButton{{name}}">+</button>
+										<button type="button" onclick="test('source_files', '{{name}}', '{{build_descriptor_path}}')" id="source_filesButton{{name}}{{build_descriptor_path}}">+</button>
 									</td>
 								</tr>
 
 								{% for folder in project[section] %}
-									<tr class="source_filesButton{{name}} hide-me">
+									<tr class="source_filesButton{{name}}{{build_descriptor_path}} hide-me">
 										<td>
 											<div class="tooltip">
 												{{ (project["source_folders"]|path_relative_to_the_repository(folder))|simplify_path }}
@@ -298,7 +298,12 @@
 									<td>Build Descriptor Path</td>
 									<td></td>
 								</tr>
-									<td>{{ (project["source_folders"]|path_relative_to_the_repository(project[section]))|simplify_path }}</td>
+									<td>
+										<div class="tooltip">
+											{{ (project["source_folders"]|path_relative_to_the_repository(project[section]))|simplify_path }}
+											<span class="tooltiptext">{{ project[section] }}</span>
+										</div>
+									</td>
 								</tr>
 							{% endif %}
 						{% endfor %}
@@ -313,13 +318,13 @@
 			</table>
 		</div>
 		<script>
-			function test(section, project_name) {
-				var collapse = document.getElementsByClassName(section + "Button" + project_name);
+			function test(section, project_name, project_path) {
+				var collapse = document.getElementsByClassName(section + "Button" + project_name + project_path);
 
 				for (var i = 0; i < collapse.length; i++) {
 				  collapse[i].classList.toggle("hide-me");
 				}
-				button = document.getElementById(section + "Button" + project_name);
+				button = document.getElementById(section + "Button" + project_name + project_path);
 				button.innerHTML = button.innerHTML === "+" ? "-" : "+";
 			}
 		</script>

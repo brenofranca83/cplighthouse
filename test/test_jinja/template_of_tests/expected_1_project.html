@@ -240,7 +240,12 @@
 									<td>Build Descriptor Path</td>
 									<td></td>
 								</tr>
-									<td>springboot-shiro/pom.xml</td>
+									<td>
+										<div class="tooltip">
+											springboot-shiro/pom.xml
+											<span class="tooltiptext">../projetos/Java/springboot-shiro/pom.xml</span>
+										</div>
+									</td>
 								</tr>
 
 
@@ -248,17 +253,17 @@
 
 								<tr class="heading">
 									<td colspan="4" class="categoryHeader">Project Dependecies
-										<button type="button" onclick="test('dependencies', 'Java Project')" id="dependenciesButtonJava Project">+</button>
+										<button type="button" onclick="test('dependencies', 'Java Project', '../projetos/Java/springboot-shiro/pom.xml')" id="dependenciesButtonJava Project../projetos/Java/springboot-shiro/pom.xml">+</button>
 									</td>
 								</tr>
 
-								<tr class="dependenciesButtonJava Project hide-me">
+								<tr class="dependenciesButtonJava Project../projetos/Java/springboot-shiro/pom.xml hide-me">
 									<td> <b>Name</b></td>
 									<td><b>Version</b></td>
 								</tr>
 
 
-									<tr class="dependenciesButtonJava Project hide-me">
+									<tr class="dependenciesButtonJava Project../projetos/Java/springboot-shiro/pom.xml hide-me">
 
 
 											<td>org.springframework.boot.spring-boot-starter</td>
@@ -270,7 +275,7 @@
 
 									</tr>
 
-									<tr class="dependenciesButtonJava Project hide-me">
+									<tr class="dependenciesButtonJava Project../projetos/Java/springboot-shiro/pom.xml hide-me">
 
 
 											<td>Java.spring-boot-starter-test</td>
@@ -282,7 +287,7 @@
 
 									</tr>
 
-									<tr class="dependenciesButtonJava Project hide-me">
+									<tr class="dependenciesButtonJava Project../projetos/Java/springboot-shiro/pom.xml hide-me">
 
 
 											<td>Java.spring-boot-starter-web</td>
@@ -294,7 +299,7 @@
 
 									</tr>
 
-									<tr class="dependenciesButtonJava Project hide-me">
+									<tr class="dependenciesButtonJava Project../projetos/Java/springboot-shiro/pom.xml hide-me">
 
 
 											<td>Java.spring-boot-starter-thymeleaf</td>
@@ -335,12 +340,12 @@
 								<tr class="heading">
 									<td colspan="4" class="categoryHeader">
 										Project Source Files
-										<button type="button" onclick="test('source_files', 'Java Project')" id="source_filesButtonJava Project">+</button>
+										<button type="button" onclick="test('source_files', 'Java Project', '../projetos/Java/springboot-shiro/pom.xml')" id="source_filesButtonJava Project../projetos/Java/springboot-shiro/pom.xml">+</button>
 									</td>
 								</tr>
 
 
-									<tr class="source_filesButtonJava Project hide-me">
+									<tr class="source_filesButtonJava Project../projetos/Java/springboot-shiro/pom.xml hide-me">
 										<td>
 											<div class="tooltip">
 												springboot-shiro/src/main/java/com/springboot/demo/common/domain/QueryRequest.java
@@ -349,7 +354,7 @@
 										</td>
 									</tr>
 
-									<tr class="source_filesButtonJava Project hide-me">
+									<tr class="source_filesButtonJava Project../projetos/Java/springboot-shiro/pom.xml hide-me">
 										<td>
 											<div class="tooltip">
 												springboot-shiro/src/main/java/com/springboot/demo/common/domain/ResponseBo.java
@@ -358,7 +363,7 @@
 										</td>
 									</tr>
 
-									<tr class="source_filesButtonJava Project hide-me">
+									<tr class="source_filesButtonJava Project../projetos/Java/springboot-shiro/pom.xml hide-me">
 										<td>
 											<div class="tooltip">
 												springboot-shiro/src/main/java/com/springboot...ommon/config/generatir/CodeGenerator.java
@@ -381,13 +386,13 @@
 			</table>
 		</div>
 		<script>
-			function test(section, project_name) {
-				var collapse = document.getElementsByClassName(section + "Button" + project_name);
+			function test(section, project_name, project_path) {
+				var collapse = document.getElementsByClassName(section + "Button" + project_name + project_path);
 
 				for (var i = 0; i < collapse.length; i++) {
 				  collapse[i].classList.toggle("hide-me");
 				}
-				button = document.getElementById(section + "Button" + project_name);
+				button = document.getElementById(section + "Button" + project_name + project_path);
 				button.innerHTML = button.innerHTML === "+" ? "-" : "+";
 			}
 		</script>

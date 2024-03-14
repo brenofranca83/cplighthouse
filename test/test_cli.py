@@ -267,3 +267,18 @@ def test_path_verification_with_invalidate_absolute_path():
 
     # Then
     assert result == error_expected
+
+
+def test_html_parameter_should_be_none(
+    asp_net_project_and_package_reference_path_str_fixture,
+):
+    # given
+    command_line_arguments = [
+        "identify-stack",
+        asp_net_project_and_package_reference_path_str_fixture,
+    ]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "Writing Html Report to" not in result.stdout

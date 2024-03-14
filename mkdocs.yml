@@ -80,6 +80,7 @@ nav:
   - Tutorials:
       - Stack Identification Plugins: tutorials/001_stack_identification.md
   - Contributing: contributing.md
+  - Plugins: plugins.md
   - Code Reference: reference/
 
 extra:
