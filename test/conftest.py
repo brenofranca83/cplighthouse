@@ -383,12 +383,23 @@ def make_git_repo(tmp_path: Path):
     def _make_git_repo(repo_name: str):
         extract_path = tmp_path / "repository"
         extract_path.mkdir()
-        zip_path = Path(f"test/{repo_name}.zip")
-        with zipfile.ZipFile(zip_path, "r") as zip_ref:
-            zip_ref.extractall(extract_path)
-        repo_path = extract_path / repo_name
-        repo_str = str(repo_path)
-        return repo_str
+        if isinstance(repo_name, list):
+            repo_str_list = []
+            for name in repo_name:
+                zip_path = Path(f"test/{name}.zip")
+                with zipfile.ZipFile(zip_path, "r") as zip_ref:
+                    zip_ref.extractall(extract_path)
+                repo_path = extract_path / name
+                repo_str = str(repo_path)
+                repo_str_list.append(repo_str)
+            return repo_str_list
+        else:
+            zip_path = Path(f"test/{repo_name}.zip")
+            with zipfile.ZipFile(zip_path, "r") as zip_ref:
+                zip_ref.extractall(extract_path)
+            repo_path = extract_path / repo_name
+            repo_str = str(repo_path)
+            return repo_str
 
     yield _make_git_repo
 

@@ -142,11 +142,11 @@ def test_local_clone_with_absolute_clone_path(tmp_path: Path, make_git_repo):
 
 def test_local_clone_with_empty_clone_path(tmp_path: Path, make_git_repo):
     # Given
-    repo_name = "hello-world"
-    empty_repo = make_git_repo(repo_name)
+    repos_names = ["hello-world"]
+    empty_repo = make_git_repo(repos_names)
     clone_path = ""
-    clone_path_expected = str(tmp_path / repo_name)
-    expected = f"Repository cloned in: {clone_path_expected}"
+    clone_path_expected = str(tmp_path / repos_names[0])
+    expected = f"Repositories cloned in: {clone_path_expected}"
 
     # When
     result = git_clone(empty_repo, clone_path, tmp_path)
@@ -180,6 +180,26 @@ def test_error_repo_url(tmp_path: Path, make_git_repo):
     with pytest.raises(RepositoryNotFoundError) as error:
         git_clone(wrong_git_local_repository_str, "", tmp_path)
     result = str(error.value)
+
+    # Then
+    assert expected == result
+
+
+def test_local_clone_with_more_than_one_repository(tmp_path: Path, make_git_repo):
+    # Given
+    repos_names = ["hello-world", "java_repo"]
+    empty_repo = make_git_repo(repos_names)
+    clone_path = ""
+    clone_path_expected = [
+        str(tmp_path / repos_names[0]),
+        str(tmp_path / repos_names[1]),
+    ]
+    expected = (
+        f"Repositories cloned in: {clone_path_expected[0]}, {clone_path_expected[1]}"
+    )
+
+    # When
+    result = git_clone(empty_repo, clone_path, tmp_path)
 
     # Then
     assert expected == result
