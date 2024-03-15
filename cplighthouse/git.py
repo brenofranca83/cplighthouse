@@ -47,6 +47,13 @@ def is_git_url(url: str):
 
 
 def sets_path(repo_url, base_path, clone_path):
+    if isinstance(repo_url, list):
+        result_path_str_list = []
+        for url in repo_url:
+            result_path_str = sets_path(url, base_path, clone_path)
+            result_path_str_list.append(result_path_str)
+        return result_path_str_list
+
     repo_name = extract_repo_name_from_url(repo_url)
 
     if not clone_path:
@@ -75,25 +82,31 @@ def extract_repo_name_from_url(repo_url):
 
 
 def execute_git_clone(repo_url, clone_path):
-    command = ["git", "clone", repo_url, clone_path]
-    try:
-        subprocess.run(command, capture_output=True, text=True, check=True)
+    if isinstance(repo_url, list):
+        for url, path in zip(repo_url, clone_path):
+            execute_git_clone(url, path)
+    else:
+        command = ["git", "clone", repo_url, clone_path]
+        try:
+            subprocess.run(command, capture_output=True, text=True, check=True)
 
-    except FileNotFoundError as exc:
-        exc_str = str(exc)
-        if "No such file or directory: 'git'" in exc_str:
-            raise GitNotFoundError() from exc
-        raise exc
+        except FileNotFoundError as exc:
+            exc_str = str(exc)
+            if "No such file or directory: 'git'" in exc_str:
+                raise GitNotFoundError() from exc
+            raise exc
 
-    except subprocess.CalledProcessError as exc:
-        if f"repository '{repo_url}'" in exc.stderr:
-            raise RepositoryNotFoundError(repo_url) from exc
+        except subprocess.CalledProcessError as exc:
+            if f"repository '{repo_url}'" in exc.stderr:
+                raise RepositoryNotFoundError(repo_url) from exc
 
-        raise exc
+            raise exc
 
 
 def git_clone(repo_url: str, clone_path="", base_path=""):
     base_path = Path(base_path)
     clone_path = sets_path(repo_url, base_path, clone_path)
     execute_git_clone(repo_url, clone_path)
+    if isinstance(clone_path, list):
+        return f"Repositories cloned in: {', '.join(clone_path)}"
     return f"Repository cloned in: {clone_path}"
