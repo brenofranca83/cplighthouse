@@ -30,6 +30,7 @@ from typing import Any, ContextManager, Generator, List, Set, Union
 from cplighthouse.core.exceptions import CPLightHouseException
 from cplighthouse.core.finders import get_paths_generator
 from cplighthouse.core.message_handlers import ResourceMessageHandler
+from cplighthouse.core.plugins.base import Plugin
 
 default_dict_of_dicts = partial(defaultdict, dict)
 
@@ -229,35 +230,6 @@ class ProjectMetadata:
             data = asdict(project.project_data)
             projects_dict[project.project_type.get_id()].append(data)
         return projects_dict
-
-
-def flatten(string: str):
-    return string.lower().replace("_", "").replace("-", "").replace(" ", "")
-
-
-class Plugin(ABC):  # noqa: B024
-    """Abstract class that implements the base logic to plugins."""
-
-    def __init__(self):
-        self.plugin_name = self._get_plugin_name()
-
-    def _get_plugin_name(self):
-        base_classes_names = self._get_base_classes_names()
-        plugin_name = flatten(self.__class__.__name__)
-        for name in base_classes_names:
-            plugin_name = plugin_name.replace(name, "")
-        return plugin_name
-
-    def _get_base_classes_names(self):
-        self_name = flatten(self.__class__.__name__)
-        object_name = "object"
-        names_to_remove = {self_name, object_name}
-        classes_names = [
-            flatten(cls.__name__)
-            for cls in self.__class__.__mro__
-            if flatten(cls.__name__) not in names_to_remove
-        ]
-        return classes_names
 
 
 class IdentifierPlugin(Plugin):
