@@ -1,6 +1,8 @@
 from test.base_fixtures import create_project, make_dependency
 
-from cplighthouse.plugins.node_identifier import NodeIdentifierPlugin
+from cplighthouse.plugins.stack_identification.node_identifier import (
+    NodeIdentifierPlugin,
+)
 
 
 def get_node_identifier():
