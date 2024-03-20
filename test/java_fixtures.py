@@ -1,4 +1,6 @@
-from cplighthouse.plugins.java_identifier import JavaIdentifierPlugin
+from cplighthouse.plugins.stack_identification.java_identifier import (
+    JavaIdentifierPlugin,
+)
 
 from .base_fixtures import create_project, make_dependency
 
