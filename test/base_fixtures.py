@@ -3,7 +3,7 @@ from collections import defaultdict
 from contextlib import nullcontext
 from pathlib import Path
 
-from cplighthouse.core.stack_identifiers import Dependency
+from cplighthouse.core.abstract_layer import Dependency
 
 
 def get_manager_list():

@@ -1,11 +1,9 @@
 from pathlib import Path
 from typing import Generator
 
+from cplighthouse.core.abstract_layer import ProjectData
 from cplighthouse.core.build_systems.msbuild import CSProj
-from cplighthouse.core.stack_identifiers import (
-    ProjectData,
-    SimpleFilesAndFoldersIdentifierPlugin,
-)
+from cplighthouse.core.stack_identifiers import SimpleFilesAndFoldersIdentifierPlugin
 
 
 class ASPNetIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):

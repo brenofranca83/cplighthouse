@@ -5,10 +5,9 @@ from pathlib import Path
 from rich.progress import Progress
 from rich.table import Table
 
+from cplighthouse.core.abstract_layer import ProjectMetadata, Resource
 from cplighthouse.core.stack_identifiers import (
     IdentifierPlugin,
-    ProjectMetadata,
-    Resource,
     SimpleIdentificationProcessPlugin,
 )
 from cplighthouse.jinja.jinja import creating_report

@@ -4,11 +4,12 @@ from typing import Set, Union
 
 import fastjsonschema
 
+from cplighthouse.core.abstract_layer import Dependency
 from cplighthouse.core.build_systems.package_json_validation import (
     validate_https___json_schemastore_org_package_json as validate_package_json,
 )
 from cplighthouse.core.exceptions import CPLightHouseException
-from cplighthouse.core.stack_identifiers import BuildInfoProvider, Dependency
+from cplighthouse.core.stack_identifiers import BuildInfoProvider
 
 dependency_set_factory = Dependency.set_factory_from_dict
 

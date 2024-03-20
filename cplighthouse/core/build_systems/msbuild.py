@@ -2,7 +2,8 @@ from pathlib import Path
 from typing import List
 from xml.dom.minidom import Element, Text, parseString
 
-from cplighthouse.core.stack_identifiers import Dependency, ProjectDataBuildProvider
+from cplighthouse.core.abstract_layer import Dependency
+from cplighthouse.core.stack_identifiers import ProjectDataBuildProvider
 
 
 class CSProj(ProjectDataBuildProvider):

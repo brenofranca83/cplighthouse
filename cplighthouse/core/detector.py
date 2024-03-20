@@ -1,8 +1,8 @@
 from collections import defaultdict
 from typing import ContextManager, List
 
+from cplighthouse.core.abstract_layer import ProjectMetadata
 from cplighthouse.core.managers import IdentifierPluginFactory
-from cplighthouse.core.stack_identifiers import ProjectMetadata
 
 
 def identify_stacks(

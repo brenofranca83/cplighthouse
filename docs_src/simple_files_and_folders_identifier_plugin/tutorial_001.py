@@ -1,11 +1,8 @@
 from pathlib import Path
 from typing import Generator
 
-from cplighthouse.core.stack_identifiers import (
-    Dependency,
-    ProjectData,
-    SimpleFilesAndFoldersIdentifierPlugin,
-)
+from cplighthouse.core.abstract_layer import Dependency, ProjectData
+from cplighthouse.core.stack_identifiers import SimpleFilesAndFoldersIdentifierPlugin
 
 
 class ExampleIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):

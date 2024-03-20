@@ -4,10 +4,9 @@ from typing import Generator
 
 import pytest
 
+from cplighthouse.core.abstract_layer import Dependency, ProjectData
 from cplighthouse.core.stack_identifiers import (
-    Dependency,
     FilesAndFoldersIdentifierPluginImproperlyConfiguredError,
-    ProjectData,
     SimpleFilesAndFoldersIdentifierPlugin,
 )
 

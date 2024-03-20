@@ -3,12 +3,10 @@ from typing import Generator
 
 from rich.progress import Progress
 
+from cplighthouse.core.abstract_layer import ProjectMetadata, ProjectType, Resource
 from cplighthouse.core.stack_identifiers import (
     IdentificationProcessPlugin,
     IdentifierPlugin,
-    ProjectMetadata,
-    ProjectType,
-    Resource,
 )
 
 

@@ -2,7 +2,7 @@ from test.base_fixtures import create_project
 
 import pytest
 
-from cplighthouse.core.stack_identifiers import ProjectType
+from cplighthouse.core.abstract_layer import ProjectType
 
 
 @pytest.fixture

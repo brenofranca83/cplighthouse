@@ -7,10 +7,10 @@ from dataclasses import dataclass, field
 from functools import partial
 from typing import ContextManager, List
 
+from cplighthouse.core.abstract_layer import Resource
 from cplighthouse.core.stack_identifiers import (
     IdentificationProcessPlugin,
     IdentifierPlugin,
-    Resource,
     SimpleIdentificationProcessPlugin,
 )
 
