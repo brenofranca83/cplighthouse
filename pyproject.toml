@@ -84,7 +84,12 @@ requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.taskipy.tasks]
-lint = {cmd = "isort --check --diff . && flake8 . && black --check --diff . && prospector --no-autodetect && pip-audit --desc", help = "lint code"}
+lint = {cmd = "task lint_isort && task lint_flake8 && task lint_black && task lint_prospector && task lint_pip_audit", help = "lint code"}
+lint_isort = {cmd = "echo 'Running isort' && isort --check --diff .", help = "lint isort"}
+lint_flake8 = {cmd = "echo 'Running flake8' && flake8 .", help = "lint flake8"}
+lint_black = {cmd = "echo 'Running black' && black --check --diff .", help = "lint black"}
+lint_prospector = {cmd = "echo 'Running prospector' && prospector --no-autodetect", help = "lint prospector"}
+lint_pip_audit = {cmd = "echo 'Running pip-audit' && pip-audit --desc", help = "lint pip-audit"}
 format = {cmd = "isort . && black .", help = "format code"}
 test = {cmd = "pytest", help = "run tests"}
 test-coverage = {cmd = "coverage run --branch -m pytest", help = "run tests with coverage"}
