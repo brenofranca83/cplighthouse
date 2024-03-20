@@ -7,7 +7,10 @@ from cplighthouse.core.stack_identifiers import (
     BuildInfoProvider,
     FilesAndFoldersIdentifierPlugin,
 )
-from cplighthouse.plugins.angular.workspace import AngularPackageJson, AngularWorkspace
+from cplighthouse.plugins.stack_identification.angular.workspace import (
+    AngularPackageJson,
+    AngularWorkspace,
+)
 
 
 class AngularIdentifierPlugin(FilesAndFoldersIdentifierPlugin):
