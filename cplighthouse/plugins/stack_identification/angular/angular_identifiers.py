@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Generator
 
 from cplighthouse.core.abstract_layer import ProjectData
-from cplighthouse.core.stack_identifiers import (
+from cplighthouse.core.plugins.stack_identifiers import (
     BuildInfoProvider,
     FilesAndFoldersIdentifierPlugin,
 )

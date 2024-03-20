@@ -3,7 +3,9 @@ from typing import Generator
 
 from cplighthouse.core.abstract_layer import ProjectData
 from cplighthouse.core.build_systems.msbuild import CSProj
-from cplighthouse.core.stack_identifiers import SimpleFilesAndFoldersIdentifierPlugin
+from cplighthouse.core.plugins.stack_identifiers import (
+    SimpleFilesAndFoldersIdentifierPlugin,
+)
 
 
 class ASPNetIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):

@@ -8,7 +8,7 @@ from functools import partial
 from typing import ContextManager, List
 
 from cplighthouse.core.abstract_layer import Resource
-from cplighthouse.core.stack_identifiers import (
+from cplighthouse.core.plugins.stack_identifiers import (
     IdentificationProcessPlugin,
     IdentifierPlugin,
     SimpleIdentificationProcessPlugin,
