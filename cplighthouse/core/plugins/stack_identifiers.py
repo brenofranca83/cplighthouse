@@ -20,6 +20,7 @@ on a database, or your on file system, or even send it to a webserver.
 - You can implement a constructor, just don't pass it any arguments, as the dynamic loader\
  doesn't have a way to figure it that out (yet).
 """
+
 from abc import ABC, abstractmethod
 from dataclasses import asdict
 from pathlib import Path
@@ -310,9 +311,9 @@ class ProjectDataBuildProvider(ProjectData, BuildInfoProvider):
 
     def get_info(self) -> dict:
         info = asdict(self)
-        info[
-            "dependencies"
-        ] = self.dependencies  # this preserves dependencies instances
+        info["dependencies"] = (
+            self.dependencies
+        )  # this preserves dependencies instances
         return info
 
 
