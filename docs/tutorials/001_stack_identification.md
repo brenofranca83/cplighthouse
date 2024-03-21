@@ -3,12 +3,12 @@
 {%set tutorial_file = example_folder + tutorial_name %}
 {%set pom_xml_name = "pom.xml" %}
 {%set pom_xml = example_folder + pom_xml_name %}
-{%set plugin_abstract_class = "[IdentifierPlugin][cplighthouse.core.stack_identifiers.IdentifierPlugin]" %}
-{%set simple_plugin_abstract_class = "[SimpleFilesAndFoldersIdentifierPlugin][cplighthouse.core.stack_identifiers.SimpleFilesAndFoldersIdentifierPlugin]" %}
-{%set load_metadata_method = "[load_metadata_object][cplighthouse.core.stack_identifiers.FilesAndFoldersIdentifierPlugin.load_metadata_object]" %}
-{%set dependency_class = "[Dependency][cplighthouse.core.stack_identifiers.Dependency]" %}
-{%set project_data_class = "[ProjectData][cplighthouse.core.stack_identifiers.ProjectData]" %}
-{%set java_identifier_plugin = "[JavaIdentifierPlugin][cplighthouse.plugins.java_identifier.JavaIdentifierPlugin]" %}
+{%set plugin_abstract_class = "[IdentifierPlugin][cplighthouse.core.plugins.stack_identifiers.IdentifierPlugin]" %}
+{%set simple_plugin_abstract_class = "[SimpleFilesAndFoldersIdentifierPlugin][cplighthouse.core.plugins.stack_identifiers.SimpleFilesAndFoldersIdentifierPlugin]" %}
+{%set load_metadata_method = "[load_metadata_object][cplighthouse.core.plugins.stack_identifiers.FilesAndFoldersIdentifierPlugin.load_metadata_object]" %}
+{%set dependency_class = "[Dependency][cplighthouse.core.abstract_layer.Dependency]" %}
+{%set project_data_class = "[ProjectData][cplighthouse.core.abstract_layer.ProjectData]" %}
+{%set java_identifier_plugin = "[JavaIdentifierPlugin][cplighthouse.plugins.stack_identification.java_identifier.JavaIdentifierPlugin]" %}
 ## A simple identifier plugin
 
 Many different technology stacks can be identified by looking at the files and folders of a repository. For example, a Java stack can be identified by looking at the `pom.xml` file, and a Python stack can be identified by looking at the `requirements.txt` or `pyproject.toml` files. We call these files metadata files.
