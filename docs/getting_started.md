@@ -131,6 +131,11 @@ Now a `{{ commands.default_json_file }}` file has been created with the metadata
 5. The root source folders of the project. In this case, the project has only one source folder: `{{example_folder}}/demo`.
 6. The source files of the project. In this case, the project has two source files: `DemoApplicationTests.java` and `DemoApplication.java`.
 
+#### Single-project parameter
+The `single-project` parameter is a flag that indicates whether, given the folder for stack identification, the tool should treat all folders as a single large project or as separate projects.
+
+Notes: The default value of the parameter is True (should be treated as separate projects)
+
 #### Git-url parameter
 The `identify-stack` command has a parameter called `git-url` which, when provided with the correct URL of the repository you want to analyze, will clone the repository to your local machine.
 
@@ -141,6 +146,16 @@ Imagine that you have the follow url: `https://gitlab.com/author/project.git`
 <div class="termy">
 ``` {.console .no-copy}
 $ {{commands.identify}} {{example_folder}} --git-url https://gitlab.com/author/project.git
+```
+</div>
+
+You also can provided multiplies URLS of the repositories you want to analyze
+
+Example:
+Imagine that you have the follow urls: `https://gitlab.com/author/project.git` and `https://gitlab.com/author/project2.git`
+<div class="termy">
+``` {.console .no-copy}
+$ {{commands.identify}} {{example_folder}} --git-url https://gitlab.com/author/project.git --git-url https://gitlab.com/author/project2.git
 ```
 </div>
 
