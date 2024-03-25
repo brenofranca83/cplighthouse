@@ -13,7 +13,7 @@ from cplighthouse.core.abstract_layer import ProjectMetadata
 from cplighthouse.core.detector import detect_technical_challenges, identify_stacks
 from cplighthouse.core.managers import IdentifierPluginFactory, TCDetectorPluginFactory
 
-from .git import git_clone
+from .git_parameter import git_clone
 
 app = typer.Typer()
 
