@@ -24,6 +24,7 @@ def java_skip_failed_tests_detector():
         ("SimpleSkipedTest.java", 1),
         ("OneRegularAndOneSkipedTest.java", 1),
         ("SimpleTest.java", 0),
+        ("TwoRegularAndOneSkipedTest.java", 1),
     ],
 )
 def test_ignore_annotations_should_return_tcs(
