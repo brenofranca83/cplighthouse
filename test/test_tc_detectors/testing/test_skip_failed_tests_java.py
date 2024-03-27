@@ -19,14 +19,14 @@ def java_skip_failed_tests_detector():
 
 
 @pytest.mark.parametrize(
-    "filename", ["SimpleSkipedTest.java", "OneRegularAndOneSkipedTest.java"]
+    "filename,expected",
+    [("SimpleSkipedTest.java", 1), ("OneRegularAndOneSkipedTest.java", 1)],
 )
-def test_1_ignore_annotation_should_return_1_tc(
-    filename, java_skip_failed_tests_detector
+def test_ignore_annotations_should_return_tcs(
+    filename, expected, java_skip_failed_tests_detector
 ):
     # given
     source_code = get_source_code(filename)
-    expected = 1
     # when
     tcs = java_skip_failed_tests_detector.detect_tcs(source_code)
     # then
