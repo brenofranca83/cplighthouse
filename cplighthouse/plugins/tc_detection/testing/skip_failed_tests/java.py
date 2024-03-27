@@ -65,10 +65,14 @@ class JavaSkipFailedTestsDetector(TCDetectorPlugin):
         self.parser = get_parser("java")
 
     def detect_tcs(self, source_code: str):
-        source_tree = self.parser.parse(source_code.encode())
-        root: Node = source_tree.root_node
         tcs = []
+        root = self.get_ast(source_code)
         for test_case in get_test_cases(root):
             if has_annotation(test_case, "Ignore"):
                 tcs.append(test_case)
         return tcs
+
+    def get_ast(self, source_code):
+        source_tree = self.parser.parse(source_code.encode())
+        root: Node = source_tree.root_node
+        return root
