@@ -18,12 +18,18 @@ def source_code(request) -> str:
     return source_code_str
 
 
+@pytest.fixture
+def java_skip_failed_tests_detector():
+    return JavaSkipFailedTestsDetector()
+
+
 @pytest.mark.filename("SimpleSkipedTest.java")
-def test_1_ignore_annotation_should_return_1_tc(source_code):
+def test_1_ignore_annotation_should_return_1_tc(
+    source_code, java_skip_failed_tests_detector
+):
     # given
-    detector = JavaSkipFailedTestsDetector()
     expected = 1
     # when
-    tcs = detector.detect_tcs(source_code)
+    tcs = java_skip_failed_tests_detector.detect_tcs(source_code)
     # then
     assert expected == len(tcs)
