@@ -1,4 +1,4 @@
-from typing import Generator, List
+from typing import Generator
 
 from tree_sitter import Node
 from tree_sitter_languages import get_parser
@@ -24,33 +24,27 @@ def depth_search_nodes_by_type(
             stack.extend(current_node.children)
 
 
-def has_annotation(method: Node, annotation_name: str) -> bool:
+def has_annotation(method: Node, *annotation_names: str) -> bool:
     [modifiers] = filter_nodes_by_type(method, "modifiers")
     for annotation in filter_nodes_by_type(modifiers, "marker_annotation"):
         for identifier in filter_nodes_by_type(annotation, "identifier"):
-            if identifier.text.decode() == annotation_name:
-                return True
+            for annotation_name in annotation_names:
+                if identifier.text.decode() == annotation_name:
+                    return True
     return False
 
 
-def has_import(node: Node, import_str: str) -> bool:
+def has_import(node: Node, *import_strs: str) -> bool:
     for import_node in filter_nodes_by_type(node, "import_declaration"):
         for identifier in filter_nodes_by_type(import_node, "scoped_identifier"):
-            if import_str in identifier.text.decode():
-                return True
-    return False
-
-
-def has_any_import(node: Node, import_cadidates: List[str]) -> bool:
-    for import_candidate in import_cadidates:
-        if has_import(node, import_candidate):
-            return True
+            for import_str in import_strs:
+                if import_str in identifier.text.decode():
+                    return True
     return False
 
 
 def get_test_cases(test_file: Node) -> Generator[Node, None, None]:
-    supported_junit_imports = ["org.junit", "junit.framework"]
-    if has_any_import(test_file, supported_junit_imports):
+    if has_import(test_file, "org.junit", "junit.framework"):
         method_declarations = depth_search_nodes_by_type(
             test_file, "method_declaration"
         )
