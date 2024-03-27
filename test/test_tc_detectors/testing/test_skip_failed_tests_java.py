@@ -20,7 +20,11 @@ def java_skip_failed_tests_detector():
 
 @pytest.mark.parametrize(
     "filename,expected",
-    [("SimpleSkipedTest.java", 1), ("OneRegularAndOneSkipedTest.java", 1)],
+    [
+        ("SimpleSkipedTest.java", 1),
+        ("OneRegularAndOneSkipedTest.java", 1),
+        ("SimpleTest.java", 0),
+    ],
 )
 def test_ignore_annotations_should_return_tcs(
     filename, expected, java_skip_failed_tests_detector
