@@ -95,6 +95,7 @@ format = {cmd = "isort . && black .", help = "format code"}
 test = {cmd = "pytest", help = "run tests"}
 test-coverage = {cmd = "coverage run --branch -m pytest", help = "run tests with coverage"}
 post_test-coverage = "coverage report --show-missing && coverage xml"
+test-coverage-html = {cmd = "coverage html && if [ $(which open) ]; then open htmlcov/index.html; fi", help = "generate and open the html coverage report"}
 robot = {cmd = "python -m robot test", help = "run robot tests"}
 docs = {cmd = "mkdocs serve", help = "run docs server"}
 test-docs = {cmd = "mkdocs build --strict --verbose --site-dir site/", help = "test documentation bulding"}
