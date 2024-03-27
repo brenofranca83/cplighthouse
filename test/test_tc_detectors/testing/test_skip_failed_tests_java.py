@@ -18,7 +18,9 @@ def java_skip_failed_tests_detector():
     return JavaSkipFailedTestsDetector()
 
 
-@pytest.mark.parametrize("filename", ["SimpleSkipedTest.java"])
+@pytest.mark.parametrize(
+    "filename", ["SimpleSkipedTest.java", "OneRegularAndOneSkipedTest.java"]
+)
 def test_1_ignore_annotation_should_return_1_tc(
     filename, java_skip_failed_tests_detector
 ):
