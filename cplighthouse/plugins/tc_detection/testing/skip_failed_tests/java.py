@@ -23,12 +23,12 @@ def dfs_nodes_by_type(node: Node, node_type: str) -> Generator[Node, None, None]
 
 
 def has_annotation(method: Node, *annotation_names: str) -> bool:
-    [modifiers] = filter_nodes_by_type(method, "modifiers")
-    for annotation in filter_nodes_by_type(modifiers, "marker_annotation"):
-        for identifier in filter_nodes_by_type(annotation, "identifier"):
-            for annotation_name in annotation_names:
-                if identifier.text.decode() == annotation_name:
-                    return True
+    for modifier in filter_nodes_by_type(method, "modifiers"):
+        for annotation in filter_nodes_by_type(modifier, "marker_annotation"):
+            for identifier in filter_nodes_by_type(annotation, "identifier"):
+                for annotation_name in annotation_names:
+                    if identifier.text.decode() == annotation_name:
+                        return True
     return False
 
 
