@@ -1,4 +1,4 @@
-from typing import Generator
+from typing import Generator, Iterable, Union
 
 from tree_sitter import Node
 from tree_sitter_languages import get_parser
@@ -22,13 +22,22 @@ def dfs_nodes_by_type(node: Node, node_type: str) -> Generator[Node, None, None]
             stack.extend(current_node.children)
 
 
+def bfs_nodes_by_cascading_types(nodes: Union[Node, Iterable[Node]], *node_types):
+    current_nodes = [nodes] if isinstance(nodes, Node) else nodes
+    for current_type in node_types:
+        next_node_layer = []
+        for current_node in current_nodes:
+            next_node_layer.extend(filter_nodes_by_type(current_node, current_type))
+        current_nodes = next_node_layer
+    return current_nodes
+
+
 def has_annotation(method: Node, *annotation_names: str) -> bool:
-    for modifiers in filter_nodes_by_type(method, "modifiers"):
-        for annotation in filter_nodes_by_type(modifiers, "marker_annotation"):
-            for identifier in filter_nodes_by_type(annotation, "identifier"):
-                for annotation_name in annotation_names:
-                    if identifier.text.decode() == annotation_name:
-                        return True
+    cascading_types = ("modifiers", "marker_annotation", "identifier")
+    for identifier in bfs_nodes_by_cascading_types(method, *cascading_types):
+        for annotation_name in annotation_names:
+            if identifier.text.decode() == annotation_name:
+                return True
     return False
 
 
