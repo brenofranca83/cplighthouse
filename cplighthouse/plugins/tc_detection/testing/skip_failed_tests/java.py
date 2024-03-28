@@ -12,9 +12,7 @@ def filter_nodes_by_type(node: Node, node_type: str) -> Generator[Node, None, No
             yield child
 
 
-def depth_search_nodes_by_type(
-    node: Node, node_type: str
-) -> Generator[Node, None, None]:
+def dfs_nodes_by_type(node: Node, node_type: str) -> Generator[Node, None, None]:
     stack = [node]
     while stack:
         current_node = stack.pop()
@@ -45,9 +43,7 @@ def has_import(node: Node, *import_strs: str) -> bool:
 
 def get_test_cases(test_file: Node) -> Generator[Node, None, None]:
     if has_import(test_file, "org.junit", "junit.framework"):
-        method_declarations = depth_search_nodes_by_type(
-            test_file, "method_declaration"
-        )
+        method_declarations = dfs_nodes_by_type(test_file, "method_declaration")
         for method in method_declarations:
             if has_annotation(method, "Test"):
                 yield method
