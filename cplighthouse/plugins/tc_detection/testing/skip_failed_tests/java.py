@@ -13,6 +13,18 @@ def filter_nodes_by_type(node: Node, node_type: str) -> Generator[Node, None, No
 
 
 def dfs_nodes_by_type(node: Node, node_type: str) -> Generator[Node, None, None]:
+    """
+    Depth-first search for nodes of a given type.This generator will yield nodes
+    of the given type in the order they are encountered in the graph. It does not
+    guarantee that the nodes will be yielded in the order they appear in the source
+    code. It does not try to traverse the whole tree, it stops searching a branch
+    when it finds the first node of the given type - in other words, it does not
+    look for the children of the nodes of the given type. In that sense, it is a
+    'shallow' depth first search.
+    @param node: the tree node to start the search.
+    @param node_type: the type of the nodes to search for
+    @return: generator of nodes of the given type
+    """
     stack = [node]
     while stack:
         current_node = stack.pop()
