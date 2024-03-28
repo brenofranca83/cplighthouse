@@ -42,11 +42,11 @@ def has_annotation(method: Node, *annotation_names: str) -> bool:
 
 
 def has_import(node: Node, *import_strs: str) -> bool:
-    for import_node in filter_nodes_by_type(node, "import_declaration"):
-        for identifier in filter_nodes_by_type(import_node, "scoped_identifier"):
-            for import_str in import_strs:
-                if import_str in identifier.text.decode():
-                    return True
+    cascading_types = ("import_declaration", "scoped_identifier")
+    for identifier in bfs_nodes_by_cascading_types(node, *cascading_types):
+        for import_str in import_strs:
+            if import_str in identifier.text.decode():
+                return True
     return False
 
 
