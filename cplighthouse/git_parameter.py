@@ -1,6 +1,25 @@
 from pathlib import Path
 
 from git import Repo
+from git.remote import RemoteProgress
+from rich.progress import BarColumn, Progress
+
+
+class GitProgressHandler(RemoteProgress):
+    def __init__(self, callback, progress, task_id):
+        super().__init__()
+        self.callback = callback
+        self.progress = progress
+        self.task_id = task_id
+
+    def update(self, op_code, cur_count, max_count=None, message=""):
+        if max_count:
+            percentage = cur_count / max_count * 100
+            self.callback(self.progress, self.task_id, percentage)
+
+
+def update_progress(progress, task_id, percentage):
+    progress.update(task_id, completed=int(percentage))
 
 
 def sets_path(repo_url, base_path, clone_path):
@@ -37,8 +56,18 @@ def extract_repo_name_from_url(repo_url):
 def git_clone(repo_url: str, clone_path="", base_path=""):
     base_path = Path(base_path)
     clone_path = sets_path(repo_url, base_path, clone_path)
-    try:
-        Repo.clone_from(repo_url, clone_path)
-    except Exception as e:
-        raise e
+    progress = Progress("[progress.description]{task.description}", BarColumn())
+
+    with progress:
+        try:
+            task_id = progress.add_task("[cyan]Clonando", total=100)
+            Repo.clone_from(
+                repo_url,
+                clone_path,
+                progress=GitProgressHandler(update_progress, progress, task_id),
+            )
+
+        except Exception as e:
+            raise e
+
     return f"Repository cloned in: {clone_path}"
