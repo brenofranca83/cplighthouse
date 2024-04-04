@@ -7,6 +7,13 @@ from cplighthouse.core.plugins.tc_detectors import TCDetectorPlugin
 
 
 def filter_nodes_by_type(node: Node, node_type: str) -> Generator[Node, None, None]:
+    """
+    Filter the children of a node by type. The generator will yield only the children
+    of the given type.
+    @param node: the tree node to filter the children
+    @param node_type: the type of the nodes to filter
+    @return: generator of nodes of the given type
+    """
     for child in node.children:
         if child.type == node_type:
             yield child
