@@ -37,4 +37,4 @@ def test_ignore_annotations_should_return_tcs(
     # when
     tcs = java_skip_failed_tests_detector.detect_tcs(source_code)
     # then
-    assert expected == len(tcs)
+    assert len(tcs) == expected
