@@ -35,6 +35,21 @@ def dfs_nodes_by_type(node: Node, node_type: str) -> Generator[Node, None, None]
 
 
 def bfs_nodes_by_cascading_types(nodes: Union[Node, Iterable[Node]], *node_types):
+    """
+    Breadth-first search for nodes of a given type, but following a specific lineage.
+    Suppose you want to find all the nodes of type 'identifier' that are children of
+    nodes of type 'modifiers' that are children of nodes of type 'method_declaration'.
+    So the lineage of interest is 'method_declaration' -> 'modifiers' -> 'identifier'.
+    So the node_types parameter should be a tuple with the strings like
+    ('method_declaration', 'modifiers', 'identifier') representing the lineage. It does
+    not guarantee that the nodes will be returned in the order they appear in the source,
+    it does not try to traverse the whole tree, it considers the node types in the order
+    they are given in the node_types parameter as layers in the tree. So it searches the
+    tree layer by layer and stops when it finds the last node type in the lineage.
+    @param nodes: the tree node or a list of tree nodes to start the search.
+    @param node_types: a tuple of strings representing the lineage of node types
+    @return: list of nodes of the last type in the lineage
+    """
     current_nodes = [nodes] if isinstance(nodes, Node) else nodes
     for current_type in node_types:
         next_node_layer = []
