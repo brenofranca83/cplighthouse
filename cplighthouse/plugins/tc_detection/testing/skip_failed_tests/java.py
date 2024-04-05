@@ -84,12 +84,18 @@ def has_import(node: Node, *import_strs: str) -> bool:
     return False
 
 
-def get_test_cases(test_file: Node) -> Generator[Node, None, None]:
+def get_test_cases(node: Node) -> Generator[Node, None, None]:
+    method_declarations = dfs_nodes_by_type(node, "method_declaration")
+    for method in method_declarations:
+        if has_annotation(method, "Test"):
+            yield method
+
+
+def get_classes_in_test_files(test_file: Node) -> Generator[Node, None, None]:
     if has_import(test_file, "org.junit", "junit.framework"):
-        method_declarations = dfs_nodes_by_type(test_file, "method_declaration")
-        for method in method_declarations:
-            if has_annotation(method, "Test"):
-                yield method
+        class_declarations = dfs_nodes_by_type(test_file, "class_declaration")
+        for class_declaration in class_declarations:
+            yield class_declaration
 
 
 class JavaSkipFailedTestsDetector(TCDetectorPlugin):
@@ -100,9 +106,13 @@ class JavaSkipFailedTestsDetector(TCDetectorPlugin):
     def detect_tcs(self, source_code: str):
         tcs = []
         root = self.get_ast(source_code)
-        for test_case in get_test_cases(root):
-            if has_annotation(test_case, "Ignore"):
-                tcs.append(test_case)
+        for test_class in get_classes_in_test_files(root):
+            if has_annotation(test_class, "Ignore"):
+                tcs.append(test_class)
+            else:
+                for test_case in get_test_cases(test_class):
+                    if has_annotation(test_case, "Ignore"):
+                        tcs.append(test_case)
         return tcs
 
     def get_ast(self, source_code):

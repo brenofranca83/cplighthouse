@@ -28,6 +28,7 @@ def java_skip_failed_tests_detector():
         ("NonTestCase.java", 0),
         ("ImportJunitButNotATestCase.java", 0),
         ("TwoSkipedAndOneRegularTest.java", 2),
+        ("TwoRegularTestsWholeClassIgnored.java", 1),
     ],
 )
 def test_ignore_annotations_should_return_tcs(
