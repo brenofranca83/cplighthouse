@@ -194,7 +194,7 @@ def test_identify_stack_command_from_empty_repository_into_populated_folder_shou
     ]
     # when
     result = runner.invoke(app, command_line_arguments)
-    error_message = str(result.exception.args[2])
+    error_message = str(result.exception.args)
     # then
     assert result.exit_code != SUCCESS_EXIT_CODE
     assert "already exists and is not an empty directory" in error_message
@@ -229,7 +229,7 @@ def test_identify_stack_command_from_invalid_repo(empty_folder, invalid_repo):
     ]
     # when
     result = runner.invoke(app, command_line_arguments)
-    error_message = str(result.exception.args[2])
+    error_message = str(result.exception.args)
     # then
     assert result.exit_code != SUCCESS_EXIT_CODE
     assert expected_error_message in error_message

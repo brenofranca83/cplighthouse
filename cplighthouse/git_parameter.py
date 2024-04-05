@@ -5,6 +5,10 @@ from git.remote import RemoteProgress
 from rich.progress import BarColumn, Progress
 
 
+class GitError(Exception):
+    pass
+
+
 class GitProgressHandler(RemoteProgress):
     def __init__(self, callback, progress, task_id):
         super().__init__()
@@ -61,13 +65,17 @@ def git_clone(repo_url: str, clone_path="", base_path=""):
     with progress:
         try:
             task_id = progress.add_task("[cyan]Clonando", total=100)
+            git_handler = GitProgressHandler(update_progress, progress, task_id)
             Repo.clone_from(
                 repo_url,
                 clone_path,
-                progress=GitProgressHandler(update_progress, progress, task_id),
+                progress=git_handler,
             )
 
         except Exception as e:
+            if git_handler.error_lines:
+                raise GitError("\n".join(git_handler.error_lines)) from e
+
             raise e
 
     return f"Repository cloned in: {clone_path}"
