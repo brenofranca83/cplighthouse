@@ -21,13 +21,13 @@ def java_skip_failed_tests_detector():
 @pytest.mark.parametrize(
     "filename,expected",
     [
-        ("junit4/SimpleSkipedTest.java", 1),
-        ("junit4/OneRegularAndOneSkipedTest.java", 1),
+        ("junit4/SimpleSkippedTest.java", 1),
+        ("junit4/OneRegularAndOneSkippedTest.java", 1),
         ("junit4/SimpleTest.java", 0),
-        ("junit4/TwoRegularAndOneSkipedTest.java", 1),
+        ("junit4/TwoRegularAndOneSkippedTest.java", 1),
         ("junit4/NonTestCase.java", 0),
         ("junit4/ImportJunitButNotATestCase.java", 0),
-        ("junit4/TwoSkipedAndOneRegularTest.java", 2),
+        ("junit4/TwoSkippedAndOneRegularTest.java", 2),
         ("junit4/TwoRegularTestsWholeClassIgnored.java", 1),
         ("junit4/SingleLineCommentOnFirstAnnotation.java", 1),
         ("junit4/MultiLineCommentOnFirstAnnotation.java", 1),
