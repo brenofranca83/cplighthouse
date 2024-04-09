@@ -32,6 +32,7 @@ def java_skip_failed_tests_detector():
         ("junit4/SingleLineCommentOnFirstAnnotation.java", 1),
         ("junit4/MultiLineCommentOnFirstAnnotation.java", 1),
         ("junit4/MultiLineCommentOnSecondAnnotation.java", 1),
+        ("junit5/SimpleTest.java", 0),
     ],
 )
 def test_ignore_annotations_should_return_tcs(
