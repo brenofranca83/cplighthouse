@@ -29,6 +29,7 @@ def java_skip_failed_tests_detector():
         ("junit4/ImportJunitButNotATestCase.java", 0),
         ("junit4/TwoSkipedAndOneRegularTest.java", 2),
         ("junit4/TwoRegularTestsWholeClassIgnored.java", 1),
+        ("junit4/SingleLineCommentOnFirstAnnotation.java", 1),
     ],
 )
 def test_ignore_annotations_should_return_tcs(
