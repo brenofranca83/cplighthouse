@@ -10,20 +10,30 @@ class GitError(Exception):
 
 
 class GitProgressHandler(RemoteProgress):
-    def __init__(self, callback, progress, task_id):
+    def __init__(self, task_id, progress):
         super().__init__()
-        self.callback = callback
         self.progress = progress
         self.task_id = task_id
 
+    def switch_case(self, op_code, cur_count, max_count=None):
+        if op_code in (4, 5, 6):
+            percentage = cur_count / max_count * 25
+
+        elif op_code in (8, 9, 10):
+            percentage = 25 + cur_count / max_count * 25
+
+        elif op_code in (32, 33, 34):
+            percentage = 50 + cur_count / max_count * 25
+
+        else:
+            percentage = 75 + cur_count / max_count * 25
+
+        return percentage
+
     def update(self, op_code, cur_count, max_count=None, message=""):
         if max_count:
-            percentage = cur_count / max_count * 100
-            self.callback(self.progress, self.task_id, percentage)
-
-
-def update_progress(progress, task_id, percentage):
-    progress.update(task_id, completed=int(percentage))
+            percentage = self.switch_case(op_code, cur_count, max_count)
+            self.progress.update(self.task_id, completed=percentage)
 
 
 def sets_path(repo_url, base_path, clone_path):
@@ -64,8 +74,9 @@ def git_clone(repo_url: str, clone_path="", base_path=""):
 
     with progress:
         try:
-            task_id = progress.add_task("[cyan]Clonando", total=100)
-            git_handler = GitProgressHandler(update_progress, progress, task_id)
+            repo_name = extract_repo_name_from_url(repo_url)
+            task_id = progress.add_task(f"[cyan]Cloning {repo_name}", total=100)
+            git_handler = GitProgressHandler(task_id, progress)
             Repo.clone_from(
                 repo_url,
                 clone_path,
