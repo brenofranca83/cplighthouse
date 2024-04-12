@@ -1,11 +1,111 @@
 from abc import ABC, abstractmethod
-from typing import Generator, Iterable, Union
+from dataclasses import dataclass
+from typing import Generator, Iterable, List, Union
 
 from tree_sitter_languages import get_parser
 
 from cplighthouse.core.plugins.tc_detectors import TCDetectorPlugin
 
 JAVA_PARSER = get_parser("java")
+
+
+@dataclass(frozen=True)
+class NodeType:
+    """
+    Class to represent a node type in the AST.
+    Attributes:
+        name (str): The name of the node type
+
+    Examples:
+        >>> foo = NodeType(name="modifiers")
+        >>> foo
+        NodeType(name='modifiers')
+        >>> from dataclasses import asdict, FrozenInstanceError
+        >>> asdict(foo)
+        {'name': 'modifiers'}
+        >>> bar = NodeType("marker_annotation")
+        >>> bar == foo
+        False
+        >>> foo2 = NodeType(name="modifiers")
+        >>> foo == foo2
+        True
+        >>> typo_foo = NodeType("modyfiers")
+        >>> foo == typo_foo
+        False
+        >>> try:
+        ...     foo.name = "will throw an error"
+        ... except FrozenInstanceError as error:
+        ...     print(error)
+        cannot assign to field 'name'
+    """
+
+    name: str
+
+
+@dataclass(init=False)
+class CascadingNodeType:
+    """
+    Class to represent a lineage of types in the AST.
+    Attributes:
+        node_types (tuple[NodeType, ...]): The names of the types in the lineage
+
+    Examples:
+        >>> from pprint import pprint
+        >>> from dataclasses import asdict
+        >>> modifiers = NodeType("modifiers")
+        >>> marker_annotation = NodeType("marker_annotation")
+        >>> identifier = NodeType("identifier")
+        >>> foo = CascadingNodeType(modifiers, marker_annotation, identifier)
+        >>> pprint(foo)
+        CascadingNodeType(node_types=(NodeType(name='modifiers'),
+                                      NodeType(name='marker_annotation'),
+                                      NodeType(name='identifier')))
+        >>> pprint(asdict(foo))
+        {'node_types': ({'name': 'modifiers'},
+                        {'name': 'marker_annotation'},
+                        {'name': 'identifier'})}
+        >>> bep = CascadingNodeType("modifiers", "marker_annotation", "identifier")
+        >>> pprint(bep)
+        CascadingNodeType(node_types=(NodeType(name='modifiers'),
+                                      NodeType(name='marker_annotation'),
+                                      NodeType(name='identifier')))
+        >>> for node_type in foo:
+        ...     print(node_type)
+        NodeType(name='modifiers')
+        NodeType(name='marker_annotation')
+        NodeType(name='identifier')
+        >>> bar = CascadingNodeType(modifiers, marker_annotation)
+        >>> bar == foo
+        False
+        >>> identical_foo = CascadingNodeType(modifiers, marker_annotation, identifier)
+        >>> foo == identical_foo
+        True
+        >>> eq_modifiers = NodeType("modifiers")
+        >>> equivalent_foo = CascadingNodeType(eq_modifiers, marker_annotation, identifier)
+        >>> foo == equivalent_foo
+        True
+        >>> wrong_order_foo = CascadingNodeType(marker_annotation, modifiers, identifier)
+        >>> foo == wrong_order_foo
+        False
+        >>> typo_modifiers = NodeType("modyfiers")
+        >>> typo_foo = CascadingNodeType(typo_modifiers, marker_annotation, identifier)
+        >>> foo == typo_foo
+        False
+    """
+
+    node_types: tuple[NodeType, ...]
+
+    def __init__(self, *node_types: Union[NodeType, str]):
+        result_types: List[NodeType] = []
+        for node_type in node_types:
+            if isinstance(node_type, NodeType):
+                result_types.append(node_type)
+            else:
+                result_types.append(NodeType(node_type))
+        self.node_types = tuple(result_types)
+
+    def __iter__(self):
+        return iter(self.node_types)
 
 
 class NodeAdapter(ABC):
@@ -21,7 +121,7 @@ class NodeAdapter(ABC):
         """Return the children of the node as a generator of NodeAdapter objects"""
 
     @abstractmethod
-    def is_type(self, node_type: str) -> bool:
+    def is_type(self, node_type: NodeType) -> bool:
         """Return True if the node is of the given type"""
 
     @abstractmethod
@@ -38,8 +138,8 @@ class TreeSitterNodeAdapter(NodeAdapter):
         for child in self.node.children:
             yield TreeSitterNodeAdapter(child)
 
-    def is_type(self, node_type: str):
-        return self.node.type == node_type
+    def is_type(self, node_type: NodeType):
+        return self.node.type == node_type.name
 
     def text(self) -> str:
         return self.node.text.decode()
@@ -93,7 +193,7 @@ class ASTAnalyzer:
 
     @staticmethod
     def filter_nodes_by_type(
-        node: NodeAdapter, node_type: str
+        node: NodeAdapter, node_type: NodeType
     ) -> Generator[NodeAdapter, None, None]:
         """
         Filter the children of a node by type. The generator will yield only the children
@@ -108,7 +208,7 @@ class ASTAnalyzer:
 
     @staticmethod
     def dfs_nodes_by_type(
-        node: NodeAdapter, node_type: str
+        node: NodeAdapter, node_type: NodeType
     ) -> Generator[NodeAdapter, None, None]:
         """
         Depth-first search for nodes of a given type.This generator will yield nodes
@@ -131,7 +231,9 @@ class ASTAnalyzer:
                 stack.extend(current_node.get_children())
 
     def bfs_nodes_by_cascading_types(
-        self, nodes: Union[NodeAdapter, Iterable[NodeAdapter]], *node_types
+        self,
+        nodes: Union[NodeAdapter, Iterable[NodeAdapter]],
+        node_types: CascadingNodeType,
     ) -> list[NodeAdapter]:
         """
         Breadth-first search for nodes of a given type, but following a specific lineage.
@@ -159,16 +261,16 @@ class ASTAnalyzer:
         return current_nodes
 
     def has_annotation(self, method: NodeAdapter, *annotation_names: str) -> bool:
-        cascading_types = ("modifiers", "marker_annotation", "identifier")
-        for identifier in self.bfs_nodes_by_cascading_types(method, *cascading_types):
+        node_type = CascadingNodeType("modifiers", "marker_annotation", "identifier")
+        for identifier in self.bfs_nodes_by_cascading_types(method, node_type):
             for annotation_name in annotation_names:
                 if identifier.text() == annotation_name:
                     return True
         return False
 
     def has_import(self, node: NodeAdapter, *import_strs: str) -> bool:
-        cascading_types = ("import_declaration", "scoped_identifier")
-        for identifier in self.bfs_nodes_by_cascading_types(node, *cascading_types):
+        node_type = CascadingNodeType("import_declaration", "scoped_identifier")
+        for identifier in self.bfs_nodes_by_cascading_types(node, node_type):
             for import_str in import_strs:
                 if import_str in identifier.text():
                     return True
@@ -181,14 +283,18 @@ class TestASTAnalyzer(ASTAnalyzer):
     """
 
     def get_test_cases(self, node: NodeAdapter) -> Generator[NodeAdapter, None, None]:
-        method_declarations = self.dfs_nodes_by_type(node, "method_declaration")
+        method_declaration_type = NodeType("method_declaration")
+        method_declarations = self.dfs_nodes_by_type(node, method_declaration_type)
         for method in method_declarations:
             if self.has_annotation(method, "Test"):
                 yield method
 
     def get_classes_in_test_files(self) -> Generator[NodeAdapter, None, None]:
+        class_declaration_type = NodeType("class_declaration")
         if self.has_import(self.root, "org.junit", "junit.framework"):
-            class_declarations = self.dfs_nodes_by_type(self.root, "class_declaration")
+            class_declarations = self.dfs_nodes_by_type(
+                self.root, class_declaration_type
+            )
             for class_declaration in class_declarations:
                 yield class_declaration
 
