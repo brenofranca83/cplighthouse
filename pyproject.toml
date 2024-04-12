@@ -101,4 +101,5 @@ docs = {cmd = "mkdocs serve", help = "run docs server"}
 test-docs = {cmd = "mkdocs build --strict --verbose --site-dir site/", help = "test documentation bulding"}
 build-docs = {cmd = "mkdocs build --site-dir public/", help = "documentation build"}
 cplighthouse = {cmd = "python -m cplighthouse.cli", help = "run cli"}
-clean = {cmd = "rm -rf cp_light_house_data.json test/cp_light_house_data.json data.json .pytest_cache/ htmlcov/ .coverage coverage.xml log.html output.xml report.html documentation/ site/ public/ cplighthouse.html logo.png", help = "clean project"}
+clean = {cmd = "rm -rf classes.html cp_light_house_data.json test/cp_light_house_data.json data.json .pytest_cache/ htmlcov/ .coverage coverage.xml log.html output.xml report.html documentation/ site/ public/ cplighthouse.html logo.png", help = "clean project"}
+uml = {cmd = "pyreverse --output html --colorized -ASmy", help = "generate uml diagram (just pass it a python package"}
