@@ -81,7 +81,7 @@ class JavaTreeSitterASTAdapter(TreeSitterASTAdapter):
         return JAVA_PARSER
 
 
-class JavaASTAnalyzer:  # TODO: extract methods to ASTAnalyzer
+class ASTAnalyzer:
     """
     Class to analyze the AST of Java source code.
     """
@@ -174,6 +174,12 @@ class JavaASTAnalyzer:  # TODO: extract methods to ASTAnalyzer
                     return True
         return False
 
+
+class TestASTAnalyzer(ASTAnalyzer):
+    """
+    Class to analyze the AST of test source codes.
+    """
+
     def get_test_cases(self, node: NodeAdapter) -> Generator[NodeAdapter, None, None]:
         method_declarations = self.dfs_nodes_by_type(node, "method_declaration")
         for method in method_declarations:
@@ -193,7 +199,7 @@ class JavaSkipFailedTestsDetector(TCDetectorPlugin):
     """
 
     def detect_tcs(self, source_code: str):
-        source_code_analyzer = JavaASTAnalyzer(source_code)
+        source_code_analyzer = TestASTAnalyzer(source_code)
         tcs = []
         for test_class in source_code_analyzer.get_classes_in_test_files():
             if source_code_analyzer.has_annotation(test_class, "Ignore"):
