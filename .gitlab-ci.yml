@@ -2,7 +2,7 @@ variables:
   DOCKER_DRIVER: overlay2
 
 image:
-  name: andreportela/python-poetry:1.5.1-py3.11-slim
+  name: andreportela/python-poetry:1.6.1-py3.11-slim
   pull_policy: if-not-present
 
 cache: &global_cache
