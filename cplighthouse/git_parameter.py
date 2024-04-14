@@ -10,23 +10,46 @@ class GitError(Exception):
 
 
 class GitProgressHandler(RemoteProgress):
+    STEP_PERCENTAGE = 25
+    STEP_COUNTING = 25  # 0-25%
+    STEP_COMPRESSING = 50  # 25-50%
+    STEP_RECEIVING = 75  # 50-75%
+
     def __init__(self, task_id, progress):
         super().__init__()
         self.progress = progress
         self.task_id = task_id
 
     def switch_case(self, op_code, cur_count, max_count=None):
-        if op_code in (4, 5, 6):
-            percentage = cur_count / max_count * 25
+        if op_code in (
+            self.COUNTING,
+            self.COUNTING | self.BEGIN,
+            self.COUNTING | self.END,
+        ):
+            percentage = cur_count / max_count * self.STEP_PERCENTAGE
 
-        elif op_code in (8, 9, 10):
-            percentage = 25 + cur_count / max_count * 25
+        elif op_code in (
+            self.COMPRESSING,
+            self.COMPRESSING | self.BEGIN,
+            self.COMPRESSING | self.END,
+        ):
+            percentage = (
+                self.STEP_COUNTING + cur_count / max_count * self.STEP_PERCENTAGE
+            )
 
-        elif op_code in (32, 33, 34):
-            percentage = 50 + cur_count / max_count * 25
+        elif op_code in (
+            self.RECEIVING,
+            self.RECEIVING | self.BEGIN,
+            self.RECEIVING | self.END,
+        ):
+            percentage = (
+                self.STEP_COMPRESSING + cur_count / max_count * self.STEP_PERCENTAGE
+            )
 
         else:
-            percentage = 75 + cur_count / max_count * 25
+            percentage = (
+                self.STEP_RECEIVING + cur_count / max_count * self.STEP_PERCENTAGE
+            )
 
         return percentage
 
@@ -67,26 +90,38 @@ def extract_repo_name_from_url(repo_url):
     return repo_name
 
 
-def git_clone(repo_url: str, clone_path="", base_path=""):
+def make_progress():
+    progress = Progress(
+        "[progress.description]{task.description}",
+        BarColumn(),
+        "[progress.percentage]{task.percentage:>3.0f}%",
+    )
+
+    return progress
+
+
+def make_git_handler(progress: Progress, git_url: str):
+    repo_name = extract_repo_name_from_url(git_url)
+    task_id = progress.add_task(f"[cyan]Cloning {repo_name}", total=100)
+    git_handler = GitProgressHandler(task_id, progress)
+    return git_handler
+
+
+def git_clone(repo_url: str, clone_path="", base_path="", progress_handler=None):
     base_path = Path(base_path)
     clone_path = sets_path(repo_url, base_path, clone_path)
-    progress = Progress("[progress.description]{task.description}", BarColumn())
 
-    with progress:
-        try:
-            repo_name = extract_repo_name_from_url(repo_url)
-            task_id = progress.add_task(f"[cyan]Cloning {repo_name}", total=100)
-            git_handler = GitProgressHandler(task_id, progress)
-            Repo.clone_from(
-                repo_url,
-                clone_path,
-                progress=git_handler,
-            )
+    try:
+        Repo.clone_from(
+            repo_url,
+            clone_path,
+            progress=progress_handler,
+        )
 
-        except Exception as e:
-            if git_handler.error_lines:
-                raise GitError("\n".join(git_handler.error_lines)) from e
+    except Exception as e:
+        if progress_handler.error_lines:
+            raise GitError("\n".join(progress_handler.error_lines)) from e
 
-            raise e
+        raise e
 
     return f"Repository cloned in: {clone_path}"

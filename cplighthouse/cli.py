@@ -13,7 +13,12 @@ from cplighthouse.core.abstract_layer import ProjectMetadata
 from cplighthouse.core.detector import detect_technical_challenges, identify_stacks
 from cplighthouse.core.managers import IdentifierPluginFactory, TCDetectorPluginFactory
 
-from .git_parameter import git_clone
+from .git_parameter import (
+    GitProgressHandler,
+    extract_repo_name_from_url,
+    git_clone,
+    make_progress,
+)
 
 app = typer.Typer()
 
@@ -90,7 +95,13 @@ def identify_stack(
     progress_obj = Progress(console=console, auto_refresh=True)
     managers = [progress_obj]
     if git_url:
-        cloning_result = git_clone(git_url, folder)
+        progress_git_url = make_progress()
+        with progress_git_url:
+            repo_name = extract_repo_name_from_url(git_url)
+            task_id = progress_git_url.add_task(f"[cyan]Cloning {repo_name}", total=100)
+            git_handler = GitProgressHandler(task_id, progress_git_url)
+            cloning_result = git_clone(git_url, folder, progress_handler=git_handler)
+
         console.print(cloning_result)
 
     stacks = decorated_identify_stacks(
