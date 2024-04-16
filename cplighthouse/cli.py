@@ -42,16 +42,6 @@ def version():
     console.print(f"Version [bold green]{__version__}[/bold green]")
 
 
-folder_argument = typer.Argument(..., help="Folder to scan for tech stacks")
-verbose_option = typer.Option(False, help="Show verbose output")
-json_output_option = typer.Option("data.json", help="Write output to a JSON file")
-git_url_option = typer.Option(
-    None,
-    help="Git URL to scan for tech stacks, the git repo will "
-    "be cloned to the indicated folder that must be empty",
-)
-
-
 def html_report_path_verification(path):
     if not path:
         return ""
@@ -78,6 +68,14 @@ html_report_option = typer.Option(
     help="html report",
     dir_okay=False,
     callback=html_report_path_verification,
+)
+folder_argument = typer.Argument(..., help="Folder to scan for tech stacks")
+verbose_option = typer.Option(False, help="Show verbose output")
+json_output_option = typer.Option("data.json", help="Write output to a JSON file")
+git_url_option = typer.Option(
+    None,
+    help="Git URL to scan for tech stacks, the git repo will "
+    "be cloned to the indicated folder that must be empty",
 )
 
 
