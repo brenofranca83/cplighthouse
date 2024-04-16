@@ -170,8 +170,6 @@ def test_identify_stack_command_from_empty_repository(empty_folder, make_git_rep
     empty_repo = make_git_repo("hello-world")
     command_line_arguments = [
         "identify-stack",
-        empty_folder,
-        "--git-url",
         empty_repo,
     ]
     # when
@@ -181,25 +179,6 @@ def test_identify_stack_command_from_empty_repository(empty_folder, make_git_rep
     assert "No projects found" in result.stdout
 
 
-def test_identify_stack_command_from_empty_repository_into_populated_folder_should_fail(
-    populated_folder, make_git_repo
-):
-    # given
-    empty_repo = make_git_repo("hello-world")
-    command_line_arguments = [
-        "identify-stack",
-        populated_folder,
-        "--git-url",
-        empty_repo,
-    ]
-    # when
-    result = runner.invoke(app, command_line_arguments)
-    error_message = str(result.exception.args)
-    # then
-    assert result.exit_code != SUCCESS_EXIT_CODE
-    assert "already exists and is not an empty directory" in error_message
-
-
 def test_identify_stack_command_from_java_repository_into_empty_folder(
     empty_folder, make_git_repo
 ):
@@ -207,8 +186,6 @@ def test_identify_stack_command_from_java_repository_into_empty_folder(
     java_repo = make_git_repo("java_repo")
     command_line_arguments = [
         "identify-stack",
-        empty_folder,
-        "--git-url",
         java_repo,
     ]
     # when
@@ -223,8 +200,6 @@ def test_identify_stack_command_from_invalid_repo(empty_folder, invalid_repo):
     expected_error_message = f"repository '{invalid_repo}' does not exist"
     command_line_arguments = [
         "identify-stack",
-        empty_folder,
-        "--git-url",
         invalid_repo,
     ]
     # when
