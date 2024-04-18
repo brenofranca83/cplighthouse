@@ -61,31 +61,31 @@ def html_report_path_verification(path):
     return str(path)
 
 
-html_report_option = typer.Option(
-    None,
-    prompt="Write the HTML report filename/path",
-    prompt_required=False,
-    help="html report",
-    dir_okay=False,
-    callback=html_report_path_verification,
+html_report_option = Annotated[
+    str,
+    typer.Option(
+        prompt="Write the HTML report filename/path",
+        prompt_required=False,
+        help="html report",
+        dir_okay=False,
+        callback=html_report_path_verification,
+    ),
+]
+folder_help = "Folder to scan for tech stacks"
+git_help = (
+    "Git URL to scan for tech stacks, the git repo will "
+    "be cloned to the indicated folder that must be empty"
 )
-folder_argument = typer.Argument(..., help="Folder to scan for tech stacks")
-verbose_option = typer.Option(False, help="Show verbose output")
-json_output_option = typer.Option("data.json", help="Write output to a JSON file")
-git_url_option = typer.Option(
-    None,
-    help="Git URL to scan for tech stacks, the git repo will "
-    "be cloned to the indicated folder that must be empty",
-)
+json_help = "Write output to a JSON file"
 
 
 @app.command()
 def identify_stack(
-    verbose: Optional[bool] = verbose_option,
-    json_output: Optional[str] = json_output_option,
-    git_url: Optional[str] = git_url_option,
-    html_report: Optional[str] = html_report_option,
-    folder: str = folder_argument,
+    folder: Annotated[str, typer.Argument(help=folder_help)],
+    verbose: Annotated[bool, typer.Option(help="Show verbose output")] = False,
+    json_output: Annotated[str, typer.Option(help=json_help)] = "data.json",
+    git_url: Annotated[str, typer.Option(help=git_help)] = None,
+    html_report: html_report_option = None,
 ):
     """
     Identify all tech stacks in a folder and extract their metadata
