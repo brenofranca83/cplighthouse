@@ -81,11 +81,11 @@ git_url_option = typer.Option(
 
 @app.command()
 def identify_stack(
-    folder: str = folder_argument,
     verbose: Optional[bool] = verbose_option,
     json_output: Optional[str] = json_output_option,
     git_url: Optional[str] = git_url_option,
     html_report: Optional[str] = html_report_option,
+    folder: str = folder_argument,
 ):
     """
     Identify all tech stacks in a folder and extract their metadata
