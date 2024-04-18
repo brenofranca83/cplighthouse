@@ -55,7 +55,7 @@ def test_identify_stack_should_fail_without_folder_parameter(
     # then
     assert result.exit_code != SUCCESS_EXIT_CODE
     assert "Error" in result.stdout
-    assert "Missing argument 'FOLDER'." in result.stdout
+    assert "Missing argument 'PROJECTS...'" in result.stdout
 
 
 def test_smoke_identify_stack_command_with_verbose(

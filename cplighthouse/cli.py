@@ -71,7 +71,9 @@ html_report_option = Annotated[
         callback=html_report_path_verification,
     ),
 ]
-folder_help = "Folder to scan for tech stacks"
+projects_help = (
+    "Projects to scan for tech stacks, must be folder paths and/or a git URLs"
+)
 git_help = (
     "Git URL to scan for tech stacks, the git repo will "
     "be cloned to the indicated folder that must be empty"
@@ -81,17 +83,18 @@ json_help = "Write output to a JSON file"
 
 @app.command()
 def identify_stack(
-    folder: Annotated[str, typer.Argument(help=folder_help)],
     verbose: Annotated[bool, typer.Option(help="Show verbose output")] = False,
     json_output: Annotated[str, typer.Option(help=json_help)] = "data.json",
     git_url: Annotated[str, typer.Option(help=git_help)] = None,
     html_report: html_report_option = None,
+    projects: Annotated[List[str], typer.Argument(help=projects_help)] = ...,
 ):
     """
     Identify all tech stacks in a folder and extract their metadata
     """
     progress_obj = Progress(console=console, auto_refresh=True)
     managers = [progress_obj]
+    [folder] = projects
     if git_url:
         progress_git_url = make_progress()
         with progress_git_url:
