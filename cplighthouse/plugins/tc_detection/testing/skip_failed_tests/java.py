@@ -189,7 +189,7 @@ class ASTAnalyzer:
     def __init__(self, source_code: str):
         self.source_code = source_code
         self.ast_adapter = JavaTreeSitterASTAdapter()
-        self.root = self.ast_adapter.get_ast_root_node(source_code)
+        self.root_node = self.ast_adapter.get_ast_root_node(source_code)
 
     @staticmethod
     def filter_nodes_by_type(
@@ -291,15 +291,15 @@ class TestASTAnalyzer(ASTAnalyzer):
 
     def get_classes_in_test_files(self) -> Generator[NodeAdapter, None, None]:
         class_declaration_type = NodeType("class_declaration")
-        if self.has_import(self.root, "org.junit", "junit.framework"):
+        if self.has_import(self.root_node, "org.junit", "junit.framework"):
             class_declarations = self.dfs_nodes_by_type(
-                self.root, class_declaration_type
+                self.root_node, class_declaration_type
             )
             for class_declaration in class_declarations:
                 yield class_declaration
 
 
-class JavaSkipFailedTestsDetector(TCDetectorPlugin):
+class SkipFailedTestsDetector(TCDetectorPlugin):
     """
     Class to detect test cases that are skipped in Java source code.
     """

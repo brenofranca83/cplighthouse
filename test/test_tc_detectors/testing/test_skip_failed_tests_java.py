@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from cplighthouse.plugins.tc_detection.testing.skip_failed_tests.java import (
-    JavaSkipFailedTestsDetector,
+    SkipFailedTestsDetector,
 )
 
 
@@ -15,7 +15,7 @@ def get_source_code(file_name) -> str:
 
 @pytest.fixture
 def java_skip_failed_tests_detector():
-    return JavaSkipFailedTestsDetector()
+    return SkipFailedTestsDetector()
 
 
 @pytest.mark.parametrize(
