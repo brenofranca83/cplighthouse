@@ -131,12 +131,13 @@ Now a `{{ commands.default_json_file }}` file has been created with the metadata
 5. The root source folders of the project. In this case, the project has only one source folder: `{{example_folder}}/demo`.
 6. The source files of the project. In this case, the project has two source files: `DemoApplicationTests.java` and `DemoApplication.java`.
 
-#### Single-project parameter
-The `single-project` parameter is a flag that indicates whether, given the folder for stack identification, the tool should treat all folders as a single large project or as separate projects.
+#### Multiple projects
+TODO: document this feature
+- Comment it can receive multiple projects in folders, git repos, or mixed
 
-Notes: The default value of the parameter is True (should be treated as separate projects)
 
 #### Git-url parameter
+TODO: remove this section
 The `identify-stack` command has a parameter called `git-url` which, when provided with the correct URL of the repository you want to analyze, will clone the repository to your local machine.
 
 Note: If the URL is incorrect the cloning process may fail. Make sure to provide the correct and accessible Git URL for successful cloning and analysis.
