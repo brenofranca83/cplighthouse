@@ -13,13 +13,6 @@ from cplighthouse.core.abstract_layer import ProjectMetadata
 from cplighthouse.core.detector import detect_technical_challenges, identify_stacks
 from cplighthouse.core.managers import IdentifierPluginFactory, TCDetectorPluginFactory
 
-from .git_parameter import (
-    GitProgressHandler,
-    extract_repo_name_from_url,
-    git_clone,
-    make_progress,
-)
-
 app = typer.Typer()
 
 console = Console()
@@ -85,7 +78,6 @@ json_help = "Write output to a JSON file"
 def identify_stack(
     verbose: Annotated[bool, typer.Option(help="Show verbose output")] = False,
     json_output: Annotated[str, typer.Option(help=json_help)] = "data.json",
-    git_url: Annotated[str, typer.Option(help=git_help)] = None,  # TODO: remove it
     html_report: html_report_option = None,
     projects: Annotated[List[str], typer.Argument(help=projects_help)] = ...,
 ):
@@ -94,29 +86,14 @@ def identify_stack(
     """
     progress_obj = Progress(console=console, auto_refresh=True)
     managers = [progress_obj]
-    [folder] = projects
-    # TODO: remove this git_url condition, the projects should be scanned for git urls
-    # local folders in this list should remain intact
-    # git urls should be cloned to a local folder using the project name
-    # finally, the project_folders list with all projects should be analyzed
-    if git_url:
-        progress_git_url = make_progress()
-        with progress_git_url:
-            repo_name = extract_repo_name_from_url(git_url)
-            task_id = progress_git_url.add_task(f"[cyan]Cloning {repo_name}", total=100)
-            git_handler = GitProgressHandler(task_id, progress_git_url)
-            cloning_result = git_clone(git_url, folder, progress_handler=git_handler)
-
-        console.print(cloning_result)
-
-    # TODO: change it to a list of project folders after the cloning
+    # TODO: identify if an item in this projects list is a remote git repo and clone it
+    # TODO: project_folders should be a list of paths to all folders
     project_folders = projects
     stacks = decorated_identify_stacks(
         managers,
         project_folders=project_folders,
         verbose=verbose,
         json_output=json_output,
-        git_url=git_url,
         html_report=html_report,
     )
     console.print("\n[bold green] Finished!")
