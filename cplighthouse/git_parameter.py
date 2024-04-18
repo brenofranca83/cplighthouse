@@ -20,42 +20,37 @@ class GitProgressHandler(RemoteProgress):
         self.progress = progress
         self.task_id = task_id
 
-    def switch_case(self, op_code, cur_count, max_count=None):
+    def percentage_progress(self, op_code, cur_count, max_count=None):
+        step_percentage = (cur_count / max_count) * self.STEP_PERCENTAGE
         if op_code in (
             self.COUNTING,
             self.COUNTING | self.BEGIN,
             self.COUNTING | self.END,
         ):
-            percentage = cur_count / max_count * self.STEP_PERCENTAGE
+            total_percentage = step_percentage
 
         elif op_code in (
             self.COMPRESSING,
             self.COMPRESSING | self.BEGIN,
             self.COMPRESSING | self.END,
         ):
-            percentage = (
-                self.STEP_COUNTING + cur_count / max_count * self.STEP_PERCENTAGE
-            )
+            total_percentage = self.STEP_COUNTING + step_percentage
 
         elif op_code in (
             self.RECEIVING,
             self.RECEIVING | self.BEGIN,
             self.RECEIVING | self.END,
         ):
-            percentage = (
-                self.STEP_COMPRESSING + cur_count / max_count * self.STEP_PERCENTAGE
-            )
+            total_percentage = self.STEP_COMPRESSING + step_percentage
 
         else:
-            percentage = (
-                self.STEP_RECEIVING + cur_count / max_count * self.STEP_PERCENTAGE
-            )
+            total_percentage = self.STEP_RECEIVING + step_percentage
 
-        return percentage
+        return total_percentage
 
     def update(self, op_code, cur_count, max_count=None, message=""):
         if max_count:
-            percentage = self.switch_case(op_code, cur_count, max_count)
+            percentage = self.percentage_progress(op_code, cur_count, max_count)
             self.progress.update(self.task_id, completed=percentage)
 
 
@@ -98,13 +93,6 @@ def make_progress():
     )
 
     return progress
-
-
-def make_git_handler(progress: Progress, git_url: str):
-    repo_name = extract_repo_name_from_url(git_url)
-    task_id = progress.add_task(f"[cyan]Cloning {repo_name}", total=100)
-    git_handler = GitProgressHandler(task_id, progress)
-    return git_handler
 
 
 def git_clone(repo_url: str, clone_path="", base_path="", progress_handler=None):
