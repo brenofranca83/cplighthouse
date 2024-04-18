@@ -105,9 +105,10 @@ def identify_stack(
 
         console.print(cloning_result)
 
+    project_folders = projects
     stacks = decorated_identify_stacks(
         managers,
-        folder=folder,
+        project_folders=project_folders,
         verbose=verbose,
         json_output=json_output,
         git_url=git_url,
