@@ -186,10 +186,13 @@ class ASTAnalyzer:
     Class to analyze the AST of Java source code.
     """
 
-    def __init__(self, source_code: str):
-        self.source_code = source_code
+    def __init__(self):
+        self.root_node = None
         self.ast_adapter = JavaTreeSitterASTAdapter()
+
+    def parse(self, source_code: str):
         self.root_node = self.ast_adapter.get_ast_root_node(source_code)
+        return self.root_node
 
     @staticmethod
     def filter_nodes_by_type(
@@ -304,14 +307,16 @@ class SkipFailedTestsDetector(TCDetectorPlugin):
     Class to detect test cases that are skipped in Java source code.
     """
 
+    ast_analyzer = TestASTAnalyzer()
+
     def detect_tcs(self, source_code: str):
-        source_code_analyzer = TestASTAnalyzer(source_code)
+        self.ast_analyzer.parse(source_code)
         tcs = []
-        for test_class in source_code_analyzer.get_classes_in_test_files():
-            if source_code_analyzer.has_annotation(test_class, "Ignore"):
+        for test_class in self.ast_analyzer.get_classes_in_test_files():
+            if self.ast_analyzer.has_annotation(test_class, "Ignore"):
                 tcs.append(test_class)
             else:
-                for test_case in source_code_analyzer.get_test_cases(test_class):
-                    if source_code_analyzer.has_annotation(test_case, "Ignore"):
+                for test_case in self.ast_analyzer.get_test_cases(test_class):
+                    if self.ast_analyzer.has_annotation(test_case, "Ignore"):
                         tcs.append(test_case)
         return tcs
