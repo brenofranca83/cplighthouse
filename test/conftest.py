@@ -424,3 +424,12 @@ def invalid_repo(tmp_path: Path):
     non_existent_folder_path = tmp_path / "invalid_repo"
     non_existent_folder_str = str(non_existent_folder_path)
     yield non_existent_folder_str
+
+
+@pytest.fixture
+def simple_asp_net_and_java_projects_paths_str(data_folder_fixture):
+    asp_net_path = make_asp_net_project_with_3_cs_files_and_package_reference_csproj(
+        data_folder_fixture / "asp_net_project"
+    )
+    java_path = make_maven_project(data_folder_fixture / "java_project")
+    yield str(asp_net_path), str(java_path)

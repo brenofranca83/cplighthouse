@@ -179,6 +179,23 @@ def test_identify_stack_command_from_empty_repository(empty_folder, make_git_rep
     assert "No projects found" in result.stdout
 
 
+def test_smoke_identify_stack_command_2_different_projects(
+    simple_asp_net_and_java_projects_paths_str,
+):
+    # given
+    asp_net_path, java_path = simple_asp_net_and_java_projects_paths_str
+    command_line_arguments = [
+        "identify-stack",
+        asp_net_path,
+        java_path,
+    ]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "Finished!" in result.stdout
+
+
 def test_identify_stack_command_from_java_repository_into_empty_folder(
     empty_folder, make_git_repo
 ):
