@@ -19,6 +19,10 @@ class GitProgressHandler(RemoteProgress):
         super().__init__()
         self.progress = progress
         self.task_id = task_id
+        self.END_COUTING_STEP = self.COUNTING | self.END
+        self.END_COMPRESSING_STEP = self.COMPRESSING | self.END
+        self.END_RECEIVING_STEP = self.RECEIVING | self.END
+        self.END_RESOLVING_STEP = self.RESOLVING | self.END
 
     def percentage_progress(self, op_code, cur_count, max_count=None):
         step_percentage = (cur_count / max_count) * self.STEP_PERCENTAGE
