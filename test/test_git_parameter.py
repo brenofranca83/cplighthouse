@@ -3,12 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from cplighthouse.git_parameter import (
-    GitProgressHandler,
-    extract_repo_name_from_url,
-    git_clone,
-    make_progress,
-)
+from cplighthouse.git_parameter import git_clone
 
 
 @pytest.fixture
@@ -63,84 +58,63 @@ def test_local_clone_with_relative_clone_path(tmp_path: Path, make_git_repo):
     assert expected == result
 
 
-def test_percentage_of_progress_bar_firt_step():
+def test_percentage_of_progress_bar_firt_step(make_git_progress_handler):
     # Given
-    couting = 4
-    end = 2
-    end_couting_step = couting | end
     git_url = "https://gitlab.com/Pedro_afb/hello-world.git"
-    progress_git_url = make_progress()
     expected_percentage = 25
+    git_handler = make_git_progress_handler(git_url)
 
     # When
-    repo_name = extract_repo_name_from_url(git_url)
-    task_id = progress_git_url.add_task(f"[cyan]Cloning {repo_name}", total=100)
-    git_handler = GitProgressHandler(task_id, progress_git_url)
     percentage = git_handler.percentage_progress(
-        op_code=end_couting_step, cur_count=10, max_count=10
+        op_code=git_handler.END_COUTING_STEP, cur_count=10, max_count=10
     )
 
     # Then
     assert expected_percentage == percentage
 
 
-def test_percentage_of_progress_bar_second_step():
+def test_percentage_of_progress_bar_second_step(make_git_progress_handler):
     # Given
-    compressing = 8
-    end = 2
-    end_compressing_step = compressing | end
     git_url = "https://gitlab.com/Pedro_afb/hello-world.git"
-    progress_git_url = make_progress()
     expected_percentage = 50
+    git_handler = make_git_progress_handler(git_url)
 
     # When
-    repo_name = extract_repo_name_from_url(git_url)
-    task_id = progress_git_url.add_task(f"[cyan]Cloning {repo_name}", total=100)
-    git_handler = GitProgressHandler(task_id, progress_git_url)
+
     percentage = git_handler.percentage_progress(
-        op_code=end_compressing_step, cur_count=10, max_count=10
+        op_code=git_handler.END_COMPRESSING_STEP, cur_count=10, max_count=10
     )
 
     # Then
     assert expected_percentage == percentage
 
 
-def test_percentage_of_progress_bar_third_step():
+def test_percentage_of_progress_bar_third_step(make_git_progress_handler):
     # Given
-    receiving = 32
-    end = 2
-    end_receiving_step = receiving | end
     git_url = "https://gitlab.com/Pedro_afb/hello-world.git"
-    progress_git_url = make_progress()
     expected_percentage = 75
+    git_handler = make_git_progress_handler(git_url)
 
     # When
-    repo_name = extract_repo_name_from_url(git_url)
-    task_id = progress_git_url.add_task(f"[cyan]Cloning {repo_name}", total=100)
-    git_handler = GitProgressHandler(task_id, progress_git_url)
+
     percentage = git_handler.percentage_progress(
-        op_code=end_receiving_step, cur_count=10, max_count=10
+        op_code=git_handler.END_RECEIVING_STEP, cur_count=10, max_count=10
     )
 
     # Then
     assert expected_percentage == percentage
 
 
-def test_percentage_of_progress_bar_final_step():
+def test_percentage_of_progress_bar_final_step(make_git_progress_handler):
     # Given
-    resolving = 64
-    end = 2
-    end_resolving_step = resolving | end
     git_url = "https://gitlab.com/Pedro_afb/hello-world.git"
-    progress_git_url = make_progress()
     expected_percentage = 100
+    git_handler = make_git_progress_handler(git_url)
 
     # When
-    repo_name = extract_repo_name_from_url(git_url)
-    task_id = progress_git_url.add_task(f"[cyan]Cloning {repo_name}", total=100)
-    git_handler = GitProgressHandler(task_id, progress_git_url)
+
     percentage = git_handler.percentage_progress(
-        op_code=end_resolving_step, cur_count=10, max_count=10
+        op_code=git_handler.END_RESOLVING_STEP, cur_count=10, max_count=10
     )
 
     # Then

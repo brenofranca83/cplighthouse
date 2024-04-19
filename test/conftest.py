@@ -3,6 +3,12 @@ from pathlib import Path
 
 import pytest
 
+from cplighthouse.git_parameter import (
+    GitProgressHandler,
+    extract_repo_name_from_url,
+    make_progress,
+)
+
 from .angular_fixtures import (
     get_angular_identifier,
     make_2_angular_projects_with_26_src_files,
@@ -402,6 +408,18 @@ def make_git_repo(tmp_path: Path):
             return repo_str
 
     yield _make_git_repo
+
+
+@pytest.fixture
+def make_git_progress_handler():
+    def _make_git_progress_handler(git_url):
+        progress_git_url = make_progress()
+        repo_name = extract_repo_name_from_url(git_url)
+        task_id = progress_git_url.add_task(f"[cyan]Cloning {repo_name}", total=100)
+        git_handler = GitProgressHandler(task_id, progress_git_url)
+        return git_handler
+
+    return _make_git_progress_handler
 
 
 @pytest.fixture
