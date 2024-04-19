@@ -186,9 +186,9 @@ class ASTAnalyzer:
     Class to analyze the AST of Java source code.
     """
 
-    def __init__(self):
+    def __init__(self, ast_adapter: ASTAdapter):
         self.root_node = None
-        self.ast_adapter = JavaTreeSitterASTAdapter()
+        self.ast_adapter = ast_adapter
 
     def parse(self, source_code: str):
         self.root_node = self.ast_adapter.get_ast_root_node(source_code)
@@ -307,7 +307,10 @@ class SkipFailedTestsDetector(TCDetectorPlugin):
     Class to detect test cases that are skipped in Java source code.
     """
 
-    ast_analyzer = TestASTAnalyzer()
+    def __init__(self):
+        super().__init__()
+        java_ast = JavaTreeSitterASTAdapter()
+        self.ast_analyzer = TestASTAnalyzer(ast_adapter=java_ast)
 
     def detect_tcs(self, source_code: str):
         self.ast_analyzer.parse(source_code)
