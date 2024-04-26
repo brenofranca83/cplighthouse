@@ -21,7 +21,7 @@ def test_local_clone_with_absolute_clone_path(tmp_path: Path, make_git_repo):
     empty_repo = make_git_repo("hello-world")
     folder_path = tmp_path / "Documents"
     clone_path = str(folder_path)
-    expected = f"Repository cloned in: {clone_path}"
+    expected = clone_path
 
     # When
     result = git_clone(empty_repo, clone_path, tmp_path)
@@ -36,7 +36,7 @@ def test_local_clone_with_empty_clone_path(tmp_path: Path, make_git_repo):
     empty_repo = make_git_repo(repo_name)
     clone_path = ""
     clone_path_expected = str(tmp_path / repo_name)
-    expected = f"Repository cloned in: {clone_path_expected}"
+    expected = clone_path_expected
 
     # When
     result = git_clone(empty_repo, clone_path, tmp_path)
@@ -50,7 +50,7 @@ def test_local_clone_with_relative_clone_path(tmp_path: Path, make_git_repo):
     clone_path = "folder"
     empty_repo = make_git_repo("hello-world")
     clone_path_expected = str(tmp_path / clone_path)
-    expected = f"Repository cloned in: {clone_path_expected}"
+    expected = clone_path_expected
 
     # When
     result = git_clone(empty_repo, clone_path, tmp_path)

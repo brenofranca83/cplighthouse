@@ -1,5 +1,6 @@
 import json
 import re
+import shutil
 from pathlib import Path
 
 import pytest
@@ -216,21 +217,26 @@ def test_identify_stack_command_from_java_repository_into_empty_folder(
 def test_identify_stack_command_from_git_url(hello_world_repo_url):
     # Given
     command_line_arguments = ["identify-stack", hello_world_repo_url]
+    repo_name = "hello-world"
+    clone_path = str(Path(".") / repo_name)
 
     # When
     result = runner.invoke(app, command_line_arguments)
+    shutil.rmtree(clone_path)
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert "No projects found" in result.stdout
 
 
 def test_identify_stack_command_prompt(hello_world_repo_url):
     # Given
-    repo_name = "Hello-World"
+    repo_name = "hello-world"
     command_line_arguments = ["identify-stack", hello_world_repo_url]
     clone_path = str(Path(".") / repo_name)
 
     # When
     result = runner.invoke(app, command_line_arguments)
+    shutil.rmtree(clone_path)
+
     assert (
         f"{repo_name} will be cloned in folder {clone_path} and will be included in the analyis"
         in result.stdout
@@ -239,14 +245,14 @@ def test_identify_stack_command_prompt(hello_world_repo_url):
 
 def test_identify_stack_command_from_invalid_repo(empty_folder, invalid_repo):
     # given
-    expected_error_message = "No such file or directory"
+    expected_error_message = "Invalid git url or directory"
     command_line_arguments = [
         "identify-stack",
         invalid_repo,
     ]
     # when
     result = runner.invoke(app, command_line_arguments)
-    error_message = str(result.exception.args[1])
+    error_message = str(result.exception.args[0])
     # then
     assert result.exit_code != SUCCESS_EXIT_CODE
     assert expected_error_message in error_message
