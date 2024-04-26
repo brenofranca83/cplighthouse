@@ -9,6 +9,10 @@ class GitError(Exception):
     pass
 
 
+class InvalidUrlOrDirectory(Exception):
+    pass
+
+
 class GitProgressHandler(RemoteProgress):
     STEP_PERCENTAGE = 25
     STEP_COUNTING = 25  # 0-25%
@@ -99,6 +103,13 @@ def make_progress():
     return progress
 
 
+def make_git_handler(progress: Progress, git_url: str):
+    repo_name = extract_repo_name_from_url(git_url)
+    task_id = progress.add_task(f"[cyan]Cloning {repo_name}", total=100)
+    git_handler = GitProgressHandler(task_id, progress)
+    return git_handler
+
+
 def git_clone(repo_url: str, clone_path="", base_path="", progress_handler=None):
     base_path = Path(base_path)
     clone_path = sets_path(repo_url, base_path, clone_path)
@@ -116,4 +127,4 @@ def git_clone(repo_url: str, clone_path="", base_path="", progress_handler=None)
 
         raise e
 
-    return f"Repository cloned in: {clone_path}"
+    return clone_path

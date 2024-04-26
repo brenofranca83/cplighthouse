@@ -4,6 +4,7 @@ from typing import Annotated, ContextManager, List, Optional
 
 import typer
 from pathvalidate import ValidationError, validate_filepath
+from pydriller import Repository
 from rich.console import Console
 from rich.progress import Progress
 from rich.table import Table
@@ -11,7 +12,13 @@ from rich.table import Table
 from cplighthouse.__init__ import __version__
 from cplighthouse.core.abstract_layer import ProjectMetadata
 from cplighthouse.core.detector import detect_technical_challenges, identify_stacks
-from cplighthouse.core.managers import IdentifierPluginFactory, TCDetectorPluginFactory
+from cplighthouse.core.managers import DetectorPluginFactory, IdentifierPluginFactory
+from cplighthouse.git_parameter import (
+    InvalidUrlOrDirectory,
+    git_clone,
+    make_git_handler,
+    make_progress,
+)
 
 app = typer.Typer()
 
@@ -74,6 +81,15 @@ git_help = (
 json_help = "Write output to a JSON file"
 
 
+def is_git_url(git_url: str):
+    try:
+        git_url_repository = Repository(git_url)
+        for _ in git_url_repository.traverse_commits():
+            break
+    except Exception as e:
+        raise e
+
+
 @app.command()
 def identify_stack(
     verbose: Annotated[bool, typer.Option(help="Show verbose output")] = False,
@@ -88,7 +104,27 @@ def identify_stack(
     managers = [progress_obj]
     # TODO: identify if an item in this projects list is a remote git repo and clone it
     # TODO: project_folders should be a list of paths to all folders
-    project_folders = projects
+    project_folders = []
+    git_clone_projects = []
+    for project in projects:
+        if Path(project).is_dir():
+            project_folders.append(project)
+        else:
+            try:
+                is_git_url(project)
+                git_clone_projects.append(project)
+
+            except Exception as e:
+                raise InvalidUrlOrDirectory("Invalid git url or directory") from e
+    if git_clone_projects:
+        git_progress = make_progress()
+        with git_progress:
+            for git_project in git_clone_projects:
+                git_handler = make_git_handler(git_progress, git_project)
+                clone_path = git_clone(git_project, progress_handler=git_handler)
+                project_folders.append(clone_path)
+        console.print(f"Repository cloned in: {clone_path}")
+
     stacks = decorated_identify_stacks(
         managers,
         project_folders=project_folders,
