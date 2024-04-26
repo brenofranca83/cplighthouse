@@ -1,5 +1,6 @@
 import json
 import re
+from pathlib import Path
 
 import pytest
 from typer import BadParameter
@@ -210,6 +211,30 @@ def test_identify_stack_command_from_java_repository_into_empty_folder(
     # then
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert "Project Index java" in result.stdout
+
+
+def test_identify_stack_command_from_git_url(hello_world_repo_url):
+    # Given
+    command_line_arguments = ["identify-stack", hello_world_repo_url]
+
+    # When
+    result = runner.invoke(app, command_line_arguments)
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "No projects found" in result.stdout
+
+
+def test_identify_stack_command_prompt(hello_world_repo_url):
+    # Given
+    repo_name = "Hello-World"
+    command_line_arguments = ["identify-stack", hello_world_repo_url]
+    clone_path = str(Path(".") / repo_name)
+
+    # When
+    result = runner.invoke(app, command_line_arguments)
+    assert (
+        f"{repo_name} will be cloned in folder {clone_path} and will be included in the analyis"
+        in result.stdout
+    )
 
 
 def test_identify_stack_command_from_invalid_repo(empty_folder, invalid_repo):

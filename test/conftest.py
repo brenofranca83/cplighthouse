@@ -439,6 +439,12 @@ def invalid_repo(tmp_path: Path):
 
 
 @pytest.fixture
+def hello_world_repo_url():
+    git_url = "https://gitlab.com/Pedro_afb/hello-world.git"
+    return git_url
+
+
+@pytest.fixture
 def simple_asp_net_and_java_projects_paths_str(data_folder_fixture):
     asp_net_path = make_asp_net_project_with_3_cs_files_and_package_reference_csproj(
         data_folder_fixture / "asp_net_project"
