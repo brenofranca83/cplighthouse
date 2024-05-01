@@ -227,7 +227,7 @@ def test_identify_stack_command_from_git_url(hello_world_repo_url):
     assert "No projects found" in result.stdout
 
 
-def test_identify_stack_command_prompt(hello_world_repo_url):
+def test_identify_stack_command_prompt_input_1(hello_world_repo_url):
     # Given
     repo_name = "hello-world"
     command_line_arguments = ["identify-stack", hello_world_repo_url]

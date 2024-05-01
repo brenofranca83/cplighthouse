@@ -110,7 +110,7 @@ def identify_projects_type(projects: list):
     return project_folders, git_clone_projects
 
 
-def make_prompt(project_folders: list, git_clone_projects: list):
+def make_prompt_message(project_folders: list, git_clone_projects: list):
     message_list = []
     for git_project in git_clone_projects:
         clone_path = sets_path(git_project, Path("."), "")
@@ -143,7 +143,7 @@ def identify_stack(
     # TODO: project_folders should be a list of paths to all folders
     project_folders, git_clone_projects = identify_projects_type(projects)
     if git_clone_projects:
-        prompt_message = make_prompt(project_folders, git_clone_projects)
+        prompt_message = make_prompt_message(project_folders, git_clone_projects)
         user_input = 0
         while user_input not in (1, 2, 3):
             user_input = click.prompt(text=prompt_message, default=1, type=int)
