@@ -2,6 +2,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Annotated, ContextManager, List, Optional
 
+import click
 import typer
 from pathvalidate import ValidationError, validate_filepath
 from pydriller import Repository
@@ -15,9 +16,11 @@ from cplighthouse.core.detector import detect_technical_challenges, identify_sta
 from cplighthouse.core.managers import DetectorPluginFactory, IdentifierPluginFactory
 from cplighthouse.git_parameter import (
     InvalidUrlOrDirectory,
+    extract_repo_name_from_url,
     git_clone,
     make_git_handler,
     make_progress,
+    sets_path,
 )
 
 app = typer.Typer()
@@ -90,6 +93,40 @@ def is_git_url(git_url: str):
         raise e
 
 
+def identify_projects_type(projects: list):
+    project_folders = []
+    git_clone_projects = []
+    for project in projects:
+        if Path(project).is_dir():
+            project_folders.append(project)
+        else:
+            try:
+                is_git_url(project)
+                git_clone_projects.append(project)
+
+            except Exception as e:
+                raise InvalidUrlOrDirectory("Invalid git url or directory") from e
+
+    return project_folders, git_clone_projects
+
+
+def make_prompt(project_folders: list, git_clone_projects: list):
+    message_list = []
+    for git_project in git_clone_projects:
+        clone_path = sets_path(git_project, Path("."), "")
+        project_folders.append(clone_path)
+        repo_name = extract_repo_name_from_url(git_project)
+        message = f"{repo_name} will be cloned in {clone_path}"
+        message += " and will be included in the analyis\n"
+        message_list.append(message)
+
+    prompt_message = "You selected cplighthouse identify-stack analysis: "
+    prompt_message += f"{', '.join(message_list)} "
+    prompt_message += "[bold green]1. Confirm / 2. Edit/ 3. Cancel?"
+
+    return prompt_message
+
+
 @app.command()
 def identify_stack(
     verbose: Annotated[bool, typer.Option(help="Show verbose output")] = False,
@@ -104,26 +141,19 @@ def identify_stack(
     managers = [progress_obj]
     # TODO: identify if an item in this projects list is a remote git repo and clone it
     # TODO: project_folders should be a list of paths to all folders
-    project_folders = []
-    git_clone_projects = []
-    for project in projects:
-        if Path(project).is_dir():
-            project_folders.append(project)
-        else:
-            try:
-                is_git_url(project)
-                git_clone_projects.append(project)
-
-            except Exception as e:
-                raise InvalidUrlOrDirectory("Invalid git url or directory") from e
+    project_folders, git_clone_projects = identify_projects_type(projects)
     if git_clone_projects:
-        git_progress = make_progress()
-        with git_progress:
-            for git_project in git_clone_projects:
-                git_handler = make_git_handler(git_progress, git_project)
-                clone_path = git_clone(git_project, progress_handler=git_handler)
-                project_folders.append(clone_path)
-        console.print(f"Repository cloned in: {clone_path}")
+        prompt_message = make_prompt(project_folders, git_clone_projects)
+        user_input = 0
+        while user_input not in (1, 2, 3):
+            user_input = click.prompt(text=prompt_message, default=1, type=int)
+
+        if user_input == 1:
+            for git_url in git_clone_projects:
+                git_progress = make_progress()
+                with git_progress:
+                    git_handler = make_git_handler(git_progress, git_url)
+                    git_clone(git_url, progress_handler=git_handler)
 
     stacks = decorated_identify_stacks(
         managers,
