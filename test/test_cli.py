@@ -41,7 +41,7 @@ def test_smoke_identify_stack_command(
         asp_net_project_and_package_reference_path_str_fixture,
     ]
     # when
-    result = runner.invoke(app, command_line_arguments, input="1\n")
+    result = runner.invoke(app, command_line_arguments)
     # then
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert "Finished!" in result.stdout
@@ -53,7 +53,7 @@ def test_identify_stack_should_fail_without_folder_parameter(
     # given
     command_line_arguments = ["identify-stack"]
     # when
-    result = runner.invoke(app, command_line_arguments, input="1\n")
+    result = runner.invoke(app, command_line_arguments, input="\n1\n")
     # then
     assert result.exit_code != SUCCESS_EXIT_CODE
     assert "Error" in result.stdout
@@ -70,7 +70,7 @@ def test_smoke_identify_stack_command_with_verbose(
         asp_net_project_and_package_reference_path_str_fixture,
     ]
     # when
-    result = runner.invoke(app, command_line_arguments, input="1\n")
+    result = runner.invoke(app, command_line_arguments)
     # then
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert "Project Index aspnet" in result.stdout
@@ -88,7 +88,7 @@ def test_identify_stack_command_with_json_output(
         json_output_file_path_fixture,
     ]
     # when
-    result = runner.invoke(app, command_line_arguments, input="1\n")
+    result = runner.invoke(app, command_line_arguments)
     # then
     [project_results] = extract_tech_stack_results_from_json(
         "aspnet", json_output_file_path_fixture
@@ -161,7 +161,7 @@ def test_identify_stack_command_with_empty_folder(empty_folder):
     # given
     command_line_arguments = ["identify-stack", empty_folder]
     # when
-    result = runner.invoke(app, command_line_arguments, input="1\n")
+    result = runner.invoke(app, command_line_arguments)
     # then
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert "No projects found" in result.stdout
@@ -175,7 +175,7 @@ def test_identify_stack_command_from_empty_repository(empty_folder, make_git_rep
         empty_repo,
     ]
     # when
-    result = runner.invoke(app, command_line_arguments, input="1\n")
+    result = runner.invoke(app, command_line_arguments)
     # then
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert "No projects found" in result.stdout
@@ -192,7 +192,7 @@ def test_smoke_identify_stack_command_2_different_projects(
         java_path,
     ]
     # when
-    result = runner.invoke(app, command_line_arguments, input="1\n")
+    result = runner.invoke(app, command_line_arguments)
     # then
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert "Finished!" in result.stdout
@@ -208,7 +208,7 @@ def test_identify_stack_command_from_java_repository_into_empty_folder(
         java_repo,
     ]
     # when
-    result = runner.invoke(app, command_line_arguments, input="1\n")
+    result = runner.invoke(app, command_line_arguments)
     # then
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert "Project Index java" in result.stdout
