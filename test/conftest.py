@@ -410,7 +410,7 @@ def make_git_repo(tmp_path: Path):
 def make_git_progress_handler():
     def _make_git_progress_handler(progress_mock):
         task_id = "task_id"
-        git_handler = GitProgressHandler(task_id, progress_mock)
+        git_handler = GitProgressHandler(task_id, progress_mock.update)
         return git_handler
 
     return _make_git_progress_handler

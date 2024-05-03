@@ -18,10 +18,9 @@ from cplighthouse.git_parameter import (
     InvalidUrlOrDirectory,
     extract_repo_name_from_url,
     git_clone,
-    make_git_handler,
-    make_progress,
     sets_path,
 )
+from cplighthouse.rich import make_git_handler, make_progress
 
 app = typer.Typer()
 

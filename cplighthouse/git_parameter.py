@@ -2,14 +2,15 @@ from pathlib import Path
 
 from git import Repo
 from git.remote import RemoteProgress
-from rich.progress import BarColumn, Progress
+
+from cplighthouse.core.exceptions import CPLightHouseException
 
 
-class GitError(Exception):
+class GitError(CPLightHouseException):
     pass
 
 
-class InvalidUrlOrDirectory(Exception):
+class InvalidUrlOrDirectory(CPLightHouseException):
     pass
 
 
@@ -19,14 +20,10 @@ class GitProgressHandler(RemoteProgress):
     STEP_COMPRESSING = 50  # 25-50%
     STEP_RECEIVING = 75  # 50-75%
 
-    def __init__(self, task_id, progress):
+    def __init__(self, task_id, callback):
         super().__init__()
-        self.progress = progress
         self.task_id = task_id
-        self.END_COUTING_STEP = self.COUNTING | self.END
-        self.END_COMPRESSING_STEP = self.COMPRESSING | self.END
-        self.END_RECEIVING_STEP = self.RECEIVING | self.END
-        self.END_RESOLVING_STEP = self.RESOLVING | self.END
+        self.callback = callback
 
     def percentage_progress(self, op_code, cur_count, max_count=None):
         step_percentage = (cur_count / max_count) * self.STEP_PERCENTAGE
@@ -59,7 +56,7 @@ class GitProgressHandler(RemoteProgress):
     def update(self, op_code, cur_count, max_count=None, message=""):
         if max_count:
             percentage = self.percentage_progress(op_code, cur_count, max_count)
-            self.progress.update(self.task_id, completed=percentage)
+            self.callback(self.task_id, completed=percentage)
 
 
 def sets_path(repo_url, base_path, clone_path):
@@ -91,23 +88,6 @@ def extract_repo_name_from_url(repo_url):
     repo_folder_git = url_parts[-1]
     repo_name = repo_folder_git.split(".")[0]
     return repo_name
-
-
-def make_progress():
-    progress = Progress(
-        "[progress.description]{task.description}",
-        BarColumn(),
-        "[progress.percentage]{task.percentage:>3.0f}%",
-    )
-
-    return progress
-
-
-def make_git_handler(progress: Progress, git_url: str):
-    repo_name = extract_repo_name_from_url(git_url)
-    task_id = progress.add_task(f"[cyan]Cloning {repo_name}", total=100)
-    git_handler = GitProgressHandler(task_id, progress)
-    return git_handler
 
 
 def git_clone(repo_url: str, clone_path="", base_path="", progress_handler=None):
