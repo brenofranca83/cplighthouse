@@ -1,13 +1,10 @@
 from pathlib import Path
 
 from git import Repo
+from git.exc import GitError
 from git.remote import RemoteProgress
 
 from cplighthouse.core.exceptions import CPLightHouseException
-
-
-class GitError(CPLightHouseException):
-    pass
 
 
 class InvalidUrlOrDirectory(CPLightHouseException):
@@ -101,7 +98,7 @@ def git_clone(repo_url: str, clone_path="", base_path="", progress_handler=None)
             progress=progress_handler,
         )
 
-    except Exception as e:
+    except GitError as e:
         if progress_handler.error_lines:
             raise GitError("\n".join(progress_handler.error_lines)) from e
 
