@@ -92,13 +92,12 @@ def identify_projects_type(projects: list):
     for project in projects:
         if Path(project).is_dir():
             project_folders.append(project)
-        else:
-            try:
-                is_git_url(project)
-                git_clone_projects.append(project)
 
-            except Exception as e:
-                raise InvalidUrlOrDirectory("Invalid git url or directory") from e
+        elif is_git_url(project):
+            git_clone_projects.append(project)
+
+        else:
+            raise InvalidUrlOrDirectory("Invalid git url or directory")
 
     return project_folders, git_clone_projects
 
