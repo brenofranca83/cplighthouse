@@ -5,7 +5,6 @@ from typing import Annotated, ContextManager, List, Optional
 import click
 import typer
 from pathvalidate import ValidationError, validate_filepath
-from pydriller import Repository
 from rich.console import Console
 from rich.progress import Progress
 from rich.table import Table
@@ -84,12 +83,7 @@ json_help = "Write output to a JSON file"
 
 
 def is_git_url(git_url: str):
-    try:
-        git_url_repository = Repository(git_url)
-        for _ in git_url_repository.traverse_commits():
-            break
-    except Exception as e:
-        raise e
+    return git_url.startswith(("git@", "https://", "http://", "git://"))
 
 
 def identify_projects_type(projects: list):
