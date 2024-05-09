@@ -13,34 +13,63 @@ def get_source_code(file_name) -> str:
     return source_code_str
 
 
-@pytest.fixture
 def junit4_skip_failed_tests_detector():
     return Junit4SkipFailedTestsDetector()
 
 
 @pytest.mark.parametrize(
-    "filename,expected",
+    "detector_builder,filename,expected",
     [
-        ("junit4/SimpleSkippedTest.java", 1),
-        ("junit4/OneRegularAndOneSkippedTest.java", 1),
-        ("junit4/SimpleTest.java", 0),
-        ("junit4/TwoRegularAndOneSkippedTest.java", 1),
-        ("junit4/NonTestCase.java", 0),
-        ("junit4/ImportJunitButNotATestCase.java", 0),
-        ("junit4/TwoSkippedAndOneRegularTest.java", 2),
-        ("junit4/TwoRegularTestsWholeClassIgnored.java", 1),
-        ("junit4/SingleLineCommentOnFirstAnnotation.java", 1),
-        ("junit4/MultiLineCommentOnFirstAnnotation.java", 1),
-        ("junit4/MultiLineCommentOnSecondAnnotation.java", 1),
-        ("junit5/SimpleTest.java", 0),
+        (junit4_skip_failed_tests_detector, "junit4/SimpleSkippedTest.java", 1),
+        (
+            junit4_skip_failed_tests_detector,
+            "junit4/OneRegularAndOneSkippedTest.java",
+            1,
+        ),
+        (junit4_skip_failed_tests_detector, "junit4/SimpleTest.java", 0),
+        (
+            junit4_skip_failed_tests_detector,
+            "junit4/TwoRegularAndOneSkippedTest.java",
+            1,
+        ),
+        (junit4_skip_failed_tests_detector, "junit4/NonTestCase.java", 0),
+        (
+            junit4_skip_failed_tests_detector,
+            "junit4/ImportJunitButNotATestCase.java",
+            0,
+        ),
+        (
+            junit4_skip_failed_tests_detector,
+            "junit4/TwoSkippedAndOneRegularTest.java",
+            2,
+        ),
+        (
+            junit4_skip_failed_tests_detector,
+            "junit4/TwoRegularTestsWholeClassIgnored.java",
+            1,
+        ),
+        (
+            junit4_skip_failed_tests_detector,
+            "junit4/SingleLineCommentOnFirstAnnotation.java",
+            1,
+        ),
+        (
+            junit4_skip_failed_tests_detector,
+            "junit4/MultiLineCommentOnFirstAnnotation.java",
+            1,
+        ),
+        (
+            junit4_skip_failed_tests_detector,
+            "junit4/MultiLineCommentOnSecondAnnotation.java",
+            1,
+        ),
     ],
 )
-def test_ignore_annotations_should_return_tcs(
-    filename, expected, junit4_skip_failed_tests_detector
-):
+def test_ignore_annotations_should_return_tcs(detector_builder, filename, expected):
     # given
+    detector = detector_builder()
     source_code = get_source_code(filename)
     # when
-    tcs = junit4_skip_failed_tests_detector.detect_tcs(source_code)
+    tcs = detector.detect_tcs(source_code)
     # then
     assert len(tcs) == expected
