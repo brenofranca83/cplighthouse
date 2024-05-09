@@ -359,11 +359,11 @@ class ASTAnalyzer:
         return current_nodes
 
     def has_annotation(self, method: NodeAdapter, *annotation_names: str) -> bool:
-        node_type = self.ast_config.annotation_cascading_types[0]
-        for identifier in self.bfs_nodes_by_cascading_types(method, node_type):
-            for annotation_name in annotation_names:
-                if identifier.text() == annotation_name:
-                    return True
+        for node_type in self.ast_config.annotation_cascading_types:
+            for identifier in self.bfs_nodes_by_cascading_types(method, node_type):
+                for annotation_name in annotation_names:
+                    if identifier.text() == annotation_name:
+                        return True
         return False
 
     def has_import(self, node: NodeAdapter, *import_strs: str) -> bool:
