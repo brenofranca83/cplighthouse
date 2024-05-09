@@ -4,6 +4,7 @@ import pytest
 
 from cplighthouse.plugins.tc_detection.testing.skip_failed_tests.java import (
     Junit4SkipFailedTestsDetector,
+    Junit5SkipFailedTestsDetector,
 )
 
 
@@ -15,6 +16,10 @@ def get_source_code(file_name) -> str:
 
 def junit4_skip_failed_tests_detector():
     return Junit4SkipFailedTestsDetector()
+
+
+def junit5_skip_failed_tests_detector():
+    return Junit5SkipFailedTestsDetector()
 
 
 @pytest.mark.parametrize(
@@ -61,6 +66,12 @@ def junit4_skip_failed_tests_detector():
         (
             junit4_skip_failed_tests_detector,
             "junit4/MultiLineCommentOnSecondAnnotation.java",
+            1,
+        ),
+        (junit5_skip_failed_tests_detector, "junit5/SimpleTest.java", 0),
+        (
+            junit5_skip_failed_tests_detector,
+            "junit5/OneRegularAndOneSkippedTest.java",
             1,
         ),
     ],

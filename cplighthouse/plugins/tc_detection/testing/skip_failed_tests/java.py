@@ -501,3 +501,29 @@ class Junit4SkipFailedTestsDetector(SkipFailedTestsDetector):
             ast_adapter=java_ast, ast_config=junit4_java_ast_config
         )
         return ast_analyzer
+
+
+class Junit5SkipFailedTestsDetector(SkipFailedTestsDetector):
+    """
+    Class to detect test cases that are skipped in Junit5 Java source code.
+    """
+
+    @property
+    def skip_indicators(self):
+        return "Ignore", "Disabled"
+
+    def build_ast_analyzer(self) -> TestASTAnalyzer:
+        java_ast = JavaTreeSitterASTAdapter()
+        junit4_java_ast_config = TestASTConfiguration.factory(
+            java_ast_config,
+            test_annotation_types=(NodeType("Test"),),
+            test_import_types=(
+                NodeType("org.junit"),
+                NodeType("junit.framework"),
+                NodeType("org.junit.jupiter"),
+            ),
+        )
+        ast_analyzer = TestASTAnalyzer(
+            ast_adapter=java_ast, ast_config=junit4_java_ast_config
+        )
+        return ast_analyzer
