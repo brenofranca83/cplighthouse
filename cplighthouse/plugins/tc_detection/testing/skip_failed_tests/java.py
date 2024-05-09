@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from copy import copy
 from dataclasses import dataclass
 from typing import Generator, Iterable, List, Tuple, Union
 
@@ -275,6 +276,46 @@ java_ast_config = ASTConfiguration(
 )
 
 
+@dataclass
+class TestASTConfiguration(ASTConfiguration):
+    """
+    Class to configure the Test AST analyzer for specific nodes on test source codes.
+    Attributes:
+        test_annotation_types (Tuple[NodeType, ...]): specific types to find tests
+        test_import_types (Tuple[NodeType, ...]): specific types to find imports
+    Examples:
+        >>> from pprint import pprint
+        >>> test_annotation = (NodeType("Test"),)
+        >>> test_imports = (NodeType("org.junit"), NodeType("junit.framework"))
+        >>> test_config = TestASTConfiguration.factory(
+        ...     java_ast_config, test_annotation, test_imports
+        ... )
+        >>> pprint(test_config, depth=1)
+        TestASTConfiguration(annotation_cascading_types=(...,),
+                             import_cascading_types=(...,),
+                             method_or_function_types=(...,),
+                             class_types=(...,),
+                             test_annotation_types=(...,),
+                             test_import_types=(...))
+        >>> pprint(test_config.test_annotation_types[0])
+        NodeType(name='Test')
+        >>> pprint(test_config.test_import_types)
+        (NodeType(name='org.junit'), NodeType(name='junit.framework'))
+    """
+
+    test_annotation_types: Tuple[NodeType, ...]
+    test_import_types: Tuple[NodeType, ...]
+
+    @classmethod
+    def factory(
+        cls, ast_config: ASTConfiguration, test_annotation_types, test_import_types
+    ):
+        ast_configuration = copy(ast_config.__dict__)
+        ast_configuration["test_annotation_types"] = test_annotation_types
+        ast_configuration["test_import_types"] = test_import_types
+        return cls(**ast_configuration)
+
+
 class ASTAnalyzer:
     """
     Class to analyze the AST of Java source code.
@@ -388,8 +429,11 @@ class TestASTAnalyzer(ASTAnalyzer):
                     yield method
 
     def get_classes_in_test_files(self) -> Generator[NodeAdapter, None, None]:
+        test_imports = [
+            import_type.name for import_type in self.ast_config.test_import_types
+        ]
         for class_declaration_type in self.ast_config.class_types:
-            if self.has_import(self.root_node, "org.junit", "junit.framework"):
+            if self.has_import(self.root_node, *test_imports):
                 class_declarations = self.dfs_nodes_by_type(
                     self.root_node, class_declaration_type
                 )
@@ -405,8 +449,13 @@ class SkipFailedTestsDetector(TCDetectorPlugin):
     def __init__(self):
         super().__init__()
         java_ast = JavaTreeSitterASTAdapter()
+        junit4_java_ast_config = TestASTConfiguration.factory(
+            java_ast_config,
+            test_annotation_types=(NodeType("Test"),),
+            test_import_types=(NodeType("org.junit"), NodeType("junit.framework")),
+        )
         self.ast_analyzer = TestASTAnalyzer(
-            ast_adapter=java_ast, ast_config=java_ast_config
+            ast_adapter=java_ast, ast_config=junit4_java_ast_config
         )
 
     def detect_tcs(self, source_code: str):
