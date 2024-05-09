@@ -388,13 +388,13 @@ class TestASTAnalyzer(ASTAnalyzer):
                     yield method
 
     def get_classes_in_test_files(self) -> Generator[NodeAdapter, None, None]:
-        class_declaration_type = NodeType("class_declaration")
-        if self.has_import(self.root_node, "org.junit", "junit.framework"):
-            class_declarations = self.dfs_nodes_by_type(
-                self.root_node, class_declaration_type
-            )
-            for class_declaration in class_declarations:
-                yield class_declaration
+        for class_declaration_type in self.ast_config.class_types:
+            if self.has_import(self.root_node, "org.junit", "junit.framework"):
+                class_declarations = self.dfs_nodes_by_type(
+                    self.root_node, class_declaration_type
+                )
+                for class_declaration in class_declarations:
+                    yield class_declaration
 
 
 class SkipFailedTestsDetector(TCDetectorPlugin):
