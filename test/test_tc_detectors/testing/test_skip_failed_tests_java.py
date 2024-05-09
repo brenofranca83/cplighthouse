@@ -74,6 +74,11 @@ def junit5_skip_failed_tests_detector():
             "junit5/OneRegularAndOneSkippedTest.java",
             1,
         ),
+        (
+            junit5_skip_failed_tests_detector,
+            "junit5/OneRegularAndOneSkippedTestWithMessage.java",
+            1,
+        ),
     ],
 )
 def test_ignore_annotations_should_return_tcs(detector_builder, filename, expected):

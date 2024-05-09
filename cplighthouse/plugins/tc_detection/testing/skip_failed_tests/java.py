@@ -267,6 +267,7 @@ class ASTConfiguration:
 java_ast_config = ASTConfiguration(
     annotation_cascading_types=(
         CascadingNodeType("modifiers", "marker_annotation", "identifier"),
+        CascadingNodeType("modifiers", "annotation", "identifier"),
     ),
     import_cascading_types=(
         CascadingNodeType("import_declaration", "scoped_identifier"),
@@ -291,7 +292,7 @@ class TestASTConfiguration(ASTConfiguration):
         ...     java_ast_config, test_annotation, test_imports
         ... )
         >>> pprint(test_config, depth=1)
-        TestASTConfiguration(annotation_cascading_types=(...,),
+        TestASTConfiguration(annotation_cascading_types=(...),
                              import_cascading_types=(...,),
                              method_or_function_types=(...,),
                              class_types=(...,),
