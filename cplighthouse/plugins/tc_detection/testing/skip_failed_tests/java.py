@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Generator, Iterable, List, Union
+from typing import Generator, Iterable, List, Tuple, Union
 
 from tree_sitter_languages import get_parser
 
@@ -181,14 +181,109 @@ class JavaTreeSitterASTAdapter(TreeSitterASTAdapter):
         return JAVA_PARSER
 
 
+@dataclass
+class ASTConfiguration:
+    """
+    Class to configure the AST analyzer.
+
+    This class is a base class for the configuration of the AST analyzer. It is used to group
+    the configuration options of the AST analyzer. The configuration options are specific to
+    each AST analyzer and are used to customize the behavior of the analyzer. The attributes
+    of this class are used to control how the AST analyzer will navigate the AST of the source.
+
+    annotation_cascading_types (for example) will be used to find annotations in the AST
+    (annotations can be referred to by other names like decorators, are constructs used by many
+    programming languages and frameworks to provide metadata or metabehavior to classes,
+    objects, methods, functions, etc.). The annotation_cascading_types attribute is a lineage
+    of types that the AST analyzer will follow to find annotations of interest. For example,
+    using tree-sitter to parse a Java code, the lineage to find annotations in a method could be
+    'method_declaration' -> 'modifiers' -> 'marker_annotation' -> 'identifier'. The AST analyzer
+    should follow this lineage to find the annotations in the AST.
+
+    Attributes:
+        annotation_cascading_types (Tuple[CascadingNodeType, ...]): lineages to find annotations
+        import_cascading_types (Tuple[CascadingNodeType, ...]): lineages of types to find import
+        method_or_function_types (Tuple[NodeType, ...]): specific types to find routines
+        class_types (Tuple[NodeType, ...]): specific types to find a class
+
+    Examples:
+        >>> from pprint import pprint
+        >>> markers = CascadingNodeType("modifiers", "marker_annotation", "identifier")
+        >>> markers_tuple = (markers,)
+        >>> import_type = (CascadingNodeType("import_declaration", "scoped_identifier"),)
+        >>> method_type = (NodeType("method_declaration"),)
+        >>> class_type = (NodeType("class_declaration"),)
+        >>> config1 = ASTConfiguration(
+        ...     annotation_cascading_types=markers_tuple,
+        ...     import_cascading_types=import_type,
+        ...     method_or_function_types=method_type,
+        ...     class_types=class_type,
+        ... )
+        >>> pprint(config1, depth=1)
+        ASTConfiguration(annotation_cascading_types=(...,),
+                         import_cascading_types=(...,),
+                         method_or_function_types=(...,),
+                         class_types=(...,))
+        >>> pprint(config1.annotation_cascading_types)
+        (CascadingNodeType(node_types=(NodeType(name='modifiers'),
+                                       NodeType(name='marker_annotation'),
+                                       NodeType(name='identifier'))),)
+        >>> pprint(config1.annotation_cascading_types[0])
+        CascadingNodeType(node_types=(NodeType(name='modifiers'),
+                                      NodeType(name='marker_annotation'),
+                                      NodeType(name='identifier')))
+        >>> annotations = CascadingNodeType("modifiers", "annotation", "identifier")
+        >>> annotations_tuple = (markers, annotations) # different annotations lineages
+        >>> config2 = ASTConfiguration(
+        ...     annotation_cascading_types=annotations_tuple,
+        ...     import_cascading_types=import_type,
+        ...     method_or_function_types=method_type,
+        ...     class_types=class_type,
+        ... )
+        >>> pprint(config2.annotation_cascading_types)
+        (CascadingNodeType(node_types=(NodeType(name='modifiers'),
+                                       NodeType(name='marker_annotation'),
+                                       NodeType(name='identifier'))),
+         CascadingNodeType(node_types=(NodeType(name='modifiers'),
+                                       NodeType(name='annotation'),
+                                       NodeType(name='identifier'))))
+        >>> pprint(config2.annotation_cascading_types[0])
+        CascadingNodeType(node_types=(NodeType(name='modifiers'),
+                                      NodeType(name='marker_annotation'),
+                                      NodeType(name='identifier')))
+        >>> pprint(config2.annotation_cascading_types[1])
+        CascadingNodeType(node_types=(NodeType(name='modifiers'),
+                                      NodeType(name='annotation'),
+                                      NodeType(name='identifier')))
+    """
+
+    annotation_cascading_types: Tuple[CascadingNodeType, ...]
+    import_cascading_types: Tuple[CascadingNodeType, ...]
+    method_or_function_types: Tuple[NodeType, ...]
+    class_types: Tuple[NodeType, ...]
+
+
+java_ast_config = ASTConfiguration(
+    annotation_cascading_types=(
+        CascadingNodeType("modifiers", "marker_annotation", "identifier"),
+    ),
+    import_cascading_types=(
+        CascadingNodeType("import_declaration", "scoped_identifier"),
+    ),
+    method_or_function_types=(NodeType("method_declaration"),),
+    class_types=(NodeType("class_declaration"),),
+)
+
+
 class ASTAnalyzer:
     """
     Class to analyze the AST of Java source code.
     """
 
-    def __init__(self, ast_adapter: ASTAdapter):
+    def __init__(self, ast_adapter: ASTAdapter, ast_config: ASTConfiguration):
         self.root_node = None
         self.ast_adapter = ast_adapter
+        self.ast_config = ast_config
 
     def parse(self, source_code: str):
         self.root_node = self.ast_adapter.get_ast_root_node(source_code)
@@ -264,7 +359,7 @@ class ASTAnalyzer:
         return current_nodes
 
     def has_annotation(self, method: NodeAdapter, *annotation_names: str) -> bool:
-        node_type = CascadingNodeType("modifiers", "marker_annotation", "identifier")
+        node_type = self.ast_config.annotation_cascading_types[0]
         for identifier in self.bfs_nodes_by_cascading_types(method, node_type):
             for annotation_name in annotation_names:
                 if identifier.text() == annotation_name:
@@ -310,7 +405,9 @@ class SkipFailedTestsDetector(TCDetectorPlugin):
     def __init__(self):
         super().__init__()
         java_ast = JavaTreeSitterASTAdapter()
-        self.ast_analyzer = TestASTAnalyzer(ast_adapter=java_ast)
+        self.ast_analyzer = TestASTAnalyzer(
+            ast_adapter=java_ast, ast_config=java_ast_config
+        )
 
     def detect_tcs(self, source_code: str):
         self.ast_analyzer.parse(source_code)
