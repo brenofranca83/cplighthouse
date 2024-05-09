@@ -367,11 +367,11 @@ class ASTAnalyzer:
         return False
 
     def has_import(self, node: NodeAdapter, *import_strs: str) -> bool:
-        node_type = CascadingNodeType("import_declaration", "scoped_identifier")
-        for identifier in self.bfs_nodes_by_cascading_types(node, node_type):
-            for import_str in import_strs:
-                if import_str in identifier.text():
-                    return True
+        for node_type in self.ast_config.import_cascading_types:
+            for identifier in self.bfs_nodes_by_cascading_types(node, node_type):
+                for import_str in import_strs:
+                    if import_str in identifier.text():
+                        return True
         return False
 
 
