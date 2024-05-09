@@ -449,6 +449,8 @@ class SkipFailedTestsDetector(TCDetectorPlugin):
     Class to detect test cases that are skipped in Java source code.
     """
 
+    skip_indicators: Tuple[str, ...] = ("Ignore",)
+
     def __init__(self):
         super().__init__()
         java_ast = JavaTreeSitterASTAdapter()
@@ -465,10 +467,12 @@ class SkipFailedTestsDetector(TCDetectorPlugin):
         self.ast_analyzer.parse(source_code)
         tcs = []
         for test_class in self.ast_analyzer.get_classes_in_test_files():
-            if self.ast_analyzer.has_annotation(test_class, "Ignore"):
+            if self.ast_analyzer.has_annotation(test_class, *self.skip_indicators):
                 tcs.append(test_class)
             else:
                 for test_case in self.ast_analyzer.get_test_cases(test_class):
-                    if self.ast_analyzer.has_annotation(test_case, "Ignore"):
+                    if self.ast_analyzer.has_annotation(
+                        test_case, *self.skip_indicators
+                    ):
                         tcs.append(test_case)
         return tcs
