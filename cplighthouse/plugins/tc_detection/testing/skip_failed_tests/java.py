@@ -449,19 +449,22 @@ class SkipFailedTestsDetector(TCDetectorPlugin):
     Class to detect test cases that are skipped in Java source code.
     """
 
-    skip_indicators: Tuple[str, ...] = ("Ignore",)
-
     def __init__(self):
         super().__init__()
-        java_ast = JavaTreeSitterASTAdapter()
-        junit4_java_ast_config = TestASTConfiguration.factory(
-            java_ast_config,
-            test_annotation_types=(NodeType("Test"),),
-            test_import_types=(NodeType("org.junit"), NodeType("junit.framework")),
-        )
-        self.ast_analyzer = TestASTAnalyzer(
-            ast_adapter=java_ast, ast_config=junit4_java_ast_config
-        )
+        self.ast_analyzer = self.build_ast_analyzer()
+
+    @property
+    @abstractmethod
+    def skip_indicators(self) -> Tuple[str, ...]:
+        """
+        Return the annotations that indicate that a test case should be skipped.
+        """
+
+    @abstractmethod
+    def build_ast_analyzer(self):
+        """
+        Build the AST analyzer for the test cases.
+        """
 
     def detect_tcs(self, source_code: str):
         self.ast_analyzer.parse(source_code)
@@ -476,3 +479,25 @@ class SkipFailedTestsDetector(TCDetectorPlugin):
                     ):
                         tcs.append(test_case)
         return tcs
+
+
+class Junit4SkipFailedTestsDetector(SkipFailedTestsDetector):
+    """
+    Class to detect test cases that are skipped in Junit4 Java source code.
+    """
+
+    @property
+    def skip_indicators(self):
+        return ("Ignore",)
+
+    def build_ast_analyzer(self) -> TestASTAnalyzer:
+        java_ast = JavaTreeSitterASTAdapter()
+        junit4_java_ast_config = TestASTConfiguration.factory(
+            java_ast_config,
+            test_annotation_types=(NodeType("Test"),),
+            test_import_types=(NodeType("org.junit"), NodeType("junit.framework")),
+        )
+        ast_analyzer = TestASTAnalyzer(
+            ast_adapter=java_ast, ast_config=junit4_java_ast_config
+        )
+        return ast_analyzer

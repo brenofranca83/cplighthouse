@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from cplighthouse.plugins.tc_detection.testing.skip_failed_tests.java import (
-    SkipFailedTestsDetector,
+    Junit4SkipFailedTestsDetector,
 )
 
 
@@ -14,8 +14,8 @@ def get_source_code(file_name) -> str:
 
 
 @pytest.fixture
-def java_skip_failed_tests_detector():
-    return SkipFailedTestsDetector()
+def junit4_skip_failed_tests_detector():
+    return Junit4SkipFailedTestsDetector()
 
 
 @pytest.mark.parametrize(
@@ -36,11 +36,11 @@ def java_skip_failed_tests_detector():
     ],
 )
 def test_ignore_annotations_should_return_tcs(
-    filename, expected, java_skip_failed_tests_detector
+    filename, expected, junit4_skip_failed_tests_detector
 ):
     # given
     source_code = get_source_code(filename)
     # when
-    tcs = java_skip_failed_tests_detector.detect_tcs(source_code)
+    tcs = junit4_skip_failed_tests_detector.detect_tcs(source_code)
     # then
     assert len(tcs) == expected
