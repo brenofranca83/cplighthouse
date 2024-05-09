@@ -422,10 +422,13 @@ class TestASTAnalyzer(ASTAnalyzer):
     """
 
     def get_test_cases(self, node: NodeAdapter) -> Generator[NodeAdapter, None, None]:
+        test_annotation_names = [
+            annotation.name for annotation in self.ast_config.test_annotation_types
+        ]
         for method_declaration_type in self.ast_config.method_or_function_types:
             method_declarations = self.dfs_nodes_by_type(node, method_declaration_type)
             for method in method_declarations:
-                if self.has_annotation(method, "Test"):
+                if self.has_annotation(method, *test_annotation_names):
                     yield method
 
     def get_classes_in_test_files(self) -> Generator[NodeAdapter, None, None]:
