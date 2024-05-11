@@ -2,11 +2,11 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Annotated, ContextManager, List, Optional
 
-import click
 import typer
 from pathvalidate import ValidationError, validate_filepath
 from rich.console import Console
 from rich.progress import Progress
+from rich.prompt import IntPrompt
 from rich.table import Table
 
 from cplighthouse.__init__ import __version__
@@ -109,10 +109,10 @@ def make_prompt_message(project_folders: list, git_clone_projects: list):
         project_folders.append(clone_path)
         repo_name = extract_repo_name_from_url(git_project)
         message = f"{repo_name} will be cloned in {clone_path}"
-        message += " and will be included in the analyis\n"
+        message += " and will be included in the analysis\n"
         message_list.append(message)
 
-    prompt_message = "You selected cplighthouse identify-stack analysis: "
+    prompt_message = "You selected cplighthouse identify-stack analysis:\n"
     prompt_message += f"{', '.join(message_list)} "
     prompt_message += "[bold green]1. Confirm / 2. Edit/ 3. Cancel?"
 
@@ -136,10 +136,9 @@ def identify_stack(
     project_folders, git_clone_projects = identify_projects_type(projects)
     if git_clone_projects:
         prompt_message = make_prompt_message(project_folders, git_clone_projects)
-        user_input = 0
-        while user_input not in (1, 2, 3):
-            user_input = click.prompt(text=prompt_message, default=1, type=int)
-
+        user_input = IntPrompt.ask(
+            prompt_message, choices=["1", "2", "3"], default=1, show_choices=False
+        )
         if user_input == 1:
             for git_url in git_clone_projects:
                 git_progress = make_progress()
