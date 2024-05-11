@@ -214,7 +214,7 @@ def test_identify_stack_command_from_java_repository_into_empty_folder(
     assert "Project Index java" in result.stdout
 
 
-def test_identify_stack_command_from_git_url(hello_world_repo_url):
+def test_identify_stack_command_with_git_url_argument(hello_world_repo_url):
     # Given
     command_line_arguments = ["identify-stack", hello_world_repo_url]
     repo_name = "hello-world"
@@ -222,6 +222,19 @@ def test_identify_stack_command_from_git_url(hello_world_repo_url):
 
     # When
     result = runner.invoke(app, command_line_arguments, input="1\n")
+    shutil.rmtree(clone_path)
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "No projects found" in result.stdout
+
+
+def test_force_parameter_to_identify_stack_command_prompt(hello_world_repo_url):
+    # Given
+    command_line_arguments = ["identify-stack", "--force", hello_world_repo_url]
+    repo_name = "hello-world"
+    clone_path = str(Path(".") / repo_name)
+
+    # When
+    result = runner.invoke(app, command_line_arguments)
     shutil.rmtree(clone_path)
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert "No projects found" in result.stdout
