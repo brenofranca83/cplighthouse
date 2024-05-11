@@ -125,6 +125,12 @@ def identify_stack(
     json_output: Annotated[str, typer.Option(help=json_help)] = "data.json",
     html_report: html_report_option = None,
     projects: Annotated[List[str], typer.Argument(help=projects_help)] = ...,
+    force: Annotated[
+        bool,
+        typer.Option(
+            help="If true, prompt about the git clone projects will be accepted directly"
+        ),
+    ] = False,
 ):
     """
     Identify all tech stacks in a folder and extract their metadata
@@ -136,9 +142,12 @@ def identify_stack(
     project_folders, git_clone_projects = identify_projects_type(projects)
     if git_clone_projects:
         prompt_message = make_prompt_message(project_folders, git_clone_projects)
-        user_input = IntPrompt.ask(
-            prompt_message, choices=["1", "2", "3"], default=1, show_choices=False
-        )
+        if force:
+            user_input = 1
+        else:
+            user_input = IntPrompt.ask(
+                prompt_message, choices=["1", "2", "3"], default=1, show_choices=False
+            )
         if user_input == 1:
             for git_url in git_clone_projects:
                 git_progress = make_progress()
