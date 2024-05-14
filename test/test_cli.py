@@ -233,7 +233,7 @@ def test_identify_stack_command_prompt_input_1(hello_world_repo_url):
     command_line_arguments = ["identify-stack", hello_world_repo_url]
     clone_path = (Path(".") / repo_name).resolve()
     clone_path_str = str(clone_path)
-    expected_message = f"{repo_name} will be cloned in {clone_path_str}"
+    expected_message = f"{repo_name} will be cloned in \n{clone_path_str}"
 
     # When
     result = runner.invoke(app, command_line_arguments, input="1\n")
