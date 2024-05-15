@@ -214,32 +214,33 @@ def test_identify_stack_command_from_java_repository_into_empty_folder(
     assert "Project Index java" in result.stdout
 
 
-def test_identify_stack_command_with_git_url_argument(hello_world_repo_url):
+def test_identify_stack_command_with_git_url_argument(repo_url):
     # Given
-    command_line_arguments = ["identify-stack", hello_world_repo_url]
-    repo_name = "hello-world"
-    clone_path = str(Path(".") / repo_name)
+    command_line_arguments = ["identify-stack", repo_url]
+    clone_path = Path("./test_fixture_data_folder")
 
     # When
     result = runner.invoke(app, command_line_arguments, input="1\n")
     shutil.rmtree(clone_path)
+
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert "No projects found" in result.stdout
 
 
-def test_identify_stack_command_prompt_input_1(hello_world_repo_url):
+def test_identify_stack_command_prompt_input_1(repo_url):
     # Given
-    repo_name = "hello-world"
-    command_line_arguments = ["identify-stack", hello_world_repo_url]
+    repo_name = "test_fixture_data_folder"
+    command_line_arguments = ["identify-stack", repo_url]
     clone_path = (Path(".") / repo_name).resolve()
     clone_path_str = str(clone_path)
-    expected_message = f"{repo_name} will be cloned in \n{clone_path_str}"
+    expected_message = f"{repo_name} will be cloned in {clone_path_str}"
 
     # When
     result = runner.invoke(app, command_line_arguments, input="1\n")
     shutil.rmtree(clone_path)
 
-    assert expected_message in result.stdout
+    message_result = result.stdout.replace("\n", "")
+    assert expected_message in message_result
 
 
 def test_identify_stack_command_from_invalid_repo(empty_folder, invalid_repo):

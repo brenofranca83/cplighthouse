@@ -1,3 +1,6 @@
+import signal
+import socket
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -407,6 +410,28 @@ def make_git_repo(tmp_path: Path):
 
 
 @pytest.fixture
+def repo_url():
+    command = ["git", "init"]
+    subprocess.Popen(command)
+
+    command = [
+        "git",
+        "daemon",
+        "--verbose",
+        "--export-all",
+        "--base-path=.",
+        "--reuseaddr",
+    ]
+    process = subprocess.Popen(command)
+
+    hostname = socket.gethostname()
+    ip_address = socket.gethostbyname(hostname)
+    repo_address = f"git://{ip_address}/test_fixture_data_folder"
+    yield repo_address
+    process.send_signal(signal.SIGINT)
+
+
+@pytest.fixture
 def make_git_progress_handler():
     def _make_git_progress_handler(progress_mock):
         task_id = "task_id"
@@ -436,12 +461,6 @@ def invalid_repo(tmp_path: Path):
     non_existent_folder_path = tmp_path / "invalid_repo"
     non_existent_folder_str = str(non_existent_folder_path)
     yield non_existent_folder_str
-
-
-@pytest.fixture
-def hello_world_repo_url():
-    git_url = "https://gitlab.com/Pedro_afb/hello-world.git"
-    return git_url
 
 
 @pytest.fixture
