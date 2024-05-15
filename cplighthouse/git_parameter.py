@@ -99,7 +99,7 @@ def git_clone(repo_url: str, clone_path="", base_path="", progress_handler=None)
         )
 
     except GitError as e:
-        if progress_handler.error_lines:
+        if progress_handler is not None and progress_handler.error_lines:
             raise GitError("\n".join(progress_handler.error_lines)) from e
 
         raise e
