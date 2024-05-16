@@ -227,6 +227,59 @@ def test_identify_stack_command_with_git_url_argument(repo_url):
     assert "No projects found" in result.stdout
 
 
+def test_identify_stack_command_with_force_parameter(repo_url):
+    # Given
+    command_line_arguments = ["identify-stack", "--force", repo_url]
+    clone_path = Path("./test_fixture_data_folder")
+
+    # When
+    result = runner.invoke(app, command_line_arguments)
+    shutil.rmtree(clone_path)
+
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "No projects found" in result.stdout
+
+
+def test_identify_stack_command_with_2_urls(repo_url, repo_url2):
+    # Given
+    command_line_arguments = ["identify-stack", repo_url, repo_url2]
+    clone_path = Path("./test_fixture_data_folder").resolve()
+    clone_path2 = Path("./test_fixture_data_folder2").resolve()
+    expected_message = f"test_fixture_data_folder will be cloned in {str(clone_path)}"
+    expected_message2 = (
+        f"test_fixture_data_folder2 will be cloned in {str(clone_path2)}"
+    )
+
+    # When
+    result = runner.invoke(app, command_line_arguments, input="1\n")
+    shutil.rmtree(clone_path)
+    shutil.rmtree(clone_path2)
+
+    message_result = result.stdout.replace("\n", "")
+    assert expected_message in message_result
+    assert expected_message2 in message_result
+    assert result.exit_code == SUCCESS_EXIT_CODE
+
+
+def test_identify_stack_command_with_url_and_folder(repo_url, make_git_repo):
+    # Give
+    java_repo = make_git_repo("java_repo")
+    command_line_arguments = ["identify-stack", "--force", repo_url, java_repo]
+    clone_path = Path("./test_fixture_data_folder").resolve()
+    expected_message = f"test_fixture_data_folder will be cloned in {str(clone_path)}"
+    expected_message2 = f"{java_repo} will be included in the analysis"
+
+    # When
+    result = runner.invoke(app, command_line_arguments)
+    shutil.rmtree(clone_path)
+
+    # Then
+    result_message = result.stdout.replace("\n", "")
+    assert expected_message in result_message
+    assert expected_message2 in result_message
+    assert result.exit_code == SUCCESS_EXIT_CODE
+
+
 def test_identify_stack_command_prompt_input_1(repo_url):
     # Given
     repo_name = "test_fixture_data_folder"
