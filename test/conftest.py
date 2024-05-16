@@ -413,7 +413,6 @@ def make_git_repo(tmp_path: Path):
 def repo_url():
     command = ["git", "init"]
     subprocess.Popen(command)
-
     command = [
         "git",
         "daemon",
@@ -427,6 +426,27 @@ def repo_url():
     hostname = socket.gethostname()
     ip_address = socket.gethostbyname(hostname)
     repo_address = f"git://{ip_address}/test_fixture_data_folder"
+    yield repo_address
+    process.send_signal(signal.SIGINT)
+
+
+@pytest.fixture
+def repo_url2():
+    command = ["git", "init"]
+    subprocess.Popen(command)
+    command = [
+        "git",
+        "daemon",
+        "--verbose",
+        "--export-all",
+        "--base-path=.",
+        "--reuseaddr",
+    ]
+    process = subprocess.Popen(command)
+
+    hostname = socket.gethostname()
+    ip_address = socket.gethostbyname(hostname)
+    repo_address = f"git://{ip_address}/test_fixture_data_folder2"
     yield repo_address
     process.send_signal(signal.SIGINT)
 
