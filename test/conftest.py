@@ -2,6 +2,7 @@ import signal
 import socket
 import subprocess
 import zipfile
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -383,19 +384,21 @@ def junit_dependency_fixture():
     yield dependency
 
 
+def _make_git_repo(base_path: Path, repo_name: str):
+    extract_path = base_path / "repository"
+    extract_path.mkdir()
+    zip_path = Path(f"test/{repo_name}.zip")
+    with zipfile.ZipFile(zip_path, "r") as zip_ref:
+        zip_ref.extractall(extract_path)
+    repo_path = extract_path / repo_name
+    repo_str = str(repo_path)
+    return repo_str
+
+
 @pytest.fixture
 def make_git_repo(tmp_path: Path):
-    def _make_git_repo(repo_name: str):
-        extract_path = tmp_path / "repository"
-        extract_path.mkdir()
-        zip_path = Path(f"test/{repo_name}.zip")
-        with zipfile.ZipFile(zip_path, "r") as zip_ref:
-            zip_ref.extractall(extract_path)
-        repo_path = extract_path / repo_name
-        repo_str = str(repo_path)
-        return repo_str
-
-    yield _make_git_repo
+    git_repo_function = partial(_make_git_repo, tmp_path)
+    yield git_repo_function
 
 
 @pytest.fixture
