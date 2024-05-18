@@ -86,6 +86,33 @@ def is_git_url(git_url: str):
     return git_url.startswith(("git@", "https://", "http://", "git://"))
 
 
+def remote_repositories_treatment(
+    git_clone_projects: list, project_folders: list, force: bool, prompt_message: str
+):
+    if force:
+        user_input = 1
+        console.print(prompt_message)
+    else:
+        user_input = IntPrompt.ask(
+            prompt_message, choices=["1", "2", "3"], default=1, show_choices=False
+        )
+    if user_input == 1:
+        for git_url in git_clone_projects:
+            git_progress = make_progress()
+            with git_progress:
+                git_handler = make_git_handler(git_progress, git_url)
+                clone_path = git_clone(git_url, progress_handler=git_handler)
+                project_folders.append(clone_path)
+
+    elif user_input == 2:
+        pass
+
+    elif user_input == 3:
+        pass
+
+    return project_folders
+
+
 def identify_projects_type(projects: list):
     project_folders = []
     git_clone_projects = []
@@ -106,14 +133,17 @@ def make_prompt_message(project_folders: list, git_clone_projects: list):
     message_list = []
     for git_project in git_clone_projects:
         clone_path = sets_path(git_project, Path("."), "")
-        project_folders.append(clone_path)
         repo_name = extract_repo_name_from_url(git_project)
         message = f"{repo_name} will be cloned in {clone_path}"
         message += " and will be included in the analysis\n"
         message_list.append(message)
 
+    for project in project_folders:
+        message = f"{project} will be included in the analysis\n"
+        message_list.append(message)
+
     prompt_message = "You selected cplighthouse identify-stack analysis:\n"
-    prompt_message += f"{', '.join(message_list)} "
+    prompt_message += f"{''.join(message_list)} "
     prompt_message += "[bold green]1. Confirm / 2. Edit/ 3. Cancel?"
 
     return prompt_message
@@ -140,20 +170,14 @@ def identify_stack(
     # TODO: identify if an item in this projects list is a remote git repo and clone it
     # TODO: project_folders should be a list of paths to all folders
     project_folders, git_clone_projects = identify_projects_type(projects)
+    prompt_message = make_prompt_message(project_folders, git_clone_projects)
     if git_clone_projects:
-        prompt_message = make_prompt_message(project_folders, git_clone_projects)
-        if force:
-            user_input = 1
-        else:
-            user_input = IntPrompt.ask(
-                prompt_message, choices=["1", "2", "3"], default=1, show_choices=False
-            )
-        if user_input == 1:
-            for git_url in git_clone_projects:
-                git_progress = make_progress()
-                with git_progress:
-                    git_handler = make_git_handler(git_progress, git_url)
-                    git_clone(git_url, progress_handler=git_handler)
+        project_folders = remote_repositories_treatment(
+            git_clone_projects, project_folders, force, prompt_message
+        )
+
+    else:
+        console.print(prompt_message)
 
     stacks = decorated_identify_stacks(
         managers,
