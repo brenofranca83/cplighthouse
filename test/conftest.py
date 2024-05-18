@@ -420,6 +420,7 @@ def repo_url():
     repo_address = f"git://{ip_address}/test_fixture_data_folder"
     yield repo_address
     process.send_signal(signal.SIGINT)
+    process.wait()
 
 
 @pytest.fixture
@@ -441,6 +442,7 @@ def repo_url2():
     repo_address = f"git://{ip_address}/test_fixture_data_folder2"
     yield repo_address
     process.send_signal(signal.SIGINT)
+    process.wait()
 
 
 @pytest.fixture
