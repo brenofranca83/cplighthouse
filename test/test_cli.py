@@ -274,7 +274,7 @@ def test_identify_stack_command_with_url_and_folder(repo_url, make_git_repo):
     shutil.rmtree(clone_path)
 
     # Then
-    result_message = result.stdout.replace("\n", "")
+    result_message = remove_color_codes(result.stdout.replace("\n", ""))
     assert expected_message in result_message
     assert expected_message2 in result_message
     assert result.exit_code == SUCCESS_EXIT_CODE
