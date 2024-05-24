@@ -13,6 +13,7 @@ from cplighthouse.core.plugins.stack_identifiers import (
     IdentifierPlugin,
     SimpleIdentificationProcessPlugin,
 )
+from cplighthouse.core.plugins.tc_detectors import TCDetectorPlugin
 
 default_dict_of_dicts = partial(defaultdict, dict)
 
@@ -174,3 +175,14 @@ class IdentifierPluginFactory:
                 yield result
 
         return generator_wrapper
+
+
+class DetectorPluginFactory:
+    def __init__(self):
+        self.plugin_manager = PluginManager(TCDetectorPlugin)
+        self.plugin_manager.discover_plugins()
+        self.plugin_manager.load_plugins()
+
+    def yield_plugins(self):
+        for plugin in self.plugin_manager.plugins:
+            yield plugin
