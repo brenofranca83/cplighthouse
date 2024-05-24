@@ -470,6 +470,7 @@ class SkipFailedTestsDetector(TCDetectorPlugin):
     def detect_tcs(self, source_code: str):
         self.ast_analyzer.parse(source_code)
         tcs = []
+        # TODO implement tech stacks where test cases are not within classes
         for test_class in self.ast_analyzer.get_classes_in_test_files():
             if self.ast_analyzer.has_annotation(test_class, *self.skip_indicators):
                 tcs.append(test_class)
