@@ -282,3 +282,16 @@ def test_html_parameter_should_be_none(
     # then
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert "Writing Html Report to" not in result.stdout
+
+
+def test_smoke_detect_tcs_command_empty_project_should_return_no_tcs(empty_folder: str):
+    # given
+    command_line_arguments = [
+        "detect-tcs",
+        empty_folder,
+    ]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "Finished!" in result.stdout
