@@ -1,6 +1,6 @@
 from collections import defaultdict
 from pathlib import Path
-from typing import ContextManager, List, Optional
+from typing import Annotated, ContextManager, List, Optional
 
 import typer
 from pathvalidate import ValidationError, validate_filepath
@@ -10,7 +10,7 @@ from rich.table import Table
 
 from cplighthouse.__init__ import __version__
 from cplighthouse.core.abstract_layer import ProjectMetadata
-from cplighthouse.core.detector import identify_stacks
+from cplighthouse.core.detector import detect_technical_challenges, identify_stacks
 from cplighthouse.core.managers import DetectorPluginFactory, IdentifierPluginFactory
 
 from .git import git_clone
@@ -144,6 +144,38 @@ def get_available_plugins_table():
     table.add_column("Name", style="magenta")
     table.add_column("Description", style="green")
     return table
+
+
+detect_tcs_projects_help = (
+    "Projects to scan for technical challenges, must be folder paths"
+)
+
+
+def decorated_detect_tcs(managers, **kwargs):
+    options = defaultdict(dict)
+    options.update(kwargs)
+    stacks_list = detect_technical_challenges(managers, options)
+    return stacks_list
+
+
+@app.command()
+def detect_tcs(
+    projects: Annotated[List[str], typer.Argument(help=detect_tcs_projects_help)] = ...,
+):
+    """
+    Detect all TCs for all projects in every supported stack
+    """
+    progress_obj = Progress(console=console, auto_refresh=True)
+    managers = [progress_obj]
+
+    stacks = []
+    for folder in projects:
+        stacks.extend(decorated_identify_stacks(managers, folder=folder))
+
+    tcs = decorated_detect_tcs(managers, projects=stacks)
+    console.print("\n[bold green] Finished!")
+    console.print(tcs)
+    return tcs
 
 
 if __name__ == "__main__":
