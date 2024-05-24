@@ -11,7 +11,7 @@ from rich.table import Table
 from cplighthouse.__init__ import __version__
 from cplighthouse.core.abstract_layer import ProjectMetadata
 from cplighthouse.core.detector import identify_stacks
-from cplighthouse.core.managers import IdentifierPluginFactory
+from cplighthouse.core.managers import DetectorPluginFactory, IdentifierPluginFactory
 
 from .git import git_clone
 
@@ -111,14 +111,19 @@ def plugins():
     List all available plugins
     """
     empty_options = defaultdict(dict)
-    plugin_factory = IdentifierPluginFactory(empty_options)
+    identifier_plugin_factory = IdentifierPluginFactory(empty_options)
+    detector_plugin_factory = DetectorPluginFactory()
 
     table = get_available_plugins_table()
 
-    for identifier_process_plugin in plugin_factory.middleware_manager.plugins:
+    for (
+        identifier_process_plugin
+    ) in identifier_plugin_factory.middleware_manager.plugins:
         add_plugin_to_table("IdentifierProcessPlugin", identifier_process_plugin, table)
-    for identifier_plugin in plugin_factory.plugin_manager.plugins:
+    for identifier_plugin in identifier_plugin_factory.plugin_manager.plugins:
         add_plugin_to_table("IdentifierPlugin", identifier_plugin, table)
+    for detector_plugin in detector_plugin_factory.plugin_manager.plugins:
+        add_plugin_to_table("TCDetectorPlugin", detector_plugin, table)
 
     console.print(table)
     return table
