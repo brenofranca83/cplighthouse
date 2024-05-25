@@ -1,3 +1,4 @@
+import shutil
 import signal
 import socket
 import subprocess
@@ -386,7 +387,7 @@ def junit_dependency_fixture():
 
 def _make_git_repo(base_path: Path, repo_name: str):
     extract_path = base_path / "repository"
-    extract_path.mkdir()
+    # extract_path.mkdir()
     zip_path = Path(f"test/{repo_name}.zip")
     with zipfile.ZipFile(zip_path, "r") as zip_ref:
         zip_ref.extractall(extract_path)
@@ -402,31 +403,21 @@ def make_git_repo(tmp_path: Path):
 
 
 @pytest.fixture
-def repo_url():
-    command = ["git", "init"]
-    subprocess.Popen(command)
-    command = [
-        "git",
-        "daemon",
-        "--verbose",
-        "--export-all",
-        "--base-path=.",
-        "--reuseaddr",
-    ]
-    process = subprocess.Popen(command)
-
-    hostname = socket.gethostname()
-    ip_address = socket.gethostbyname(hostname)
-    repo_address = f"git://{ip_address}/test_fixture_data_folder"
-    yield repo_address
-    process.send_signal(signal.SIGINT)
-    process.wait()
+def make_git_repo_with_base_path(repo_url: Path):
+    git_repo_function = partial(_make_git_repo, repo_url)
+    yield git_repo_function
 
 
 @pytest.fixture
-def repo_url2():
-    command = ["git", "init"]
-    subprocess.Popen(command)
+def make_git_url_with_ip_address():
+    hostname = socket.gethostname()
+    ip_address = socket.gethostbyname(hostname)
+    repo_address = f"git://{ip_address}/"
+    return repo_address
+
+
+@pytest.fixture(scope="module")
+def repo_url():
     command = [
         "git",
         "daemon",
@@ -436,11 +427,8 @@ def repo_url2():
         "--reuseaddr",
     ]
     process = subprocess.Popen(command)
-
-    hostname = socket.gethostname()
-    ip_address = socket.gethostbyname(hostname)
-    repo_address = f"git://{ip_address}/test_fixture_data_folder2"
-    yield repo_address
+    yield Path("./test_git_local_repo")
+    shutil.rmtree(Path("./test_git_local_repo"))
     process.send_signal(signal.SIGINT)
     process.wait()
 

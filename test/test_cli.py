@@ -214,10 +214,14 @@ def test_identify_stack_command_from_java_repository_into_empty_folder(
     assert "Project Index java" in result.stdout
 
 
-def test_identify_stack_command_with_git_url_argument(repo_url):
+def test_identify_stack_command_with_git_url_argument(
+    make_git_repo_with_base_path, make_git_url_with_ip_address
+):
     # Given
-    command_line_arguments = ["identify-stack", repo_url]
-    clone_path = Path("./test_fixture_data_folder")
+    repo_path = make_git_repo_with_base_path("local_repo")
+    url = make_git_url_with_ip_address + repo_path
+    command_line_arguments = ["identify-stack", url]
+    clone_path = Path("./local_repo")
 
     # When
     result = runner.invoke(app, command_line_arguments, input="1\n")
@@ -227,10 +231,14 @@ def test_identify_stack_command_with_git_url_argument(repo_url):
     assert "No projects found" in result.stdout
 
 
-def test_identify_stack_command_with_force_parameter(repo_url):
+def test_identify_stack_command_with_force_parameter(
+    make_git_repo_with_base_path, make_git_url_with_ip_address
+):
     # Given
-    command_line_arguments = ["identify-stack", "--force", repo_url]
-    clone_path = Path("./test_fixture_data_folder")
+    repo_path = make_git_repo_with_base_path("local_repo")
+    url = make_git_url_with_ip_address + repo_path
+    command_line_arguments = ["identify-stack", "--force", url]
+    clone_path = Path("./local_repo")
 
     # When
     result = runner.invoke(app, command_line_arguments)
@@ -240,15 +248,21 @@ def test_identify_stack_command_with_force_parameter(repo_url):
     assert "No projects found" in result.stdout
 
 
-def test_identify_stack_command_with_2_urls(repo_url, repo_url2):
+def test_identify_stack_command_with_2_urls(
+    make_git_repo_with_base_path, make_git_url_with_ip_address
+):
     # Given
-    command_line_arguments = ["identify-stack", repo_url, repo_url2]
-    clone_path = Path("./test_fixture_data_folder").resolve()
-    clone_path2 = Path("./test_fixture_data_folder2").resolve()
-    expected_message = f"test_fixture_data_folder will be cloned in {str(clone_path)}"
-    expected_message2 = (
-        f"test_fixture_data_folder2 will be cloned in {str(clone_path2)}"
-    )
+    local_repo_path = make_git_repo_with_base_path("local_repo")
+    local_repo_url = make_git_url_with_ip_address + local_repo_path
+
+    java_repo_path = make_git_repo_with_base_path("java_repo")
+    java_repo_url = make_git_url_with_ip_address + java_repo_path
+
+    command_line_arguments = ["identify-stack", local_repo_url, java_repo_url]
+    clone_path = Path("./local_repo").resolve()
+    clone_path2 = Path("./java_repo").resolve()
+    expected_message = f"local_repo will be cloned in {str(clone_path)}"
+    expected_message2 = f"java_repo will be cloned in {str(clone_path2)}"
 
     # When
     result = runner.invoke(app, command_line_arguments, input="1\n")
@@ -261,12 +275,18 @@ def test_identify_stack_command_with_2_urls(repo_url, repo_url2):
     assert result.exit_code == SUCCESS_EXIT_CODE
 
 
-def test_identify_stack_command_with_url_and_folder(repo_url, make_git_repo):
+def test_identify_stack_command_with_url_and_folder(
+    make_git_repo_with_base_path, make_git_url_with_ip_address, make_git_repo
+):
     # Give
+    local_repo_path = make_git_repo_with_base_path("local_repo")
+    local_repo_url = make_git_url_with_ip_address + local_repo_path
+
     java_repo = make_git_repo("java_repo")
-    command_line_arguments = ["identify-stack", "--force", repo_url, java_repo]
-    clone_path = Path("./test_fixture_data_folder").resolve()
-    expected_message = f"test_fixture_data_folder will be cloned in {str(clone_path)}"
+
+    command_line_arguments = ["identify-stack", "--force", local_repo_url, java_repo]
+    clone_path = Path("./local_repo").resolve()
+    expected_message = f"local_repo will be cloned in {str(clone_path)}"
     expected_message2 = f"{java_repo} will be included in the analysis"
 
     # When
@@ -280,10 +300,15 @@ def test_identify_stack_command_with_url_and_folder(repo_url, make_git_repo):
     assert result.exit_code == SUCCESS_EXIT_CODE
 
 
-def test_identify_stack_command_prompt_input_1(repo_url):
+def test_identify_stack_command_prompt_input_1(
+    make_git_repo_with_base_path, make_git_url_with_ip_address
+):
     # Given
-    repo_name = "test_fixture_data_folder"
-    command_line_arguments = ["identify-stack", repo_url]
+    local_repo_path = make_git_repo_with_base_path("local_repo")
+    local_repo_url = make_git_url_with_ip_address + local_repo_path
+
+    repo_name = "local_repo"
+    command_line_arguments = ["identify-stack", local_repo_url]
     clone_path = (Path(".") / repo_name).resolve()
     clone_path_str = str(clone_path)
     expected_message = f"{repo_name} will be cloned in {clone_path_str}"
