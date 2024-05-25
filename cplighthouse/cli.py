@@ -1,7 +1,8 @@
 from collections import defaultdict
 from pathlib import Path
-from typing import Annotated, ContextManager, List, Optional
+from typing import Annotated, ContextManager, List
 
+import questionary
 import typer
 from pathvalidate import ValidationError, validate_filepath
 from rich.console import Console
@@ -86,9 +87,55 @@ def is_git_url(git_url: str):
     return git_url.startswith(("git@", "https://", "http://", "git://"))
 
 
+def edit_clone_paths(git_clone_projects: list, project_folders: list):
+    checkbox_message = []
+    clone_paths = []
+    for git_project in git_clone_projects:
+        clone_path = sets_path(git_project, Path("."), "")
+        clone_paths.append(clone_path)
+        message = f"{git_project} will be cloned in {clone_path}"
+        checkbox_message.append(message)
+
+    paths_to_change = questionary.checkbox(
+        "Want you to change some path?", choices=checkbox_message
+    ).ask()
+    for path in paths_to_change:
+        index = checkbox_message.index(path)
+        clone_paths.pop(index)
+        new_path = questionary.path(f"path to be changed:{path}").ask()
+        clone_paths.append(new_path)
+
+    message = make_prompt_message(project_folders, git_clone_projects, clone_paths)
+    console.print("paths after your changes:")
+    console.print(message)
+    return clone_paths
+
+
+def multiple_git_clones(
+    project_folders: list, git_clone_projects: list, clone_paths: list
+):
+    for git_url in git_clone_projects:
+        index = git_clone_projects.index(git_url)
+        git_progress = make_progress()
+        with git_progress:
+            git_handler = make_git_handler(git_progress, git_url)
+            if clone_paths:
+                clone_path = clone_paths[index]
+            else:
+                clone_path = None
+            clone_path = git_clone(
+                git_url, progress_handler=git_handler, clone_path=clone_path
+            )
+            project_folders.append(clone_path)
+
+    return project_folders
+
+
 def remote_repositories_treatment(
     git_clone_projects: list, project_folders: list, force: bool, prompt_message: str
 ):
+    clone_paths = []
+
     if force:
         user_input = 1
         console.print(prompt_message)
@@ -96,19 +143,18 @@ def remote_repositories_treatment(
         user_input = IntPrompt.ask(
             prompt_message, choices=["1", "2", "3"], default=1, show_choices=False
         )
+
+    if user_input == 2:
+        clone_paths = edit_clone_paths(git_clone_projects, project_folders)
+        user_input = 1
+
+    if user_input == 3:
+        pass
+
     if user_input == 1:
-        for git_url in git_clone_projects:
-            git_progress = make_progress()
-            with git_progress:
-                git_handler = make_git_handler(git_progress, git_url)
-                clone_path = git_clone(git_url, progress_handler=git_handler)
-                project_folders.append(clone_path)
-
-    elif user_input == 2:
-        pass
-
-    elif user_input == 3:
-        pass
+        project_folders = multiple_git_clones(
+            project_folders, git_clone_projects, clone_paths
+        )
 
     return project_folders
 
@@ -129,10 +175,16 @@ def identify_projects_type(projects: list):
     return project_folders, git_clone_projects
 
 
-def make_prompt_message(project_folders: list, git_clone_projects: list):
+def make_prompt_message(
+    project_folders: list, git_clone_projects: list, clone_paths: list = None
+):
     message_list = []
     for git_project in git_clone_projects:
-        clone_path = sets_path(git_project, Path("."), "")
+        index = git_clone_projects.index(git_project)
+        if clone_paths:
+            clone_path = clone_paths[index]
+        else:
+            clone_path = sets_path(git_project, Path("."), "")
         repo_name = extract_repo_name_from_url(git_project)
         message = f"{repo_name} will be cloned in {clone_path}"
         message += " and will be included in the analysis\n"
