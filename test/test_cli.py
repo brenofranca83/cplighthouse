@@ -11,6 +11,25 @@ from cplighthouse.__init__ import __version__
 from cplighthouse.cli import app, html_report_path_verification
 from cplighthouse.jinja.jinja import creating_report
 
+
+class KeyInputs:
+    DOWN = "\x1b[B"
+    UP = "\x1b[A"
+    LEFT = "\x1b[D"
+    RIGHT = "\x1b[C"
+    ENTER = "\r"
+    ESCAPE = "\x1b"
+    CONTROLC = "\x03"
+    CONTROLN = "\x0e"
+    CONTROLP = "\x10"
+    BACK = "\x7f"
+    SPACE = " "
+    TAB = "\x09"
+    ONE = "1"
+    TWO = "2"
+    THREE = "3"
+
+
 runner = CliRunner()
 SUCCESS_EXIT_CODE = 0
 
@@ -315,6 +334,30 @@ def test_identify_stack_command_prompt_input_1(
 
     # When
     result = runner.invoke(app, command_line_arguments, input="1\n")
+    shutil.rmtree(clone_path)
+
+    message_result = result.stdout.replace("\n", "")
+    assert expected_message in message_result
+
+
+def test_identify_stack_command_prompt_input_2(
+    make_git_repo_with_base_path, make_git_url_with_ip_address, mock_input
+):
+    # Given
+    local_repo_path = make_git_repo_with_base_path("local_repo")
+    local_repo_url = make_git_url_with_ip_address + local_repo_path
+    repo_name = "local_repo"
+
+    command_line_arguments = ["identify-stack", local_repo_url]
+    clone_path = (Path("../projetos/teste") / repo_name).resolve()
+    clone_path_str = str(clone_path)
+    expected_message = f"{repo_name} will be cloned in {clone_path_str}"
+
+    input = KeyInputs.SPACE + KeyInputs.ENTER + str(clone_path) + KeyInputs.ENTER
+    mock_input.send_text(input)
+
+    # When
+    result = runner.invoke(app, command_line_arguments, input="2\n")
     shutil.rmtree(clone_path)
 
     message_result = result.stdout.replace("\n", "")
