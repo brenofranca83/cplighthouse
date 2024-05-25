@@ -360,7 +360,7 @@ def test_identify_stack_command_prompt_input_2(
     result = runner.invoke(app, command_line_arguments, input="2\n")
     shutil.rmtree(clone_path)
 
-    message_result = result.stdout.replace("\n", "")
+    message_result = remove_color_codes(result.stdout.replace("\n", ""))
     assert expected_message in message_result
 
 
