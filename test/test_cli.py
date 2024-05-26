@@ -364,6 +364,20 @@ def test_identify_stack_command_prompt_input_2(
     assert expected_message in message_result
 
 
+def test_identify_stack_command_prompt_input_3(
+    make_git_repo_with_base_path, make_git_url_with_ip_address
+):
+    # Given
+    local_repo_path = make_git_repo_with_base_path("local_repo")
+    local_repo_url = make_git_url_with_ip_address + local_repo_path
+    command_line_arguments = ["identify-stack", local_repo_url]
+
+    # When
+    result = runner.invoke(app, command_line_arguments, input="3\n")
+    assert result.exit_code != SUCCESS_EXIT_CODE
+    assert "Canceled" in result.stdout
+
+
 def test_identify_stack_command_from_invalid_repo(empty_folder, invalid_repo):
     # given
     expected_error_message = "Invalid git url or directory"
