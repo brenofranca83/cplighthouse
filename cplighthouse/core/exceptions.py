@@ -4,3 +4,7 @@ class CPLightHouseException(Exception):
 
 class StackNotFoundException(CPLightHouseException):
     pass
+
+
+class OperationCanceled(CPLightHouseException):
+    pass

@@ -13,6 +13,7 @@ from rich.table import Table
 from cplighthouse.__init__ import __version__
 from cplighthouse.core.abstract_layer import ProjectMetadata
 from cplighthouse.core.detector import detect_technical_challenges, identify_stacks
+from cplighthouse.core.exceptions import OperationCanceled
 from cplighthouse.core.managers import DetectorPluginFactory, IdentifierPluginFactory
 from cplighthouse.git_parameter import (
     InvalidUrlOrDirectory,
@@ -149,7 +150,7 @@ def remote_repositories_treatment(
         user_input = 1
 
     if user_input == 3:
-        pass
+        raise KeyboardInterrupt
 
     if user_input == 1:
         project_folders = multiple_git_clones(
@@ -224,9 +225,13 @@ def identify_stack(
     project_folders, git_clone_projects = identify_projects_type(projects)
     prompt_message = make_prompt_message(project_folders, git_clone_projects)
     if git_clone_projects:
-        project_folders = remote_repositories_treatment(
-            git_clone_projects, project_folders, force, prompt_message
-        )
+        try:
+            project_folders = remote_repositories_treatment(
+                git_clone_projects, project_folders, force, prompt_message
+            )
+        except KeyboardInterrupt as exc:
+            console.print("Canceled")
+            raise OperationCanceled() from exc
 
     else:
         console.print(prompt_message)
