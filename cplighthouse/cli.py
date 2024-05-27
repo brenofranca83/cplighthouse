@@ -101,9 +101,8 @@ def edit_clone_paths(git_clone_projects: list, project_folders: list):
     ).ask()
     for path in paths_to_change:
         index = checkbox_message.index(path)
-        clone_paths.pop(index)
         new_path = questionary.path(f"path to be changed:{path}").ask()
-        clone_paths.append(new_path)
+        clone_paths[index] = new_path
 
     message = make_prompt_message(project_folders, git_clone_projects, clone_paths)
     console.print("paths after your changes:")
