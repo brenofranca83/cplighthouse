@@ -1,10 +1,9 @@
 import os
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
 
-from cplighthouse.git_parameter import GitProgressHandler, git_clone
+from cplighthouse.git import GitProgressHandler, git_clone
 
 
 @pytest.fixture
@@ -59,14 +58,16 @@ def test_local_clone_with_relative_clone_path(tmp_path: Path, make_git_repo):
     assert expected == result
 
 
-def percentage_of_progress_bar(git_handler, mock, step_code, expected_percentage):
+def percentage_of_progress_bar(
+    git_handler: GitProgressHandler, step_code, expected_percentage
+):
     # Given
     cur_count = 100
     max_count = 100
 
     # When
     git_handler.update(step_code, cur_count, max_count)
-    percentage = mock.update.call_args[1]["completed"]
+    percentage = git_handler.progress_dict[git_handler.task_id]
 
     # Then
     assert percentage == expected_percentage
@@ -90,9 +91,8 @@ def percentage_of_progress_bar(git_handler, mock, step_code, expected_percentage
         (GitProgressHandler.RESOLVING | GitProgressHandler.END, 100),
     ],
 )
-@patch("rich.progress.Progress")
 def test_percentage_of_progress_bar_parametrized(
-    mock, make_git_progress_handler, step_code, expected_percentage
+    make_git_progress_handler, step_code, expected_percentage
 ):
-    git_handler = make_git_progress_handler(mock)
-    percentage_of_progress_bar(git_handler, mock, step_code, expected_percentage)
+    git_handler = make_git_progress_handler
+    percentage_of_progress_bar(git_handler, step_code, expected_percentage)

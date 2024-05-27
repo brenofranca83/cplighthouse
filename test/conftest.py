@@ -11,7 +11,7 @@ from prompt_toolkit.application import create_app_session
 from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 
-from cplighthouse.git_parameter import GitProgressHandler
+from cplighthouse.git import GitProgressHandler
 
 from .angular_fixtures import (
     get_angular_identifier,
@@ -438,12 +438,10 @@ def repo_url():
 
 @pytest.fixture
 def make_git_progress_handler():
-    def _make_git_progress_handler(progress_mock):
-        task_id = "task_id"
-        git_handler = GitProgressHandler(task_id, progress_mock.update)
-        return git_handler
-
-    return _make_git_progress_handler
+    task_id = "task_id"
+    progress_dict = dict()
+    git_handler = GitProgressHandler(task_id, progress_dict)
+    return git_handler
 
 
 @pytest.fixture
