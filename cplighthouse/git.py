@@ -29,8 +29,7 @@ class GitCloneChildProcess:
         self.manager = multiprocessing.Manager()
         self.progress_dict = self.manager.dict()
         self.futures = []
-        self.num_cores = multiprocessing.cpu_count()
-        self.executor = ProcessPoolExecutor(max_workers=2 * self.num_cores)
+        self.executor = ProcessPoolExecutor(max_workers=2 * multiprocessing.cpu_count())
 
     def git_clone_child_process(self):
         for git_url in self.git_clone_projects:
