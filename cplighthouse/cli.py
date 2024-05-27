@@ -15,13 +15,12 @@ from cplighthouse.core.abstract_layer import ProjectMetadata
 from cplighthouse.core.detector import detect_technical_challenges, identify_stacks
 from cplighthouse.core.exceptions import OperationCanceled
 from cplighthouse.core.managers import DetectorPluginFactory, IdentifierPluginFactory
-from cplighthouse.git_parameter import (
+from cplighthouse.git import (
     InvalidUrlOrDirectory,
     extract_repo_name_from_url,
-    git_clone,
+    multiple_git_clones,
     sets_path,
 )
-from cplighthouse.rich import make_git_handler, make_progress
 
 app = typer.Typer()
 
@@ -112,26 +111,6 @@ def edit_clone_paths(git_clone_projects: list, project_folders: list):
     return clone_paths
 
 
-def multiple_git_clones(
-    project_folders: list, git_clone_projects: list, clone_paths: list
-):
-    for git_url in git_clone_projects:
-        index = git_clone_projects.index(git_url)
-        git_progress = make_progress()
-        with git_progress:
-            git_handler = make_git_handler(git_progress, git_url)
-            if clone_paths:
-                clone_path = clone_paths[index]
-            else:
-                clone_path = None
-            clone_path = git_clone(
-                git_url, progress_handler=git_handler, clone_path=clone_path
-            )
-            project_folders.append(clone_path)
-
-    return project_folders
-
-
 def remote_repositories_treatment(
     git_clone_projects: list, project_folders: list, force: bool, prompt_message: str
 ):
@@ -220,8 +199,6 @@ def identify_stack(
     """
     progress_obj = Progress(console=console, auto_refresh=True)
     managers = [progress_obj]
-    # TODO: identify if an item in this projects list is a remote git repo and clone it
-    # TODO: project_folders should be a list of paths to all folders
     project_folders, git_clone_projects = identify_projects_type(projects)
     prompt_message = make_prompt_message(project_folders, git_clone_projects)
     if git_clone_projects:
