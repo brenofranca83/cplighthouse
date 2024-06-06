@@ -15,10 +15,12 @@ class ChallengeType(Enum):
     TECHNICAL = (1, "Technical Challenge", "TC")
     NON_TECHNICAL = (2, "Non-technical Challenge", "NTC")
 
-    def __init__(self, type_id: int, title: str, acronym: str):
-        self.id: int = type_id
-        self.title: str = title
-        self.acronym: str = acronym
+    def __new__(cls, type_id: int, title: str, acronym: str):
+        obj = object.__new__(cls)
+        obj._value_ = type_id
+        obj.title = title
+        obj.acronym = acronym
+        return obj
 
 
 @unique
@@ -37,10 +39,12 @@ class ChallengeCategory(Enum):
     TECHNOLOGY = (12, "Technology", ChallengeType.TECHNICAL)
     TESTING = (13, "Testing", ChallengeType.TECHNICAL)
 
-    def __init__(self, category_id: int, title: str, category_type: ChallengeType):
-        self.id: int = category_id
-        self.title: str = title
-        self.category_type: ChallengeType = category_type
+    def __new__(cls, category_id: int, title: str, category_type: ChallengeType):
+        obj = object.__new__(cls)
+        obj._value_ = category_id
+        obj.title = title
+        obj.type = category_type
+        return obj
 
 
 @unique
@@ -480,11 +484,13 @@ class Challenge(Enum):
         "Lack of cohesion in a distributed architecture",
     )
 
-    def __init__(self, category: ChallengeCategory, tc_id: int, title: str):
-        self.category: ChallengeCategory = category
-        self.id: int = tc_id
-        self.title: str = title
+    def __new__(cls, category: ChallengeCategory, tc_id: int, title: str):
+        obj = object.__new__(cls)
+        obj._value_ = tc_id
+        obj.category = category
+        obj.title = title
+        return obj
 
     @property
     def type(self):
-        return self.category.category_type
+        return self.category.type
