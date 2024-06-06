@@ -205,3 +205,42 @@ class ProjectMetadata:
             data = asdict(project.project_data)
             projects_dict[project.project_type.get_id()].append(data)
         return projects_dict
+
+
+@dataclass(frozen=True)
+class Requirement:
+    id: int
+    description: str
+
+    @classmethod
+    def from_dict(cls, requirement_dict: dict) -> "Requirement":
+        req_id = int(requirement_dict["REQ_ID"])
+        req_description = requirement_dict["REQ_Description"]
+        return cls(req_id, req_description)
+
+
+@dataclass(frozen=True)
+class Recommendation:
+    id: int
+    general_ptbr: str
+    general_en: str
+    description_ptbr: str
+    description_en: str
+    reference: str
+
+    @classmethod
+    def from_dict(cls, recommendation_dict: dict) -> "Recommendation":
+        rec_id = int(recommendation_dict["REC_ID"])
+        rec_general_ptbr = recommendation_dict["REC_General_Portuguese"]
+        rec_general_en = recommendation_dict["REC_General_English"]
+        rec_description_ptbr = recommendation_dict["REC_Description_Portuguese"]
+        rec_description_en = recommendation_dict["REC_Description_English"]
+        rec_reference = recommendation_dict["REC_Reference"]
+        return cls(
+            rec_id,
+            rec_general_ptbr,
+            rec_general_en,
+            rec_description_ptbr,
+            rec_description_en,
+            rec_reference,
+        )
