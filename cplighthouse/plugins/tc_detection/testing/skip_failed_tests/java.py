@@ -5,7 +5,9 @@ from typing import Generator, Iterable, List, Tuple, Union
 
 from tree_sitter_languages import get_parser
 
+from cplighthouse.core.abstract_layer import Dependency, ProjectType, StackDefinition
 from cplighthouse.core.plugins.tc_detectors import TCDetectorPlugin
+from cplighthouse.core.technical_challenges import Challenge, Location
 
 JAVA_PARSER = get_parser("java")
 
@@ -455,6 +457,10 @@ class SkipFailedTestsDetector(TCDetectorPlugin):
         self.ast_analyzer = self.build_ast_analyzer()
 
     @property
+    def challenge(self) -> Challenge:
+        return Challenge.IGNORED_TEST
+
+    @property
     @abstractmethod
     def skip_indicators(self) -> Tuple[str, ...]:
         """
@@ -467,7 +473,7 @@ class SkipFailedTestsDetector(TCDetectorPlugin):
         Build the AST analyzer for the test cases.
         """
 
-    def detect_tcs(self, source_code: str):
+    def detect_tcs(self, source_code: str) -> List[Location]:
         self.ast_analyzer.parse(source_code)
         tcs = []
         # TODO implement tech stacks where test cases are not within classes
@@ -487,6 +493,18 @@ class Junit4SkipFailedTestsDetector(SkipFailedTestsDetector):
     """
     Class to detect test cases that are skipped in Junit4 Java source code.
     """
+
+    @property
+    def stack(self) -> StackDefinition:
+        project_type = ProjectType(
+            name="java",
+            version=">=8",
+            source_file_extensions=["java"],
+            metadata_file_names=["*"],
+        )
+        dependencies = [Dependency(name="junit", version="^4.0.0")]
+        definition = StackDefinition(project_type, dependencies)
+        return definition
 
     @property
     def skip_indicators(self):
@@ -509,6 +527,18 @@ class Junit5SkipFailedTestsDetector(SkipFailedTestsDetector):
     """
     Class to detect test cases that are skipped in Junit5 Java source code.
     """
+
+    @property
+    def stack(self) -> StackDefinition:
+        project_type = ProjectType(
+            name="java",
+            version=">=8",
+            source_file_extensions=["java"],
+            metadata_file_names=["*"],
+        )
+        dependencies = [Dependency(name="junit", version="^5.0.0")]
+        definition = StackDefinition(project_type, dependencies)
+        return definition
 
     @property
     def skip_indicators(self):

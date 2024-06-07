@@ -1,13 +1,13 @@
 from dataclasses import dataclass
-from enum import Enum, unique
+from enum import Enum, IntEnum, unique
 from pathlib import Path
 
 
 @dataclass(frozen=True)
 class Location:
     path: Path
-    line: int
-    column: int
+    line: int = 0
+    column: int = 0
 
 
 @unique
@@ -494,3 +494,16 @@ class Challenge(Enum):
     @property
     def type(self):
         return self.category.type
+
+
+@unique
+class DeduplicatedChallenges(IntEnum):
+    ID_SKIPPED_TESTS = 147
+    ID_SENSITIVE_EQUALITY = 74
+    ID_CURL_USE_HTTPS_URL = 95
+    ID_WGET_USE_HTTPS_URL = 100
+
+    @classmethod
+    def is_a(cls, challenge_id) -> bool:
+        _id = int(challenge_id)
+        return _id in cls.__members__.values()

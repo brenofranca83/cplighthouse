@@ -6,6 +6,7 @@ from typing import ContextManager, Generator, List, Set, Union
 
 from cplighthouse.core.finders import get_paths_generator
 from cplighthouse.core.message_handlers import ResourceMessageHandler
+from cplighthouse.core.technical_challenges import Challenge, Location
 
 default_dict_of_dicts = partial(defaultdict, dict)
 
@@ -211,12 +212,13 @@ class ProjectMetadata:
 class Requirement:
     id: int
     description: str
+    challenge: Challenge
 
     @classmethod
-    def from_dict(cls, requirement_dict: dict) -> "Requirement":
+    def factory(cls, requirement_dict: dict, challenge: Challenge) -> "Requirement":
         req_id = int(requirement_dict["REQ_ID"])
         req_description = requirement_dict["REQ_Description"]
-        return cls(req_id, req_description)
+        return cls(req_id, req_description, challenge)
 
 
 @dataclass(frozen=True)
@@ -227,9 +229,12 @@ class Recommendation:
     description_ptbr: str
     description_en: str
     reference: str
+    challenge: Challenge
 
     @classmethod
-    def from_dict(cls, recommendation_dict: dict) -> "Recommendation":
+    def factory(
+        cls, recommendation_dict: dict, challenge: Challenge
+    ) -> "Recommendation":
         rec_id = int(recommendation_dict["REC_ID"])
         rec_general_ptbr = recommendation_dict["REC_General_Portuguese"]
         rec_general_en = recommendation_dict["REC_General_English"]
@@ -243,4 +248,29 @@ class Recommendation:
             rec_description_ptbr,
             rec_description_en,
             rec_reference,
+            challenge,
         )
+
+
+@dataclass(frozen=True)
+class ChallengeInstance:
+    challenge: Challenge
+    location: Location
+
+
+@dataclass(frozen=True)
+class StackDefinition:
+    type: ProjectType
+    dependencies: List[Dependency]
+
+
+@dataclass(frozen=True)
+class ProjectReport:
+    metadata: ProjectMetadata
+    challenges: List[ChallengeInstance]
+
+
+@dataclass(frozen=True)
+class SourceFile:
+    path: Path
+    content: str

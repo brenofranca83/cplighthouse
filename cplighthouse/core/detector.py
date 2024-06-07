@@ -1,7 +1,7 @@
 from collections import defaultdict
 from typing import ContextManager, List
 
-from cplighthouse.core.abstract_layer import ProjectMetadata
+from cplighthouse.core.abstract_layer import ProjectMetadata, SourceFile
 from cplighthouse.core.managers import DetectorPluginFactory, IdentifierPluginFactory
 
 
@@ -38,9 +38,10 @@ def detect_technical_challenges(
     projects: List[ProjectMetadata] = options["projects"]
     for detector_plugin in plugin_factory.yield_plugins():
         for project in projects:
-            for source_file in project.project_data.source_files:
-                source_code = source_file.read_text()
-                challenge = detector_plugin.detect_tcs(source_code)
-                if challenge:
-                    challenges_list.extend((source_file, challenge))
+            for file in project.project_data.source_files:
+                source_code = file.read_text()
+                source_file = SourceFile(file, source_code)
+                locations = detector_plugin.detect_tcs(source_file)
+                if locations:
+                    challenges_list.extend((file, locations))
     return challenges_list
