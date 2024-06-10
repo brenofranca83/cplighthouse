@@ -61,10 +61,10 @@ class Challenge(Enum):
     BROKEN_RELEASE_BRANCH = (ChallengeCategory.DEVELOPMENT, 6, "Broken release branch")
     SKIP_FAILED_TESTS = (ChallengeCategory.TESTING, 7, "Skip failed tests")
     SLOW_BUILD = (ChallengeCategory.BUILDING, 8, "Slow build")
-    INFREQUENT_REPOSITORY_COMMITS = (
+    MISALIGNED_LOCAL_AND_REMOTE = (
         ChallengeCategory.DEVELOPMENT,
-        137,  # deduplicated with 9, misaligned local and remote
-        "Infrequent repository commits",
+        9,  # deduplicated with 137, INFREQUENT_REPOSITORY_COMMITS
+        "Misaligned local and remote",
     )
     MISSING_STABLE_RELEASE_BRANCH = (
         ChallengeCategory.DEVELOPMENT,
@@ -138,10 +138,10 @@ class Challenge(Enum):
         "Non-reproducible build due to the lack of automated tests",
     )
     FLAKY_TESTS = (ChallengeCategory.TESTING, 25, "Flaky tests")
-    MANUAL_DEPLOYMENT = (
+    DEPLOYMENT_OF_LOCALLY_GENERATED_ARTIFACTS = (
         ChallengeCategory.DEPLOYMENT,
-        135,  # deduplicated with 26, deployment of locally generated artifacts
-        "Manual deployment",
+        26,  # deduplicated with 135, MANUAL_DEPLOYMENT
+        "Deployment of locally generated artifacts",
     )
     MISSING_ROLLBACK_STRATEGY = (
         ChallengeCategory.DEPLOYMENT,
@@ -170,10 +170,10 @@ class Challenge(Enum):
     )
     ADMIN_BY_DEFAULT = (ChallengeCategory.SECURITY, 32, "Admin by default")
     EMPTY_PASSWORD = (ChallengeCategory.SECURITY, 33, "Empty password")
-    SENSITIVE_INFORMATION_LEAK = (
+    HARD_CODED_SECRET = (
         ChallengeCategory.SECURITY,
-        130,  # deduplicated with 34, hard-coded secret
-        "Sensitive information leak",
+        34,  # deduplicated with 130, SENSITIVE_INFORMATION_LEAK
+        "Hard-coded secret",
     )
     INVALID_IP_ADDRESS_BINDING = (
         ChallengeCategory.SECURITY,
