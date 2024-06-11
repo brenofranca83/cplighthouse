@@ -1,11 +1,17 @@
 from abc import ABC, abstractmethod
 from copy import copy
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Generator, Iterable, List, Tuple, Union
 
 from tree_sitter_languages import get_parser
 
-from cplighthouse.core.abstract_layer import Dependency, ProjectType, StackDefinition
+from cplighthouse.core.abstract_layer import (
+    ChallengeInstance,
+    Dependency,
+    ProjectType,
+    StackDefinition,
+)
 from cplighthouse.core.plugins.tc_detectors import TCDetectorPlugin
 from cplighthouse.core.technical_challenges import Challenge, Location
 
@@ -131,6 +137,22 @@ class NodeAdapter(ABC):
     def text(self) -> str:
         """Return the text of the node"""
 
+    @abstractmethod
+    def get_starting_point(self) -> Tuple[int, int]:
+        """
+        Return the starting point of the node in the source code
+        in the form (line, column)
+        @return: tuple of line and column
+        """
+
+    @abstractmethod
+    def challenge(self, challenge: Challenge, path: Path) -> ChallengeInstance:
+        """
+        Return the challenge instance for the node in the source code
+        at the given path
+        @return: the challenge instance
+        """
+
 
 class TreeSitterNodeAdapter(NodeAdapter):
     """
@@ -146,6 +168,16 @@ class TreeSitterNodeAdapter(NodeAdapter):
 
     def text(self) -> str:
         return self.node.text.decode()
+
+    def get_starting_point(self) -> Tuple[int, int]:
+        line, column = self.node.start_point
+        return line, column
+
+    def challenge(self, challenge: Challenge, path: Path) -> ChallengeInstance:
+        line, column = self.get_starting_point()
+        location = Location(path, line, column)
+        challenge = ChallengeInstance(challenge, location)
+        return challenge
 
 
 class ASTAdapter(ABC):
