@@ -502,6 +502,7 @@ class DeduplicatedChallenges(IntEnum):
     ID_SENSITIVE_EQUALITY = 74
     ID_CURL_USE_HTTPS_URL = 95
     ID_WGET_USE_HTTPS_URL = 100
+    ID_SENSITIVE_INFORMATION_LEAK = 130
 
     @classmethod
     def is_a(cls, challenge_id) -> bool:
