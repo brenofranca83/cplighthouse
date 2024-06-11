@@ -5,7 +5,7 @@ from collections import defaultdict
 from contextlib import nullcontext
 from dataclasses import dataclass, field
 from functools import partial
-from typing import ContextManager, List
+from typing import ContextManager, Generator, List
 
 from cplighthouse.core.abstract_layer import Resource
 from cplighthouse.core.plugins.stack_identifiers import (
@@ -183,6 +183,6 @@ class DetectorPluginFactory:
         self.plugin_manager.discover_plugins()
         self.plugin_manager.load_plugins()
 
-    def yield_plugins(self):
+    def yield_plugins(self) -> Generator[TCDetectorPlugin, None, None]:
         for plugin in self.plugin_manager.plugins:
             yield plugin
