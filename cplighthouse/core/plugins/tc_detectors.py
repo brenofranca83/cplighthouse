@@ -1,9 +1,11 @@
 from abc import abstractmethod
+from pathlib import Path
 from typing import Generator, List
 
 from cplighthouse.core.abstract_layer import (
     Challenge,
     ChallengeInstance,
+    ProjectMetadata,
     Resource,
     SourceFile,
     StackDefinition,
@@ -26,6 +28,28 @@ class TCDetectorPlugin(Plugin):
     @abstractmethod
     def detect_tcs(self, file: SourceFile) -> Generator[ChallengeInstance, None, None]:
         """Return the TC instances in the source file"""
+
+    def detect_tcs_in_projects(
+        self, projects: List[ProjectMetadata]
+    ) -> Generator[ChallengeInstance, None, None]:
+        """Return the TC instances in all projects"""
+        for project in projects:
+            yield from self.detect_tcs_in_project(project)
+
+    def detect_tcs_in_project(
+        self, project: ProjectMetadata
+    ) -> Generator[ChallengeInstance, None, None]:
+        """Return the TC instances in the project"""
+        for file in project.project_data.source_files:
+            yield from self.detect_tcs_in_file(file)
+
+    def detect_tcs_in_file(
+        self, source_file: Path
+    ) -> Generator[ChallengeInstance, None, None]:
+        """Return the TC instances in the source file"""
+        source_code = source_file.read_text()
+        file = SourceFile(source_file, source_code)
+        yield from self.detect_tcs(file)
 
 
 class TCDetectionProcessPlugin(Plugin):
