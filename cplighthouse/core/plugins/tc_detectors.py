@@ -1,9 +1,14 @@
 from abc import abstractmethod
-from typing import List
+from typing import Generator, List
 
-from cplighthouse.core.abstract_layer import Challenge, Resource, StackDefinition
+from cplighthouse.core.abstract_layer import (
+    Challenge,
+    ChallengeInstance,
+    Resource,
+    SourceFile,
+    StackDefinition,
+)
 from cplighthouse.core.plugins.base import Plugin
-from cplighthouse.core.technical_challenges import Location
 
 
 class TCDetectorPlugin(Plugin):
@@ -19,8 +24,8 @@ class TCDetectorPlugin(Plugin):
         """Return the stacks supported by the TC detector plugin"""
 
     @abstractmethod
-    def detect_tcs(self, source_code: str) -> List[Location]:
-        """Return the TC locations in the source code"""
+    def detect_tcs(self, file: SourceFile) -> Generator[ChallengeInstance, None, None]:
+        """Return the TC instances in the source file"""
 
 
 class TCDetectionProcessPlugin(Plugin):

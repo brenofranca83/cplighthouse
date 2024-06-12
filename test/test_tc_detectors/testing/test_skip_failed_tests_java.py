@@ -2,16 +2,18 @@ from pathlib import Path
 
 import pytest
 
+from cplighthouse.core.abstract_layer import SourceFile
 from cplighthouse.plugins.tc_detection.testing.skip_failed_tests.java import (
     Junit4SkipFailedTestsDetector,
     Junit5SkipFailedTestsDetector,
 )
 
 
-def get_source_code(file_name) -> str:
+def get_source_code(file_name) -> SourceFile:
     source_code_path = Path(__file__).parent / "data" / file_name
     source_code_str = source_code_path.read_text()
-    return source_code_str
+    source_code = SourceFile(source_code_path, source_code_str)
+    return source_code
 
 
 def junit4_skip_failed_tests_detector():
@@ -101,6 +103,6 @@ def test_ignore_annotations_should_return_tcs(detector_builder, filename, expect
     detector = detector_builder()
     source_code = get_source_code(filename)
     # when
-    tcs = detector.detect_tcs(source_code)
+    tcs = list(detector.detect_tcs(source_code))
     # then
     assert len(tcs) == expected

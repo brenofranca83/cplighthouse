@@ -10,6 +10,7 @@ from cplighthouse.core.abstract_layer import (
     ChallengeInstance,
     Dependency,
     ProjectType,
+    SourceFile,
     StackDefinition,
 )
 from cplighthouse.core.plugins.tc_detectors import TCDetectorPlugin
@@ -505,20 +506,21 @@ class SkipFailedTestsDetector(TCDetectorPlugin):
         Build the AST analyzer for the test cases.
         """
 
-    def detect_tcs(self, source_code: str) -> List[Location]:
-        self.ast_analyzer.parse(source_code)
-        tcs = []
+    def detect_tcs(self, file: SourceFile) -> Generator[ChallengeInstance, None, None]:
+        challenge = Challenge.IGNORED_TEST
+        self.ast_analyzer.parse(file.content)
         # TODO implement tech stacks where test cases are not within classes
         for test_class in self.ast_analyzer.get_classes_in_test_files():
             if self.ast_analyzer.has_annotation(test_class, *self.skip_indicators):
-                tcs.append(test_class)
+                challenge_instance = test_class.challenge(challenge, file.path)
+                yield challenge_instance
             else:
                 for test_case in self.ast_analyzer.get_test_cases(test_class):
                     if self.ast_analyzer.has_annotation(
                         test_case, *self.skip_indicators
                     ):
-                        tcs.append(test_case)
-        return tcs
+                        challenge_instance = test_case.challenge(challenge, file.path)
+                        yield challenge_instance
 
 
 class Junit4SkipFailedTestsDetector(SkipFailedTestsDetector):
