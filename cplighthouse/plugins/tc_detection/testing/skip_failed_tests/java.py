@@ -489,8 +489,8 @@ class SkipFailedTestsDetector(TCDetectorPlugin):
         self.ast_analyzer = self.build_ast_analyzer()
 
     @property
-    def challenge(self) -> Challenge:
-        return Challenge.IGNORED_TEST
+    def challenges(self) -> List[Challenge]:
+        return [Challenge.IGNORED_TEST]
 
     @property
     @abstractmethod
@@ -527,7 +527,7 @@ class Junit4SkipFailedTestsDetector(SkipFailedTestsDetector):
     """
 
     @property
-    def stack(self) -> StackDefinition:
+    def stacks(self) -> List[StackDefinition]:
         project_type = ProjectType(
             name="java",
             version=">=8",
@@ -536,7 +536,7 @@ class Junit4SkipFailedTestsDetector(SkipFailedTestsDetector):
         )
         dependencies = [Dependency(name="junit", version="^4.0.0")]
         definition = StackDefinition(project_type, dependencies)
-        return definition
+        return [definition]
 
     @property
     def skip_indicators(self):
@@ -561,7 +561,7 @@ class Junit5SkipFailedTestsDetector(SkipFailedTestsDetector):
     """
 
     @property
-    def stack(self) -> StackDefinition:
+    def stacks(self) -> List[StackDefinition]:
         project_type = ProjectType(
             name="java",
             version=">=8",
@@ -570,7 +570,7 @@ class Junit5SkipFailedTestsDetector(SkipFailedTestsDetector):
         )
         dependencies = [Dependency(name="junit", version="^5.0.0")]
         definition = StackDefinition(project_type, dependencies)
-        return definition
+        return [definition]
 
     @property
     def skip_indicators(self):

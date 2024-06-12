@@ -7,15 +7,16 @@ from cplighthouse.core.technical_challenges import Location
 
 
 class TCDetectorPlugin(Plugin):
-    @property
-    @abstractmethod
-    def challenge(self) -> Challenge:
-        """Return the challenge of the TC detector plugin"""
 
     @property
     @abstractmethod
-    def stack(self) -> StackDefinition:
-        """Return the stack of the TC detector plugin"""
+    def challenges(self) -> List[Challenge]:
+        """Return the challenges the plugin can detect"""
+
+    @property
+    @abstractmethod
+    def stacks(self) -> List[StackDefinition]:
+        """Return the stacks supported by the TC detector plugin"""
 
     @abstractmethod
     def detect_tcs(self, source_code: str) -> List[Location]:
