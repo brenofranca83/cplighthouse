@@ -480,7 +480,7 @@ class TestASTAnalyzer(ASTAnalyzer):
                     yield class_declaration
 
 
-class SkipFailedTestsDetector(TCDetectorPlugin):
+class IgnoredTestsDetector(TCDetectorPlugin):
     """
     Class to detect test cases that are skipped in Java source code.
     """
@@ -523,7 +523,7 @@ class SkipFailedTestsDetector(TCDetectorPlugin):
                         yield challenge_instance
 
 
-class Junit4SkipFailedTestsDetector(SkipFailedTestsDetector):
+class Junit4IgnoredTestsDetector(IgnoredTestsDetector):
     """
     Class to detect test cases that are skipped in Junit4 Java source code.
     """
@@ -557,7 +557,7 @@ class Junit4SkipFailedTestsDetector(SkipFailedTestsDetector):
         return ast_analyzer
 
 
-class Junit5SkipFailedTestsDetector(SkipFailedTestsDetector):
+class Junit5IgnoredTestsDetector(IgnoredTestsDetector):
     """
     Class to detect test cases that are skipped in Junit5 Java source code.
     """
