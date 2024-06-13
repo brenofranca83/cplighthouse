@@ -97,3 +97,39 @@ class TCDetectionProcessPlugin(Plugin):
     @abstractmethod
     def process_skipped(self, resource: Resource):
         """Process skipped"""
+
+
+class SimpleTCDetectionProcessPlugin(TCDetectionProcessPlugin):
+
+    def process_started(self, resource: Resource):
+        """Process started"""
+
+    def tc_detection_started(self, plugin, resource: Resource):
+        """TC detection started"""
+
+    def tc_project_detection_started(self, plugin, project, resource: Resource):
+        """TC detection started for a project"""
+
+    def tc_detected(self, tc, plugin, project, resource: Resource):
+        """TC detected"""
+
+    def tc_project_detection_ended(self, plugin, project, resource: Resource):
+        """TC detection ended for a project"""
+
+    def tc_project_detection_failed(self, plugin, project, resource: Resource):
+        """TC detection failed for a project"""
+
+    def tc_detection_ended(self, plugin, resource: Resource):
+        """TC detection ended"""
+
+    def tc_detection_failed(self, plugin, resource: Resource):
+        """TC detection failed"""
+
+    def process_ended(self, resource: Resource):
+        """Process finished"""
+
+    def process_failed(self, resource: Resource):
+        """Process failed"""
+
+    def process_skipped(self, resource: Resource):
+        """Process skipped"""
