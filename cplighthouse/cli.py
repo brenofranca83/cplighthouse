@@ -133,7 +133,7 @@ def add_plugin_to_table(plugin_type, plugin, table):
     empty_description = "empty docstring"
     name = plugin.__class__.__name__
     docstring = plugin.__class__.__doc__ or empty_description
-    first_line = docstring.splitlines()[0]
+    first_line = docstring.strip().splitlines()[0]
     multiple_spaces_escaped_description = " ".join(first_line.split())
     table.add_row(plugin_type, name, multiple_spaces_escaped_description)
 
