@@ -10,6 +10,10 @@ from cplighthouse.core.plugins.stack_identifiers import (
 
 
 class NodeIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
+    """
+    Identifies Node projects
+    """
+
     NAME, VERSION = "node", "*"
     BUILD_DESCRIPTORS = ["package.json"]
     SOURCE_EXTENSIONS = ["js", "ts", "mjs", "cjs"]

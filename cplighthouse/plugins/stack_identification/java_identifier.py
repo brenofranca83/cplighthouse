@@ -9,7 +9,7 @@ from cplighthouse.core.plugins.stack_identifiers import (
 
 
 class JavaIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
-    """Identifies Java projects."""
+    """Identifies Java projects"""
 
     NAME, VERSION = "java", ">=8"
     BUILD_DESCRIPTORS = ["pom.xml"]

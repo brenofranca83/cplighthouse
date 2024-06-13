@@ -482,7 +482,7 @@ class TestASTAnalyzer(ASTAnalyzer):
 
 class IgnoredTestsDetector(TCDetectorPlugin):
     """
-    Class to detect test cases that are skipped in Java source code.
+    Class to detect test cases that are ignored in Java source code.
     """
 
     def __init__(self):
@@ -525,7 +525,7 @@ class IgnoredTestsDetector(TCDetectorPlugin):
 
 class Junit4IgnoredTestsDetector(IgnoredTestsDetector):
     """
-    Class to detect test cases that are skipped in Junit4 Java source code.
+    Detect test cases that are ignored in Junit4 source code
     """
 
     @property
@@ -559,7 +559,7 @@ class Junit4IgnoredTestsDetector(IgnoredTestsDetector):
 
 class Junit5IgnoredTestsDetector(IgnoredTestsDetector):
     """
-    Class to detect test cases that are skipped in Junit5 Java source code.
+    Detect test cases that are ignored in Junit5 source code
     """
 
     @property
