@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from cplighthouse.core.abstract_layer import SourceFile
-from cplighthouse.plugins.tc_detection.testing.skip_failed_tests.java import (
+from cplighthouse.plugins.tc_detection.testing.ignored_tests.java import (
     Junit4IgnoredTestsDetector,
     Junit5IgnoredTestsDetector,
 )
