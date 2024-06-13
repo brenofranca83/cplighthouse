@@ -295,3 +295,13 @@ def test_smoke_detect_tcs_command_empty_project_should_return_no_tcs(empty_folde
     # then
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert "Finished!" in result.stdout
+
+
+def test_detect_tcs_command_with_empty_folder(empty_folder):
+    # given
+    command_line_arguments = ["detect-tcs", empty_folder]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "No projects found" in result.stdout
