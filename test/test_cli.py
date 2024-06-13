@@ -129,6 +129,19 @@ def test_plugins_command_single_line_docstring():
     assert "Identifies Java" in escaped_stdout
 
 
+def test_plugins_command_multiline_docstring():
+    # given
+    command_line_arguments = ["plugins"]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    escaped_stdout = remove_color_codes(result.stdout)
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "Junit4IgnoredTests" in escaped_stdout
+    assert "Detect test cases" in escaped_stdout
+    assert "source code" in escaped_stdout
+
+
 def test_identify_stack_command_with_empty_folder(empty_folder):
     # given
     command_line_arguments = ["identify-stack", empty_folder]
