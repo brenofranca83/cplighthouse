@@ -173,7 +173,7 @@ def detect_tcs(
         stacks.extend(decorated_identify_stacks(managers, folder=folder))
 
     tcs = decorated_detect_tcs(managers, projects=stacks)
-    console.print("\n[bold green] Finished!")
+    console.print("\n[bold green] Technical Challenges detection finished!")
     console.print(tcs)
     return tcs
 

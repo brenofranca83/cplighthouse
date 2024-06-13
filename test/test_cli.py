@@ -319,7 +319,7 @@ def test_smoke_detect_tcs_command_empty_project_should_return_no_tcs(empty_folde
     result = runner.invoke(app, command_line_arguments)
     # then
     assert result.exit_code == SUCCESS_EXIT_CODE
-    assert "Finished!" in result.stdout
+    assert "Technical Challenges detection finished" in result.stdout
 
 
 def test_detect_tcs_command_with_empty_folder(empty_folder):
