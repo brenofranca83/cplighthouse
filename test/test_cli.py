@@ -329,4 +329,4 @@ def test_detect_tcs_command_with_empty_folder(empty_folder):
     result = runner.invoke(app, command_line_arguments)
     # then
     assert result.exit_code == SUCCESS_EXIT_CODE
-    assert "No projects found" in result.stdout
+    assert "No technical challenges detected" in result.stdout
