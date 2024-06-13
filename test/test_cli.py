@@ -117,6 +117,18 @@ def test_smoke_plugins_command():
     assert "IdentifierProcessPlugin" in escaped_stdout
 
 
+def test_plugins_command_single_line_docstring():
+    # given
+    command_line_arguments = ["plugins"]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    escaped_stdout = remove_color_codes(result.stdout)
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "JavaIdentifierPlugin" in escaped_stdout
+    assert "Identifies Java" in escaped_stdout
+
+
 def test_identify_stack_command_with_empty_folder(empty_folder):
     # given
     command_line_arguments = ["identify-stack", empty_folder]
