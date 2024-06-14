@@ -33,7 +33,7 @@ from cplighthouse.core.abstract_layer import (
     Resource,
 )
 from cplighthouse.core.exceptions import CPLightHouseException
-from cplighthouse.core.plugins.base import Plugin
+from cplighthouse.core.plugins.base import MiddlewarePlugin, Plugin
 
 
 class IdentifierPlugin(Plugin):
@@ -83,7 +83,7 @@ class IdentifierPlugin(Plugin):
             yield metadata
 
 
-class IdentificationProcessPlugin(Plugin):
+class IdentificationProcessPlugin(MiddlewarePlugin):
     """It represents a plugin that tracks the whole stack identification life cycle.
 
     This is an Abstract class (so it is not instantiated) that implements the interface
@@ -91,35 +91,6 @@ class IdentificationProcessPlugin(Plugin):
     from it and implement all the abstract methods. Don't worry if you are not interested
     in a specific method, just provide it an empty implementation.
     """
-
-    @abstractmethod
-    def process_started(self, resource: Resource):
-        """Callback function that is called when the identification process starts.
-
-        No plugin has run yet, this is the very beginning of the identification process.
-        The resource object is shared among all IdentificationProcessPlugins, this way you
-        can identify other installed plugins, share information among them, and pass information
-        across other events along the identification life cycle. Here you can set up specific
-        parameters to your plugin and others for the identification process.
-
-        Args:
-            resource (Resource): a resource object, you can read and write it to pass\
-            information across life cycle steps.
-        """
-
-    @abstractmethod
-    def process_ended(self, resource: Resource):
-        """Callback function that is called when the identification process ends.
-
-        The resource object is shared among all IdentificationProcessPlugins, this way you
-        can identify other installed plugins, share information among them, and pass information
-        across other events along the identification life cycle. Here you can take a pick on
-        many things that happened during the identification process.
-
-        Args:
-            resource (Resource): a resource object, you can read and write it to pass\
-            information across life cycle steps.
-        """
 
     @abstractmethod
     def stack_identification_started(

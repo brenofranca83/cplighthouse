@@ -1,4 +1,6 @@
-from abc import ABC
+from abc import ABC, abstractmethod
+
+from cplighthouse.core.abstract_layer import Resource
 
 
 def flatten(string: str):
@@ -28,3 +30,35 @@ class Plugin(ABC):  # noqa: B024
             if flatten(cls.__name__) not in names_to_remove
         ]
         return classes_names
+
+
+class MiddlewarePlugin(Plugin):
+
+    @abstractmethod
+    def process_started(self, resource: Resource):
+        """Callback function that is called when a middleware tracked process starts.
+
+        No plugin has run yet, this is the very beginning of the process.
+        The resource object is shared among all plugin instances, this way you
+        can identify other installed plugins, share information among them, and pass information
+        across other events along the plugin life cycle. Here you can set up specific
+        parameters to your plugin and others for the process.
+
+        Args:
+            resource (Resource): a resource object, you can read and write it to pass\
+            information across life cycle steps.
+        """
+
+    @abstractmethod
+    def process_ended(self, resource: Resource):
+        """Callback function that is called when the middleware tracked process ends.
+
+        The resource object is shared among all plugin instances, this way you
+        can identify other installed plugins, share information among them, and pass information
+        across other events along the process life cycle. Here you can take a pick on
+        many things that happened during the process.
+
+        Args:
+            resource (Resource): a resource object, you can read and write it to pass\
+            information across life cycle steps.
+        """

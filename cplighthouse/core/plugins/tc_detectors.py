@@ -10,7 +10,7 @@ from cplighthouse.core.abstract_layer import (
     SourceFile,
     StackDefinition,
 )
-from cplighthouse.core.plugins.base import Plugin
+from cplighthouse.core.plugins.base import MiddlewarePlugin, Plugin
 
 
 class TCDetectorPlugin(Plugin):
@@ -52,11 +52,7 @@ class TCDetectorPlugin(Plugin):
         yield from self.detect_tcs(file)
 
 
-class TCDetectionProcessPlugin(Plugin):
-
-    @abstractmethod
-    def process_started(self, resource: Resource):
-        """Process started"""
+class TCDetectionProcessPlugin(MiddlewarePlugin):
 
     @abstractmethod
     def tc_detection_started(self, plugin, resource: Resource):
@@ -85,10 +81,6 @@ class TCDetectionProcessPlugin(Plugin):
     @abstractmethod
     def tc_detection_failed(self, plugin, resource: Resource):
         """TC detection failed"""
-
-    @abstractmethod
-    def process_ended(self, resource: Resource):
-        """Process finished"""
 
     @abstractmethod
     def process_failed(self, resource: Resource):
