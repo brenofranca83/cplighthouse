@@ -8,6 +8,7 @@ from functools import partial
 from typing import ContextManager, Generator, List
 
 from cplighthouse.core.abstract_layer import Resource
+from cplighthouse.core.plugins.base import MiddlewarePlugin
 from cplighthouse.core.plugins.stack_identifiers import (
     IdentificationProcessPlugin,
     IdentifierPlugin,
@@ -25,11 +26,11 @@ default_dict_of_dicts = partial(defaultdict, dict)
 @dataclass
 class MiddlewareDispatcher:
     """
-    A dispatcher for middlewares that implement the IdentificationProcessPlugin interface.
+    A dispatcher for middlewares that implement the MiddlewarePlugin interface.
     """
 
     resource: Resource
-    middlewares: List[IdentificationProcessPlugin] = field(default_factory=list)
+    middlewares: List[MiddlewarePlugin] = field(default_factory=list)
 
     def __getattr__(self, method_name):
         """
