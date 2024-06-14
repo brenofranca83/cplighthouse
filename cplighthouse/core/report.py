@@ -9,10 +9,10 @@ from cplighthouse.core.technical_challenges import Challenge, DeduplicatedChalle
 class ChallengesLoader:
     def __init__(self, challenges_csv: Union[str, Path, None] = None):
         if challenges_csv is None:
-            _CURRENT_FILE = Path(__file__).resolve()
-            _CURRENT_FOLDER = _CURRENT_FILE.parent
-            _REQUIREMENTS_FILE = _CURRENT_FOLDER / "Requisitos_TCs_Recomendacoes.csv"
-            self.challenges_csv = _REQUIREMENTS_FILE
+            _current_file = Path(__file__).resolve()
+            _current_folder = _current_file.parent
+            _requirements_file = _current_folder / "Requisitos_TCs_Recomendacoes.csv"
+            self.challenges_csv = _requirements_file
         else:
             self.challenges_csv = Path(challenges_csv)
         self.challenges = self.load_descriptions()
