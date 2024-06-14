@@ -11,7 +11,7 @@ from rich.table import Table
 from cplighthouse.__init__ import __version__
 from cplighthouse.core.abstract_layer import ProjectMetadata
 from cplighthouse.core.detector import detect_technical_challenges, identify_stacks
-from cplighthouse.core.managers import DetectorPluginFactory, IdentifierPluginFactory
+from cplighthouse.core.managers import IdentifierPluginFactory, TCDetectorPluginFactory
 
 from .git import git_clone
 
@@ -112,7 +112,7 @@ def plugins():
     """
     empty_options = defaultdict(dict)
     identifier_plugin_factory = IdentifierPluginFactory(empty_options)
-    detector_plugin_factory = DetectorPluginFactory()
+    detector_plugin_factory = TCDetectorPluginFactory(empty_options)
 
     table = get_available_plugins_table()
 

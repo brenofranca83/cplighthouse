@@ -13,7 +13,11 @@ from cplighthouse.core.plugins.stack_identifiers import (
     IdentifierPlugin,
     SimpleIdentificationProcessPlugin,
 )
-from cplighthouse.core.plugins.tc_detectors import TCDetectorPlugin
+from cplighthouse.core.plugins.tc_detectors import (
+    SimpleTCDetectionProcessPlugin,
+    TCDetectionProcessPlugin,
+    TCDetectorPlugin,
+)
 
 default_dict_of_dicts = partial(defaultdict, dict)
 
@@ -177,8 +181,23 @@ class IdentifierPluginFactory:
         return generator_wrapper
 
 
-class DetectorPluginFactory:
-    def __init__(self):
+class TCDetectorPluginFactory:
+    def __init__(
+        self, options: defaultdict, context_managers: List[ContextManager] = None
+    ):
+        self.context_managers = (
+            context_managers if context_managers else [nullcontext()]
+        )
+        middleware_manager_to_skip = [SimpleTCDetectionProcessPlugin]
+        self.middleware_manager = PluginManager(
+            TCDetectionProcessPlugin, middleware_manager_to_skip
+        )
+        self.middleware_manager.discover_plugins()
+        self.middleware_manager.load_plugins()
+        self.resource = Resource(self.context_managers, options)
+        self.middleware_dispatcher = MiddlewareDispatcher(
+            self.resource, self.middleware_manager.plugins
+        )
         self.plugin_manager = PluginManager(TCDetectorPlugin)
         self.plugin_manager.discover_plugins()
         self.plugin_manager.load_plugins()
