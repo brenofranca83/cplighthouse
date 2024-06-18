@@ -3,7 +3,8 @@ from typing import Generator
 
 from rich.progress import Progress
 
-from cplighthouse.core.abstract_layer import ProjectMetadata, ProjectType, Resource
+from cplighthouse.core.abstract_layer import ProjectMetadata, Resource
+from cplighthouse.core.plugins.base import Plugin
 from cplighthouse.core.plugins.stack_identifiers import (
     IdentificationProcessPlugin,
     IdentifierPlugin,
@@ -36,20 +37,18 @@ class ConsoleTracker(IdentificationProcessPlugin):
             start_task = tracker_resources["start"]
             manager.update(start_task, completed=1.0)
 
-    def plugin_started(self, plugin: IdentifierPlugin, resource: Resource):
+    def plugin_started(self, plugin: Plugin, resource: Resource):
         for manager in self._get_progress_managers(resource):
-            plugin_type: ProjectType = plugin.get_project_type()
-            task_key = plugin_type.name
-            task_str = f"[green]Processing {task_key} stack"
+            task_key = plugin.plugin_name
+            task_str = f"[green]Processing {task_key}"
 
             processing_stacks_task = manager.add_task(task_str, total=None)
             tracker_resources = resource.cache[self.name]
             tracker_resources[task_key] = processing_stacks_task
 
-    def plugin_ended(self, plugin: IdentifierPlugin, resource: Resource):
+    def plugin_ended(self, plugin: Plugin, resource: Resource):
         for manager in self._get_progress_managers(resource):
-            plugin_type: ProjectType = plugin.get_project_type()
-            task_key = plugin_type.name
+            task_key = plugin.plugin_name
             tracker_resources = resource.cache[self.name]
             processing_stacks_task = tracker_resources[task_key]
             manager.update(processing_stacks_task, completed=100.0)
