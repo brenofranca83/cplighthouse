@@ -1,6 +1,7 @@
 import importlib
 import inspect
 import pkgutil
+from abc import ABC, abstractmethod
 from collections import defaultdict
 from contextlib import nullcontext
 from dataclasses import dataclass, field
@@ -122,15 +123,8 @@ class PluginManager:
         self.plugins = [plugin(*args, **kwargs) for plugin in self.plugins]
 
 
-class IdentifierPluginFactory:
-    """
-    A factory for plugins that implement the IdentifierPlugin interface. This factory
-    will discover and load all the plugins that implement the interface and will return
-    them when the get_plugins method is called. It also discovers and load all the
-    plugins that implement the IdentificationProcessPlugin interface (Middlewares),
-    installs them in the IdentifierPlugins and calls the methods
-    stack_identification_started and stack_identification_ended on them.
-    """
+class PluginFactory(ABC):
+    """Abstract class that implements the base logic to plugin factories."""
 
     def __init__(
         self, options: defaultdict, context_managers: List[ContextManager] = None
@@ -148,6 +142,41 @@ class IdentifierPluginFactory:
         self.plugin_manager = PluginManager(self.plugin)
         self.plugin_manager.discover_plugins()
         self.plugin_manager.load_plugins()
+
+    @property
+    @abstractmethod
+    def plugin(self) -> type:
+        """Return the plugin class to be used in the process."""
+
+    @property
+    @abstractmethod
+    def middleware(self) -> type:
+        """Return the middleware class to be used in the process."""
+
+    @property
+    @abstractmethod
+    def skip_middlewares(self) -> List[type]:
+        """Return the middlewares to be skipped in the process."""
+
+    @abstractmethod
+    def yield_plugins(self):
+        """Yield plugins to be used in the process."""
+
+
+class IdentifierPluginFactory(PluginFactory):
+    """
+    A factory for plugins that implement the IdentifierPlugin interface. This factory
+    will discover and load all the plugins that implement the interface and will return
+    them when the get_plugins method is called. It also discovers and load all the
+    plugins that implement the IdentificationProcessPlugin interface (Middlewares),
+    installs them in the IdentifierPlugins and calls the methods
+    stack_identification_started and stack_identification_ended on them.
+    """
+
+    def __init__(
+        self, options: defaultdict, context_managers: List[ContextManager] = None
+    ):
+        super().__init__(options, context_managers)
         self._decorate_plugins_identify_specific_stack()
 
     @property
@@ -190,23 +219,7 @@ class IdentifierPluginFactory:
         return generator_wrapper
 
 
-class TCDetectorPluginFactory:
-    def __init__(
-        self, options: defaultdict, context_managers: List[ContextManager] = None
-    ):
-        self.context_managers = (
-            context_managers if context_managers else [nullcontext()]
-        )
-        self.middleware_manager = PluginManager(self.middleware, self.skip_middlewares)
-        self.middleware_manager.discover_plugins()
-        self.middleware_manager.load_plugins()
-        self.resource = Resource(self.context_managers, options)
-        self.middleware_dispatcher = MiddlewareDispatcher(
-            self.resource, self.middleware_manager.plugins
-        )
-        self.plugin_manager = PluginManager(self.plugin)
-        self.plugin_manager.discover_plugins()
-        self.plugin_manager.load_plugins()
+class TCDetectorPluginFactory(PluginFactory):
 
     @property
     def plugin(self) -> type:
