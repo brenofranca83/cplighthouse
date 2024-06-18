@@ -30,7 +30,7 @@ class Resource:
             manager.__exit__(*args)
 
     def get_project_metadata_dict(self, name_of_project_metadata_tracker: str):
-        cache: dict = self.cache[name_of_project_metadata_tracker]
+        cache = self.cache[name_of_project_metadata_tracker]
         project_metadata_list = cache.get("list")
         if project_metadata_list:
             project_metadata_dict = ProjectMetadata.list_to_dict(project_metadata_list)
