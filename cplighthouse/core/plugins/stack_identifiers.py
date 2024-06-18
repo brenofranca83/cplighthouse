@@ -93,50 +93,6 @@ class IdentificationProcessPlugin(MiddlewarePlugin):
     """
 
     @abstractmethod
-    def stack_identification_started(
-        self,
-        plugin: IdentifierPlugin,
-        resource: Resource,
-    ):
-        """Callback function that is called when the identification process starts for a\
-        specific tech stack.
-
-        A specific identifier plugin has started, it is going to identify a specific tech stack.
-        You can use this event to check what plugin has started its own stack identification
-        process. The resource object is shared among all IdentificationProcessPlugins, this way
-        you can identify other installed plugins, share information among them, and pass
-        information across other events along the identification life cycle.
-
-        Args:
-            plugin (IdentifierPlugin): The identifier plugin that has started.
-            resource (Resource): a resource object, you can read and write it to pass\
-            information across life cycle steps.
-        """
-
-    @abstractmethod
-    def stack_identification_ended(
-        self,
-        plugin: IdentifierPlugin,
-        resource: Resource,
-    ):
-        """Callback function that is called when the identification process ends for a specific\
-        tech stack.
-
-        A specific identifier plugin has ended its tech stack identification process.
-        You can use this event to check what plugin has ended its own stack identification
-        process. The context manager is provided by the cplighthouse tool, in this version it is
-        just a rich console object, so you could write something on the screen. The resource
-        dict is an object that is shared among all IdentificationProcessPlugins, this way you
-        can identify other plugins are installed, you can share information across plugins,
-        and you can pass information across other events along the identification life cycle.
-
-        Args:
-            plugin (IdentifierPlugin): The identifier plugin that has ended.
-            resource (Resource): a resource object, you can read and write it to pass\
-            information across life cycle steps.
-        """
-
-    @abstractmethod
     def project_identified(
         self,
         plugin: IdentifierPlugin,
@@ -192,11 +148,7 @@ class SimpleIdentificationProcessPlugin(IdentificationProcessPlugin):
             information across life cycle steps.
         """
 
-    def stack_identification_started(
-        self,
-        plugin: IdentifierPlugin,
-        resource: Resource,
-    ):
+    def plugin_started(self, plugin: IdentifierPlugin, resource: Resource):
         """Callback function that is called when the identification process starts for a\
         specific tech stack.
 
@@ -212,11 +164,7 @@ class SimpleIdentificationProcessPlugin(IdentificationProcessPlugin):
             information across life cycle steps.
         """
 
-    def stack_identification_ended(
-        self,
-        plugin: IdentifierPlugin,
-        resource: Resource,
-    ):
+    def plugin_ended(self, plugin: IdentifierPlugin, resource: Resource):
         """Callback function that is called when the identification process ends for a specific\
         tech stack.
 

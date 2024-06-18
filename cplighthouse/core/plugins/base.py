@@ -62,3 +62,37 @@ class MiddlewarePlugin(Plugin):
             resource (Resource): a resource object, you can read and write it to pass\
             information across life cycle steps.
         """
+
+    @abstractmethod
+    def plugin_started(self, plugin: Plugin, resource: Resource):
+        """
+        Callback function that is called when the plugin process starts.
+
+        A plugin has started, it is going to run a potentially long process.
+        You can use this event to check what plugin has started its own process.
+        The resource object is shared among all Plugins, this way you can identify
+        other installed plugins, share information among them, and pass information
+        across other events along the plugin life cycle.
+
+        Args:
+            plugin (Plugin): The plugin that has started.
+            resource (Resource): a resource object, you can read and write it to pass\
+            information across life cycle steps.
+        """
+
+    @abstractmethod
+    def plugin_ended(self, plugin: Plugin, resource: Resource):
+        """
+        Callback function that is called when the plugin process ends.
+
+        A specific plugin has ended its whole process. You can use this event to check
+        what plugin has finished. The resource dict is an object that is shared among
+        all Plugins, this way you can identify other plugins are installed, you can
+        share information across plugins, and you can pass information across other
+        events along the plugin life cycle.
+
+        Args:
+            plugin (Plugin): The plugin that has ended.
+            resource (Resource): a resource object, you can read and write it to pass\
+            information across life cycle steps.
+        """

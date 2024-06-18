@@ -178,7 +178,7 @@ class IdentifierPluginFactory(PluginFactory):
     them when the get_plugins method is called. It also discovers and load all the
     plugins that implement the IdentificationProcessPlugin interface (Middlewares),
     installs them in the IdentifierPlugins and calls the methods
-    stack_identification_started and stack_identification_ended on them.
+    plugin_started and plugin_ended on them.
     """
 
     @property
@@ -199,9 +199,9 @@ class IdentifierPluginFactory(PluginFactory):
         """
         with self.middleware_dispatcher:
             for plugin in self.plugin_manager.plugins:
-                self.middleware_dispatcher.stack_identification_started(plugin)
+                self.middleware_dispatcher.plugin_started(plugin)
                 yield plugin
-                self.middleware_dispatcher.stack_identification_ended(plugin)
+                self.middleware_dispatcher.plugin_ended(plugin)
 
     def decorate_plugins(self, dispatcher, plugins):
         for plugin in plugins:

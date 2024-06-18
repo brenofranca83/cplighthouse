@@ -36,9 +36,7 @@ class ConsoleTracker(IdentificationProcessPlugin):
             start_task = tracker_resources["start"]
             manager.update(start_task, completed=1.0)
 
-    def stack_identification_started(
-        self, plugin: IdentifierPlugin, resource: Resource
-    ):
+    def plugin_started(self, plugin: IdentifierPlugin, resource: Resource):
         for manager in self._get_progress_managers(resource):
             plugin_type: ProjectType = plugin.get_project_type()
             task_key = plugin_type.name
@@ -48,7 +46,7 @@ class ConsoleTracker(IdentificationProcessPlugin):
             tracker_resources = resource.cache[self.name]
             tracker_resources[task_key] = processing_stacks_task
 
-    def stack_identification_ended(self, plugin: IdentifierPlugin, resource: Resource):
+    def plugin_ended(self, plugin: IdentifierPlugin, resource: Resource):
         for manager in self._get_progress_managers(resource):
             plugin_type: ProjectType = plugin.get_project_type()
             task_key = plugin_type.name
