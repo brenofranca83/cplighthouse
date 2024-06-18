@@ -204,5 +204,8 @@ class TCDetectorPluginFactory:
         self.plugin_manager.load_plugins()
 
     def yield_plugins(self) -> Generator[TCDetectorPlugin, None, None]:
-        for plugin in self.plugin_manager.plugins:
-            yield plugin
+        with self.middleware_dispatcher:
+            for plugin in self.plugin_manager.plugins:
+                self.middleware_dispatcher.tc_detection_started(plugin)
+                yield plugin
+                self.middleware_dispatcher.tc_detection_ended(plugin)
