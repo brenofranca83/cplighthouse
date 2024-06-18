@@ -138,21 +138,29 @@ class IdentifierPluginFactory:
         self.context_managers = (
             context_managers if context_managers else [nullcontext()]
         )
-        middleware_manager_to_skip = [SimpleIdentificationProcessPlugin]
-        self.middleware_manager = PluginManager(
-            IdentificationProcessPlugin, middleware_manager_to_skip
-        )
+        self.middleware_manager = PluginManager(self.middleware, self.skip_middlewares)
         self.middleware_manager.discover_plugins()
         self.middleware_manager.load_plugins()
         self.resource = Resource(self.context_managers, options)
         self.middleware_dispatcher = MiddlewareDispatcher(
             self.resource, self.middleware_manager.plugins
         )
-
-        self.plugin_manager = PluginManager(IdentifierPlugin)
+        self.plugin_manager = PluginManager(self.plugin)
         self.plugin_manager.discover_plugins()
         self.plugin_manager.load_plugins()
         self._decorate_plugins_identify_specific_stack()
+
+    @property
+    def plugin(self) -> type:
+        return IdentifierPlugin
+
+    @property
+    def middleware(self) -> type:
+        return IdentificationProcessPlugin
+
+    @property
+    def skip_middlewares(self) -> List[type]:
+        return [SimpleIdentificationProcessPlugin]
 
     def yield_plugins(self):
         """
