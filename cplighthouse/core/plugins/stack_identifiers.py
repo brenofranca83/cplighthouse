@@ -167,7 +167,7 @@ class ProjectDataBuildProvider(ProjectData, BuildInfoProvider):
 
 class FilesAndFoldersIdentifierPluginImproperlyConfiguredError(CPLightHouseException):
     def __init__(self, plugin):
-        plugin_name = plugin._get_plugin_name()
+        plugin_name = plugin.get_plugin_name()
         name = plugin.NAME
         version = plugin.VERSION
         build_descriptors = plugin.BUILD_DESCRIPTORS
