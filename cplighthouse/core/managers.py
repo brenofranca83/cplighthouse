@@ -142,6 +142,7 @@ class PluginFactory(ABC):
         self.plugin_manager = PluginManager(self.plugin)
         self.plugin_manager.discover_plugins()
         self.plugin_manager.load_plugins()
+        self.decorate_plugins(self.middleware_dispatcher, self.plugin_manager.plugins)
 
     @property
     @abstractmethod
@@ -162,6 +163,13 @@ class PluginFactory(ABC):
     def yield_plugins(self):
         """Yield plugins to be used in the process."""
 
+    def decorate_plugins(self, dispatcher, plugins):
+        """
+        Decorate the plugins to track the process life cycle.
+        @param dispatcher: middleware dispatcher
+        @param plugins: list of plugins
+        """
+
 
 class IdentifierPluginFactory(PluginFactory):
     """
@@ -172,12 +180,6 @@ class IdentifierPluginFactory(PluginFactory):
     installs them in the IdentifierPlugins and calls the methods
     stack_identification_started and stack_identification_ended on them.
     """
-
-    def __init__(
-        self, options: defaultdict, context_managers: List[ContextManager] = None
-    ):
-        super().__init__(options, context_managers)
-        self._decorate_plugins_identify_specific_stack()
 
     @property
     def plugin(self) -> type:
@@ -201,10 +203,10 @@ class IdentifierPluginFactory(PluginFactory):
                 yield plugin
                 self.middleware_dispatcher.stack_identification_ended(plugin)
 
-    def _decorate_plugins_identify_specific_stack(self):
-        for plugin in self.plugin_manager.plugins:
+    def decorate_plugins(self, dispatcher, plugins):
+        for plugin in plugins:
             plugin.identify_stack_metadata = self._identify_stack_metadata_decorator(
-                plugin, self.middleware_dispatcher
+                plugin, dispatcher
             )
 
     @staticmethod
