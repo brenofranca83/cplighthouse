@@ -22,10 +22,7 @@ class ProjectMetadataTracker(SimpleIdentificationProcessPlugin):
     name: str = field(init=False, default="ProjectMetadataTracker")
 
     def project_identified(
-        self,
-        plugin: IdentifierPlugin,
-        project: ProjectMetadata,
-        resource: Resource,
+        self, plugin: IdentifierPlugin, project: ProjectMetadata, resource: Resource
     ):
         cache: dict = resource.cache[self.name]
         if cache.get("list"):
