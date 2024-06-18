@@ -21,17 +21,10 @@ class ConsoleTracker(IdentificationProcessPlugin):
                 yield manager
 
     def process_started(self, resource: Resource):
-        for manager in self._get_progress_managers(resource):
-            task_str = "[green]Tech Stack identification"
-            start_task = manager.add_task(task_str, total=None)
-            tracker_resources = resource.cache[self.plugin_name]
-            tracker_resources["start"] = start_task
+        resource.add_pulsing_task(message="Tech Stack identification", style="green")
 
     def process_ended(self, resource: Resource):
-        for manager in self._get_progress_managers(resource):
-            tracker_resources = resource.cache[self.plugin_name]
-            start_task = tracker_resources["start"]
-            manager.update(start_task, completed=1.0)
+        resource.complete_pulsing_tasks()
 
     def plugin_started(self, plugin: Plugin, resource: Resource):
         for manager in self._get_progress_managers(resource):

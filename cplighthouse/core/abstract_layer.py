@@ -44,6 +44,12 @@ class Resource:
     def print_message_in_console(self, message_to_print):
         self.message_handler.print(message_to_print)
 
+    def add_pulsing_task(self, message: str, style: str | None = None):
+        return self.message_handler.add_pulsing_tasks(message, style)
+
+    def complete_pulsing_tasks(self):
+        return self.message_handler.complete_pulsing_tasks()
+
 
 @dataclass(frozen=True, eq=True)
 class Dependency:
