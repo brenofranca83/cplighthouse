@@ -1,4 +1,3 @@
-from collections import defaultdict
 from typing import ContextManager, List
 
 from rich.progress import Progress
@@ -7,24 +6,39 @@ from rich.progress import Progress
 class ResourceMessageHandler:
     def __init__(self, context_managers: List[ContextManager]):
         self.context_managers = context_managers
-        self.pulsing_tasks = defaultdict(list)
 
     def print(self, message: str):
         for manager in self.context_managers:
             if isinstance(manager, Progress):
                 manager.console.print(message)
 
-    def add_pulsing_tasks(self, message: str, style: str | None = None):
-        formated_message = self.message(message, style)
-        for manager in (cm for cm in self.context_managers if isinstance(cm, Progress)):
-            task_id = manager.add_task(formated_message, total=None)
-            self.pulsing_tasks[manager].append(task_id)
+    def progress_managers(self):
+        for manager in self.context_managers:
+            if isinstance(manager, Progress):
+                yield manager
 
-    def complete_pulsing_tasks(self):
+    def add_pulsing_tasks(self, message: str, style: str | None = None):
+        status = 0.0
+        formated_message = self.message(message, style)
+        pulsing_tasks = []
+        for manager in self.progress_managers():
+            task_id = manager.add_task(formated_message, total=None)
+            pulsing_tasks.append([manager, task_id, status])
+        return pulsing_tasks
+
+    @staticmethod
+    def increment_tasks(tasks):
+        for task in tasks:
+            manager, task_id, status = task
+            status += 1.0
+            task[-1] = status
+            manager.update(task_id, advance=status)
+
+    @staticmethod
+    def complete_pulsing_tasks(pulsing_tasks):
         completed = 100.0
-        for manager, tasks in self.pulsing_tasks.items():
-            for task_id in tasks:
-                manager.update(task_id, completed=completed)
+        for manager, task_id, _ in pulsing_tasks:
+            manager.update(task_id, completed=completed)
 
     @staticmethod
     def message(message: str, style: str | None = None):

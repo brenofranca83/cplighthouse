@@ -21,26 +21,28 @@ class ConsoleTracker(IdentificationProcessPlugin):
                 yield manager
 
     def process_started(self, resource: Resource):
-        resource.add_pulsing_task(message="Tech Stack identification", style="green")
+        resource.add_pulsing_task(
+            key=self.plugin_name,
+            message="Tech Stack identification",
+            style="green",
+        )
 
     def process_ended(self, resource: Resource):
-        resource.complete_pulsing_tasks()
+        resource.complete_pulsing_tasks(key=self.plugin_name)
 
     def plugin_started(self, plugin: Plugin, resource: Resource):
-        for manager in self._get_progress_managers(resource):
-            task_key = plugin.plugin_name
-            task_str = f"[green]Processing {task_key}"
-
-            processing_stacks_task = manager.add_task(task_str, total=None)
-            tracker_resources = resource.cache[self.plugin_name]
-            tracker_resources[task_key] = processing_stacks_task
+        middleware_name = self.plugin_name
+        plugin_name = plugin.get_plugin_name()
+        resource.add_pulsing_task(
+            key=middleware_name + plugin_name,
+            message=f"Processing {plugin}",
+            style="green",
+        )
 
     def plugin_ended(self, plugin: Plugin, resource: Resource):
-        for manager in self._get_progress_managers(resource):
-            task_key = plugin.plugin_name
-            tracker_resources = resource.cache[self.plugin_name]
-            processing_stacks_task = tracker_resources[task_key]
-            manager.update(processing_stacks_task, completed=100.0)
+        middleware_name = self.plugin_name
+        plugin_name = plugin.get_plugin_name()
+        resource.complete_pulsing_tasks(middleware_name + plugin_name)
 
     def project_identified(
         self,
@@ -48,8 +50,6 @@ class ConsoleTracker(IdentificationProcessPlugin):
         project: ProjectMetadata,
         resource: Resource,
     ):
-        for manager in self._get_progress_managers(resource):
-            project_type = project.project_type.name
-            tracker_resources = resource.cache[self.plugin_name]
-            processing_stacks_task = tracker_resources[project_type]
-            manager.update(processing_stacks_task, advance=1.0)
+        middleware_name = self.plugin_name
+        plugin_name = plugin.get_plugin_name()
+        resource.increment_task(key=middleware_name + plugin_name)

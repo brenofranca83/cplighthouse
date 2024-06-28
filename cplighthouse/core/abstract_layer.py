@@ -44,11 +44,16 @@ class Resource:
     def print_message_in_console(self, message_to_print):
         self.message_handler.print(message_to_print)
 
-    def add_pulsing_task(self, message: str, style: str | None = None):
-        return self.message_handler.add_pulsing_tasks(message, style)
+    def add_pulsing_task(self, key: str, message: str, style: str | None = None):
+        self.cache[key] = self.message_handler.add_pulsing_tasks(message, style)
 
-    def complete_pulsing_tasks(self):
-        return self.message_handler.complete_pulsing_tasks()
+    def increment_task(self, key: str):
+        tasks = self.cache[key]
+        self.message_handler.increment_tasks(tasks)
+
+    def complete_pulsing_tasks(self, key: str):
+        pulsing_tasks = self.cache[key]
+        self.message_handler.complete_pulsing_tasks(pulsing_tasks)
 
 
 @dataclass(frozen=True, eq=True)
