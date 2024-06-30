@@ -40,6 +40,16 @@ def test_node_package_json_should_detect_the_correct_stack(
     assert project.project_type.name == "node"
 
 
+def test_package_json_with_a_next_dependency_should_identify_a_node_project(
+    node_project_with_next_dependency,
+    node_identifier,
+):
+    # when
+    [project] = node_identifier.identify_stack(node_project_with_next_dependency)
+    # then
+    assert project.project_type.name == "node"
+
+
 def test_node_package_json_should_detect_6_source_files(
     node_project_with_6_src_files_fixture,
     node_identifier,

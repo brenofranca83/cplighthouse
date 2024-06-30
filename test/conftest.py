@@ -58,6 +58,7 @@ from .node_fixtures import (
     make_node_project_with_node_modules,
     make_node_project_with_source_file_in_packages,
     make_node_project_with_source_files_in_the_root_path,
+    make_project_with_next_dependency,
 )
 from .react_fixtures import (
     get_react_identifier,
@@ -202,6 +203,12 @@ def web_vitals_dependency_fixture():
 @pytest.fixture
 def node_identifier():
     return get_node_identifier()
+
+
+@pytest.fixture
+def node_project_with_next_dependency(data_folder_fixture):
+    project_path = make_project_with_next_dependency(data_folder_fixture)
+    yield project_path
 
 
 @pytest.fixture
