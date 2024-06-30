@@ -25,6 +25,7 @@ class NodeIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
         "nestjs",
         "loopback",
         "adonisjs",
+        "next",
     ]
 
     def sets_source_folders(
