@@ -6,7 +6,7 @@ from collections import defaultdict
 from contextlib import nullcontext
 from dataclasses import dataclass, field
 from functools import partial
-from typing import ContextManager, Generator, List
+from typing import ContextManager, List
 
 from cplighthouse.core.abstract_layer import Resource
 from cplighthouse.core.plugins.base import MiddlewarePlugin
@@ -159,9 +159,13 @@ class PluginFactory(ABC):
     def skip_middlewares(self) -> List[type]:
         """Return the middlewares to be skipped in the process."""
 
-    @abstractmethod
     def yield_plugins(self):
-        """Yield plugins to be used in the process."""
+        """This generator yield plugins to be used in given processes."""
+        with self.middleware_dispatcher:
+            for plugin in self.plugin_manager.plugins:
+                self.middleware_dispatcher.plugin_started(plugin)
+                yield plugin
+                self.middleware_dispatcher.plugin_ended(plugin)
 
     def decorate_plugins(self, dispatcher, plugins):  # noqa: B027
         """
@@ -192,16 +196,6 @@ class IdentifierPluginFactory(PluginFactory):
     @property
     def skip_middlewares(self) -> List[type]:
         return [SimpleIdentificationProcessPlugin]
-
-    def yield_plugins(self):
-        """
-        yield the list of plugins that can identify tech stacks
-        """
-        with self.middleware_dispatcher:
-            for plugin in self.plugin_manager.plugins:
-                self.middleware_dispatcher.plugin_started(plugin)
-                yield plugin
-                self.middleware_dispatcher.plugin_ended(plugin)
 
     def decorate_plugins(self, dispatcher, plugins):
         for plugin in plugins:
@@ -234,10 +228,3 @@ class TCDetectorPluginFactory(PluginFactory):
     @property
     def skip_middlewares(self) -> List[type]:
         return [SimpleTCDetectionProcessPlugin]
-
-    def yield_plugins(self) -> Generator[TCDetectorPlugin, None, None]:
-        with self.middleware_dispatcher:
-            for plugin in self.plugin_manager.plugins:
-                self.middleware_dispatcher.tc_detection_started(plugin)
-                yield plugin
-                self.middleware_dispatcher.tc_detection_ended(plugin)
