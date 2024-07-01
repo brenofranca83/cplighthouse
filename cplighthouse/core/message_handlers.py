@@ -7,10 +7,11 @@ class ResourceMessageHandler:
     def __init__(self, context_managers: List[ContextManager]):
         self.context_managers = context_managers
 
-    def print(self, message: str):
+    def print(self, message: str, style: str | None = None):
+        formatted_message = self.message(message, style)
         for manager in self.context_managers:
             if isinstance(manager, Progress):
-                manager.console.print(message)
+                manager.console.print(formatted_message)
 
     def progress_managers(self):
         for manager in self.context_managers:

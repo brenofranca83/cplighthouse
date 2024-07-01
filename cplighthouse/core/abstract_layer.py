@@ -38,11 +38,8 @@ class Resource:
 
         return None
 
-    def print_message(self, message_to_print):
-        self.message_handler.print(message_to_print)
-
-    def print_message_in_console(self, message_to_print):
-        self.message_handler.print(message_to_print)
+    def print_message(self, message_to_print, style: str | None = None):
+        self.message_handler.print(message_to_print, style)
 
     def add_pulsing_task(self, key: str, message: str, style: str | None = None):
         self.cache[key] = self.message_handler.add_pulsing_tasks(message, style)

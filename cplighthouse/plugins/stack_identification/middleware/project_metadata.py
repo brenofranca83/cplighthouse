@@ -32,9 +32,7 @@ class ProjectMetadataTracker(SimpleIdentificationProcessPlugin):
             self._print_table(project_metadata_dict, resource)
             self._write_json_output(project_metadata_dict, resource)
         else:
-            resource.print_message_in_console(
-                "[bold blue]No projects found![/bold blue]"
-            )
+            resource.print_message("No projects found!", "bold blue")
 
     def _print_table(self, object_dict, resource: Resource):
         for manager in resource.context_managers:
