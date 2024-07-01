@@ -55,10 +55,6 @@ class TCDetectorPlugin(Plugin):
 class TCDetectionProcessPlugin(MiddlewarePlugin):
 
     @abstractmethod
-    def tc_detection_started(self, plugin, resource: Resource):
-        """TC detection started"""
-
-    @abstractmethod
     def tc_projects_detection_started(self, plugin, projects, resource: Resource):
         """TC detection started for all projects"""
 
@@ -81,10 +77,6 @@ class TCDetectionProcessPlugin(MiddlewarePlugin):
     @abstractmethod
     def tc_project_detection_failed(self, plugin, project, resource: Resource):
         """TC detection failed for a project"""
-
-    @abstractmethod
-    def tc_detection_ended(self, plugin, resource: Resource):
-        """TC detection ended"""
 
     @abstractmethod
     def tc_detection_failed(self, plugin, resource: Resource):
@@ -104,7 +96,7 @@ class SimpleTCDetectionProcessPlugin(TCDetectionProcessPlugin):
     def process_started(self, resource: Resource):
         """Process started"""
 
-    def tc_detection_started(self, plugin, resource: Resource):
+    def plugin_started(self, plugin, resource: Resource):
         """TC detection started"""
 
     def tc_projects_detection_started(self, plugin, projects, resource: Resource):
@@ -125,7 +117,7 @@ class SimpleTCDetectionProcessPlugin(TCDetectionProcessPlugin):
     def tc_project_detection_failed(self, plugin, project, resource: Resource):
         """TC detection failed for a project"""
 
-    def tc_detection_ended(self, plugin, resource: Resource):
+    def plugin_ended(self, plugin, resource: Resource):
         """TC detection ended"""
 
     def tc_detection_failed(self, plugin, resource: Resource):
