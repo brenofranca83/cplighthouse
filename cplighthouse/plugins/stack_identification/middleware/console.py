@@ -1,7 +1,3 @@
-from typing import Generator
-
-from rich.progress import Progress
-
 from cplighthouse.core.abstract_layer import ProjectMetadata, Resource
 from cplighthouse.core.plugins.base import Plugin
 from cplighthouse.core.plugins.stack_identifiers import (
@@ -12,13 +8,6 @@ from cplighthouse.core.plugins.stack_identifiers import (
 
 class ConsoleTracker(IdentificationProcessPlugin):
     """Tracks the progress of the stack identification process and displays it in the console"""
-
-    def _get_progress_managers(
-        self, resource: Resource
-    ) -> Generator[Progress, None, None]:
-        for manager in resource.context_managers:
-            if isinstance(manager, Progress):
-                yield manager
 
     def process_started(self, resource: Resource):
         resource.add_pulsing_task(
