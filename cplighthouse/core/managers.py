@@ -163,7 +163,7 @@ class PluginFactory(ABC):
     def yield_plugins(self):
         """Yield plugins to be used in the process."""
 
-    def decorate_plugins(self, dispatcher, plugins):
+    def decorate_plugins(self, dispatcher, plugins):  # noqa: B027
         """
         Decorate the plugins to track the process life cycle.
         @param dispatcher: middleware dispatcher
