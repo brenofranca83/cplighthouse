@@ -50,6 +50,21 @@ def test_package_json_with_a_next_dependency_should_identify_a_node_project(
     assert project.project_type.name == "node"
 
 
+def test_package_json_with_next_should_return_2_stacks(
+    node_project_with_next_dependency,
+    node_identifier,
+    react_identifier,
+):
+    # when
+    stack_list = []
+    stack_list.extend(node_identifier.identify_stack(node_project_with_next_dependency))
+    stack_list.extend(
+        react_identifier.identify_stack(node_project_with_next_dependency)
+    )
+    # then
+    assert len(stack_list) == 2
+
+
 def test_node_package_json_should_detect_6_source_files(
     node_project_with_6_src_files_fixture,
     node_identifier,
