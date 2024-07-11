@@ -6,6 +6,7 @@ from cplighthouse.core.abstract_layer import (
     Challenge,
     ChallengeInstance,
     ProjectMetadata,
+    ProjectReport,
     Resource,
     SourceFile,
     StackDefinition,
@@ -31,17 +32,20 @@ class TCDetectorPlugin(Plugin):
 
     def detect_tcs_in_projects(
         self, projects: List[ProjectMetadata]
-    ) -> Generator[ChallengeInstance, None, None]:
+    ) -> Generator[ProjectReport, None, None]:
         """Return the TC instances in all projects"""
         for project in projects:
-            yield from self.detect_tcs_in_project(project)
+            report = self.detect_tcs_in_project(project)
+            yield report
 
-    def detect_tcs_in_project(
-        self, project: ProjectMetadata
-    ) -> Generator[ChallengeInstance, None, None]:
+    def detect_tcs_in_project(self, project: ProjectMetadata) -> ProjectReport:
         """Return the TC instances in the project"""
+        challenges = []
         for file in project.project_data.source_files:
-            yield from self.detect_tcs_in_file(file)
+            for challenge_instance in self.detect_tcs_in_file(file):
+                challenges.append(challenge_instance)
+        project_report = ProjectReport(project, challenges)
+        return project_report
 
     def detect_tcs_in_file(
         self, source_file: Path
