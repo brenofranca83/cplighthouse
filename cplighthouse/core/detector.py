@@ -1,7 +1,7 @@
 from collections import defaultdict
 from typing import ContextManager, List
 
-from cplighthouse.core.abstract_layer import ChallengeInstance, ProjectMetadata
+from cplighthouse.core.abstract_layer import ProjectMetadata, ProjectReport
 from cplighthouse.core.managers import IdentifierPluginFactory, TCDetectorPluginFactory
 
 
@@ -28,15 +28,15 @@ def identify_stacks(
 #
 def detect_technical_challenges(
     managers: List[ContextManager], options: defaultdict  # noqa
-) -> List[ChallengeInstance]:
+) -> List[ProjectReport]:
     """
     detect technical challenges that exist in a folder structure
     """
 
-    challenges_list = []
+    report_list = []
     plugin_factory = TCDetectorPluginFactory(options, managers)
     projects: List[ProjectMetadata] = options["projects"]
     for detector_plugin in plugin_factory.yield_plugins():
-        for challenge in detector_plugin.detect_tcs_in_projects(projects):
-            challenges_list.append(challenge)
-    return challenges_list
+        for report in detector_plugin.detect_tcs_in_projects(projects):
+            report_list.append(report)
+    return report_list
