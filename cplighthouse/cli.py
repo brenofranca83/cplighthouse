@@ -154,8 +154,8 @@ detect_tcs_projects_help = (
 def decorated_detect_tcs(managers, **kwargs):
     options = defaultdict(dict)
     options.update(kwargs)
-    stacks_list = detect_technical_challenges(managers, options)
-    return stacks_list
+    project_report_list = detect_technical_challenges(managers, options)
+    return project_report_list
 
 
 @app.command()
@@ -172,10 +172,10 @@ def detect_tcs(
     for folder in projects:
         stacks.extend(decorated_identify_stacks(managers, folder=folder))
 
-    tcs = decorated_detect_tcs(managers, projects=stacks)
+    project_reports = decorated_detect_tcs(managers, projects=stacks)
     console.print("\n[bold green] Technical Challenges detection finished!")
-    console.print(tcs)
-    return tcs
+    console.print(project_reports)
+    return project_reports
 
 
 if __name__ == "__main__":
