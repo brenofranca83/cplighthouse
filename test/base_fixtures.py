@@ -83,3 +83,9 @@ def create_project(folder_path: Path, files: dict):
 
 def make_dependency(name, version=""):
     return Dependency(name=name, version=version)
+
+
+def make_filepath_str(data_folder, filename):
+    file_path = get_path_from_str(data_folder, filename)
+    yield str(file_path)
+    remove_path(file_path)
