@@ -333,7 +333,7 @@ def java_project_fixture(data_folder_fixture):
 @pytest.fixture
 def java_test_project_with_one_tc_fixture(data_folder_fixture):
     project_path = make_maven_simple_test_project_with_one_tc(data_folder_fixture)
-    yield project_path
+    yield str(project_path)
 
 
 @pytest.fixture
