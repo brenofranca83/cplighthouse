@@ -71,7 +71,9 @@ class TCDetectionProcessPlugin(MiddlewarePlugin):
         """TC detected"""
 
     @abstractmethod
-    def tc_project_detection_ended(self, plugin, project, resource: Resource):
+    def tc_project_detection_ended(
+        self, plugin, project, project_report, resource: Resource
+    ):
         """TC detection ended for a project"""
 
     @abstractmethod
@@ -112,7 +114,9 @@ class SimpleTCDetectionProcessPlugin(TCDetectionProcessPlugin):
     def tc_detected(self, tc, plugin, project, resource: Resource):
         """TC detected"""
 
-    def tc_project_detection_ended(self, plugin, project, resource: Resource):
+    def tc_project_detection_ended(
+        self, plugin, project, project_report, resource: Resource
+    ):
         """TC detection ended for a project"""
 
     def tc_projects_detection_ended(self, plugin, projects, resource: Resource):
