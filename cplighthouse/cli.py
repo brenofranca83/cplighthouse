@@ -158,9 +158,15 @@ def decorated_detect_tcs(managers, **kwargs):
     return project_report_list
 
 
+tc_detection_json_output_option = typer.Option(
+    "cplighthouse_tc_data.json", help="Write output to a JSON file"
+)
+
+
 @app.command()
 def detect_tcs(
     projects: Annotated[List[str], typer.Argument(help=detect_tcs_projects_help)] = ...,
+    json_output: Optional[str] = tc_detection_json_output_option,
 ):
     """
     Detect all TCs for all projects in every supported stack
@@ -172,7 +178,11 @@ def detect_tcs(
     for folder in projects:
         stacks.extend(decorated_identify_stacks(managers, folder=folder))
 
-    project_reports = decorated_detect_tcs(managers, projects=stacks)
+    project_reports = decorated_detect_tcs(
+        managers,
+        projects=stacks,
+        json_output=json_output,
+    )
     console.print("\n[bold green] Technical Challenges detection finished!")
     console.print(project_reports)
     return project_reports
