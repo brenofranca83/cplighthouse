@@ -228,3 +228,19 @@ class TCDetectorPluginFactory(PluginFactory):
     @property
     def skip_middlewares(self) -> List[type]:
         return [SimpleTCDetectionProcessPlugin]
+
+    def decorate_plugins(self, dispatcher, plugins):
+        for plugin in plugins:
+            self.patch_detect_tcs_in_project(dispatcher, plugin)
+
+    @staticmethod
+    def patch_detect_tcs_in_project(dispatcher, plugin):
+        detect_tcs_in_project_method = plugin.detect_tcs_in_project
+
+        def detect_tcs_in_project_wrapper(project):
+            dispatcher.tc_project_detection_started(plugin, project)
+            project_report = detect_tcs_in_project_method(project)
+            dispatcher.tc_project_detection_ended(plugin, project, project_report)
+            return project_report
+
+        plugin.detect_tcs_in_project = detect_tcs_in_project_wrapper
