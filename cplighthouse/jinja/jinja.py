@@ -4,6 +4,25 @@ from shutil import copy
 from jinja2 import Environment, FileSystemLoader
 
 
+class ProjectReportHtml:
+    def load_template(self):
+        loader = FileSystemLoader(get_templates_folder_path())
+        env = Environment(loader=loader)
+        env.filters["path_to_logo"] = path_to_logo_cplighthouse
+        self.template = env.get_template("project_report.html")
+
+    def create_report(self, project_report, path_file_to_write: Path):
+        self.project_report = project_report
+        self.path_file_to_write = path_file_to_write
+        render = self.template.render(
+            project_list=[project_report],
+            path_file_to_write=Path(self.path_file_to_write),
+        )
+
+        with open(self.path_file_to_write, "w", encoding="utf-8") as file:
+            file.write(render)
+
+
 class Report:
     def load_template(self):
         loader = FileSystemLoader(get_templates_folder_path())
@@ -35,6 +54,12 @@ def creating_report(json_info: dict, path_file_to_write: Path):
     template = Report()
     template.load_template()
     template.create_report(json_info, path_file_to_write)
+
+
+def creating_project_report(project_report, path_file_to_write):
+    template = ProjectReportHtml()
+    template.load_template()
+    template.create_report(project_report, path_file_to_write)
 
 
 def path_relative_to_the_repository(source_folders: list, path):
