@@ -11,15 +11,13 @@ class ProjectReportHtml:
         env.filters["path_to_logo"] = path_to_logo_cplighthouse
         self.template = env.get_template("project_report.html")
 
-    def create_report(self, project_report, path_file_to_write: Path):
-        self.project_report = project_report
-        self.path_file_to_write = path_file_to_write
+    def create_report(self, project_reports, path_file_to_write: Path):
         render = self.template.render(
-            project_list=[project_report],
-            path_file_to_write=Path(self.path_file_to_write),
+            project_list=project_reports,
+            path_file_to_write=path_file_to_write,
         )
 
-        with open(self.path_file_to_write, "w", encoding="utf-8") as file:
+        with open(path_file_to_write, "w", encoding="utf-8") as file:
             file.write(render)
 
 
@@ -56,10 +54,10 @@ def creating_report(json_info: dict, path_file_to_write: Path):
     template.create_report(json_info, path_file_to_write)
 
 
-def creating_project_report(project_report, path_file_to_write):
+def creating_project_report(project_reports, path_file_to_write):
     template = ProjectReportHtml()
     template.load_template()
-    template.create_report(project_report, path_file_to_write)
+    template.create_report(project_reports, path_file_to_write)
 
 
 def path_relative_to_the_repository(source_folders: list, path):

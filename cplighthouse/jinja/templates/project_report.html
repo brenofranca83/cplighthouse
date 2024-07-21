@@ -90,19 +90,19 @@
       }
 
       @media only screen and (max-width: 600px) {
-				.invoice-box {
-					display: block;
-					text-align: center;
-				}
-			}
+        .invoice-box {
+          display: block;
+          text-align: center;
+        }
+      }
     </style>
   </head>
 
   <body>
     <div class="invoice-box">
       <div>
-        <img id="logo" src={{path_file_to_write|path_to_logo}} />
-        <h1> Continuous Practices Light House <h1>
+        <img id="logo" src="{{path_file_to_write|path_to_logo}}" />
+        <h1>Continuous Practices Light House</h1>
       </div>
 
       <h1>Project Report:</h1>
@@ -125,7 +125,7 @@
         </tr>
 
         <tr class="challenge-content">
-          <td style="font-weight: bold">Challenge tittle</td>
+          <td style="font-weight: bold">Challenge Title</td>
           <td style="font-weight: bold">Location</td>
         </tr>
         {%for challenge in project.challenges%}
@@ -143,29 +143,29 @@
       </table>
 
       {%endfor%}
-      <script>
-        var coll = document.getElementsByClassName("collapsible");
-        var i;
-
-        for (i = 0; i < coll.length; i++) {
-          coll[i].addEventListener("click", function () {
-            this.classList.toggle("active");
-            var table = this.closest("table");
-            var contents = table.getElementsByClassName("challenge-content");
-            for (var j = 0; j < contents.length; j++) {
-              if (
-                contents[j].style.display === "none" ||
-                !contents[j].style.display
-              ) {
-                contents[j].style.display = "table-row";
-              } else {
-                contents[j].style.display = "none";
-              }
-            }
-            this.innerHTML = this.innerHTML == "+" ? "-" : "+";
-          });
-        }
-      </script>
     </div>
+    <script>
+      var coll = document.getElementsByClassName("collapsible");
+      var i;
+
+      for (i = 0; i < coll.length; i++) {
+        coll[i].addEventListener("click", function () {
+          this.classList.toggle("active");
+          var table = this.closest("table");
+          var contents = table.getElementsByClassName("challenge-content");
+          for (var j = 0; j < contents.length; j++) {
+            if (
+              contents[j].style.display === "none" ||
+              !contents[j].style.display
+            ) {
+              contents[j].style.display = "table-row";
+            } else {
+              contents[j].style.display = "none";
+            }
+          }
+          this.innerHTML = this.innerHTML == "+" ? "-" : "+";
+        });
+      }
+    </script>
   </body>
 </html>
