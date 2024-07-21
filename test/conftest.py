@@ -70,6 +70,9 @@ from .react_fixtures import (
     make_web_vitals_dependency,
 )
 from .test_jinja.jinja_fixtures import (
+    make_project_report_with_5_challenges_on_same_project,
+    make_project_report_with_5_projects,
+    make_simple_project_report,
     project_metadata_with_1_project,
     project_metadata_with_2_project,
     project_metadata_with_2_projects_with_the_same_name,
@@ -381,6 +384,24 @@ def jinja_project_metadata_with_2_stacks_and_projects_fixture():
 @pytest.fixture
 def jinja_project_metadata_with_3_stacks_fixture():
     return project_metadata_with_3_stacks
+
+
+# TODO: repensar os nomes
+
+
+@pytest.fixture
+def jinja_simple_project_report():
+    return make_simple_project_report()
+
+
+@pytest.fixture
+def jinja_project_report_with_5_challenges():
+    return make_project_report_with_5_challenges_on_same_project()
+
+
+@pytest.fixture
+def jinja_project_report_with_5_projects():
+    return make_project_report_with_5_projects()
 
 
 @pytest.fixture
