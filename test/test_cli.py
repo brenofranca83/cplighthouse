@@ -108,9 +108,12 @@ def extract_challenges_results_from_json(json_path):
     challenges = []
     with open(json_path, "r", encoding="UTF-8") as json_file:
         project_reports = json.load(json_file)
-    for key, value in project_reports.items():
-        if key == "challenges":
-            challenges.extend(value)
+    for key, reports in project_reports.items():
+        if key == "reports":
+            for report in reports:
+                for report_key, value in report.items():
+                    if report_key == "challenges":
+                        challenges.extend(value)
     return challenges
 
 
@@ -356,9 +359,9 @@ def test_detect_tcs_command_with_json_output(
     # when
     result = runner.invoke(app, command_line_arguments)
     # then
-    project_report = extract_challenges_results_from_json(
+    challenges = extract_challenges_results_from_json(
         json_output_tc_detection_path_fixture
     )
-    challenge_count = len(project_report)
+    challenge_count = len(challenges)
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert challenge_count == 1
