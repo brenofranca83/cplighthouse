@@ -9,6 +9,8 @@ from cplighthouse.core.message_handlers import ResourceMessageHandler
 from cplighthouse.core.technical_challenges import Challenge, Location
 
 from .dataclasses_override import asdict
+from .exceptions import CPLightHouseException
+
 default_dict_of_dicts = partial(defaultdict, dict)
 
 
@@ -293,10 +295,20 @@ class StackDefinition:
     dependencies: List[Dependency]
 
 
+class ProjectReportMismatchingMetadataException(CPLightHouseException):
+    pass
+
+
 @dataclass(frozen=True)
 class ProjectReport:
     metadata: ProjectMetadata
-    challenges: List[ChallengeInstance]
+    challenges: Set[ChallengeInstance]
+
+    def __iadd__(self, other):
+        if self.metadata == other.metadata:
+            self.challenges.update(other.challenges)
+            return self
+        raise ProjectReportMismatchingMetadataException
 
     @property
     def id(self):
