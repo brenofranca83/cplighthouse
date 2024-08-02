@@ -22,6 +22,9 @@ class ChallengeType(Enum):
         obj.acronym = acronym
         return obj
 
+    def to_dict(self):
+        return {"id": self.value, "title": self.title, "acronym": self.acronym}
+
 
 @unique
 class ChallengeCategory(Enum):
@@ -45,6 +48,9 @@ class ChallengeCategory(Enum):
         obj.title = title
         obj.type = category_type
         return obj
+
+    def to_dict(self):
+        return {"id": self.value, "title": self.title, "type": self.type.to_dict()}
 
 
 @unique
@@ -494,6 +500,13 @@ class Challenge(Enum):
     @property
     def type(self):
         return self.category.type
+
+    def to_dict(self):
+        return {
+            "id": self.value,
+            "title": self.title,
+            "category": self.category.to_dict(),
+        }
 
 
 @unique
