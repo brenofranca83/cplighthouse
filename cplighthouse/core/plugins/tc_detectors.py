@@ -40,10 +40,10 @@ class TCDetectorPlugin(Plugin):
 
     def detect_tcs_in_project(self, project: ProjectMetadata) -> ProjectReport:
         """Return the TC instances in the project"""
-        challenges = []
+        challenges = set()
         for file in project.project_data.source_files:
             for challenge_instance in self.detect_tcs_in_file(file):
-                challenges.append(challenge_instance)
+                challenges.add(challenge_instance)
         project_report = ProjectReport(project, challenges)
         return project_report
 
