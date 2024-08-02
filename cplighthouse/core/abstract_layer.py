@@ -265,6 +265,16 @@ class ChallengeInstance:
     challenge: Challenge
     location: Location
 
+    def __dict_factory_override__(self):
+        normal_dict = {k: getattr(self, k) for k in self.__dataclass_fields__}
+        result_dict = {}
+        for key, value in normal_dict.items():
+            if isinstance(value, Challenge):
+                result_dict[key] = value.to_dict()
+            else:
+                result_dict[key] = value
+        return result_dict
+
 
 @dataclass(frozen=True)
 class StackDefinition:
