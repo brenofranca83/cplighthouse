@@ -199,6 +199,10 @@ class ProjectData:
             for path in project_type.source_paths(folder, forbidden_paths):
                 self.source_files.append(path)
 
+    @property
+    def id(self):
+        return f"{self.name}:{self.path}"
+
 
 @dataclass
 class ProjectMetadata:
@@ -214,6 +218,12 @@ class ProjectMetadata:
             data = asdict(project.project_data)
             projects_dict[project.project_type.get_id()].append(data)
         return projects_dict
+
+    @property
+    def id(self):
+        data_id = self.project_data.id
+        type_id = self.project_type.get_id()
+        return f"{type_id}:{data_id}"
 
 
 @dataclass(frozen=True)
@@ -286,6 +296,10 @@ class StackDefinition:
 class ProjectReport:
     metadata: ProjectMetadata
     challenges: List[ChallengeInstance]
+
+    @property
+    def id(self):
+        return f"{self.metadata.id}"
 
 
 @dataclass(frozen=True)
