@@ -1,13 +1,14 @@
 from collections import defaultdict
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
-from typing import ContextManager, Generator, List, Set, Union
+from typing import ContextManager, Dict, Generator, List, Set, Union
 
 from cplighthouse.core.finders import get_paths_generator
 from cplighthouse.core.message_handlers import ResourceMessageHandler
 from cplighthouse.core.technical_challenges import Challenge, Location
 
+from .dataclasses_override import asdict
 default_dict_of_dicts = partial(defaultdict, dict)
 
 
@@ -306,3 +307,31 @@ class ProjectReport:
 class SourceFile:
     path: Path
     content: str
+
+
+@dataclass
+class ProjectReportContainer:
+    report_container: Dict[str, ProjectReport] = field(default_factory=dict)
+
+    def accumulate(self, report: ProjectReport):
+        report_id = report.id
+        if self.report_container.get(report_id):
+            self.report_container[report_id] += report
+        else:
+            self.report_container[report_id] = report
+
+    def reports_generator(self) -> Generator[ProjectReport, None, None]:
+        for report in self.report_container.values():
+            yield report
+
+    def list(self) -> List[ProjectReport]:
+        report_list = list(self.reports_generator())
+        return report_list
+
+    def get_serializable_list(self) -> List[dict]:
+        serializable_list = [asdict(report) for report in self.reports_generator()]
+        return serializable_list
+
+    def get_dict(self) -> dict:
+        report_dict = {"reports": self.get_serializable_list()}
+        return report_dict
