@@ -1,7 +1,11 @@
 from collections import defaultdict
 from typing import ContextManager, List
 
-from cplighthouse.core.abstract_layer import ProjectMetadata, ProjectReport
+from cplighthouse.core.abstract_layer import (
+    ProjectMetadata,
+    ProjectReport,
+    ProjectReportContainer,
+)
 from cplighthouse.core.managers import IdentifierPluginFactory, TCDetectorPluginFactory
 
 
@@ -33,10 +37,10 @@ def detect_technical_challenges(
     detect technical challenges that exist in a folder structure
     """
 
-    report_list = []
+    report_container = ProjectReportContainer()
     plugin_factory = TCDetectorPluginFactory(options, managers)
     projects: List[ProjectMetadata] = options["projects"]
     for detector_plugin in plugin_factory.yield_plugins():
         for report in detector_plugin.detect_tcs_in_projects(projects):
-            report_list.append(report)
-    return report_list
+            report_container.accumulate(report)
+    return report_container.list()
