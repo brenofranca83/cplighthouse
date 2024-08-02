@@ -15,6 +15,8 @@ def _asdict_inner(obj, dict_factory):
                 ):
                     user_dict[key] = _asdict_inner(value, dict_factory)
             return user_dict
+    elif isinstance(obj, set):
+        return list(_asdict_inner(v, dict_factory) for v in obj)
     return _asdict_inner_actual(obj, dict_factory)
 
 
