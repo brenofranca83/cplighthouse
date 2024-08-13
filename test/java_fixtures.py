@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from cplighthouse.plugins.stack_identification.java_identifier import (
+    GradleJavaIdentifierPlugin,
     JavaIdentifierPlugin,
 )
 
@@ -136,6 +137,10 @@ public class Junit4OneCaseOneIgnoredAnnotationFirstTest {
 
 def get_java_identifier():
     return JavaIdentifierPlugin()
+
+
+def get_gradle_java_identifier():
+    return GradleJavaIdentifierPlugin()
 
 
 def make_maven_project(folder_path):

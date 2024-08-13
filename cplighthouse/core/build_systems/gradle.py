@@ -4,11 +4,13 @@ import subprocess
 from pathlib import Path
 from typing import List
 
-from cplighthouse.core.stack_identifiers import Dependency, ProjectDataBuildProvider
+from cplighthouse.core.abstract_layer import Dependency
+from cplighthouse.core.plugins.stack_identifiers import ProjectDataBuildProvider
 
 
 class Gradle(ProjectDataBuildProvider):
     def __init__(self, path: Path, source_folders: List[Path]):
+        self.set_jdk_by_gradle_version(path)
         project_name, subprojects = self._extract_project_and_subprojects_names(path)
         dependencies = self._extract_gradle_dependencies(path, subprojects)
         super().__init__(
@@ -58,8 +60,52 @@ class Gradle(ProjectDataBuildProvider):
         elif system == "Windows":
             gradlew_file = root_folder / "gradlew.bat"
 
-        command = [f"{gradlew_file}", "-p", f"{root_folder}", "projects"]
+        command = [
+            f"{gradlew_file}",
+            "-p",
+            f"{root_folder}",
+            "projects",
+        ]
         return command
+
+    def set_jdk_by_gradle_version(self, path: Path):
+        version = self._get_gradlew_version(path)
+        major, minor = int(version.split(".")[0]), int(version.split(".")[1])
+        if major > 8 or (major == 8 and minor >= 5):
+            self._set_jdk21()
+        else:
+            self._set_jdk8()
+
+    def _get_gradlew_version(self, path: Path) -> str:
+        root_folder = path.parent
+        properties_file = root_folder / "gradle/wrapper/gradle-wrapper.properties"
+
+        try:
+            with open(properties_file, "r", encoding="UTF-8") as file:
+                for line in file:
+                    if line.startswith("distributionUrl"):
+                        url = line.split("=")[-1]
+                        distribution = url.split("/")[-1]
+                        version = distribution.split("-")[1]
+                        return version
+            return None
+        except FileNotFoundError as exc:
+            raise exc
+
+    def _set_jdk(self, version: int):
+        command = [
+            f"export JAVA_HOME=$JAVA_HOME_{version}_X64 && export PATH=$JAVA_HOME/bin:$PATH"
+        ]
+        try:
+            subprocess.run(command, shell=True, check=True)
+        except subprocess.CalledProcessError as exc:
+            raise exc
+
+    def _set_jdk8(self):
+        self._set_jdk(8)
+
+    def _set_jdk21(self):
+        self._set_jdk(21)
 
     def _set_gradle_dependencies_syntax(self, path: Path, subproject: str) -> List[str]:
         system = platform.system()
