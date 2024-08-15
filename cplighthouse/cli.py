@@ -162,11 +162,14 @@ tc_detection_json_output_option = typer.Option(
     "cplighthouse_tc_data.json", help="Write output to a JSON file"
 )
 
+verbose_option = typer.Option(False, help="Be verbose at console output")
+
 
 @app.command()
 def detect_tcs(
     projects: Annotated[List[str], typer.Argument(help=detect_tcs_projects_help)] = ...,
     json_output: Optional[str] = tc_detection_json_output_option,
+    verbose: Optional[bool] = verbose_option,
 ):
     """
     Detect all TCs for all projects in every supported stack
@@ -184,7 +187,8 @@ def detect_tcs(
         json_output=json_output,
     )
     console.print("\n[bold green] Technical Challenges detection finished!")
-    console.print(project_reports)
+    if verbose:
+        console.print(project_reports)
     return project_reports
 
 
