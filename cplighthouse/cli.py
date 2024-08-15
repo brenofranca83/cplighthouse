@@ -1,6 +1,6 @@
 from collections import defaultdict
 from pathlib import Path
-from typing import Annotated, ContextManager, List
+from typing import Annotated, ContextManager, List, Optional
 
 import questionary
 import typer
@@ -14,7 +14,7 @@ from cplighthouse.__init__ import __version__
 from cplighthouse.core.abstract_layer import ProjectMetadata
 from cplighthouse.core.detector import detect_technical_challenges, identify_stacks
 from cplighthouse.core.exceptions import OperationCanceled
-from cplighthouse.core.managers import DetectorPluginFactory, IdentifierPluginFactory
+from cplighthouse.core.managers import IdentifierPluginFactory, TCDetectorPluginFactory
 from cplighthouse.git import (
     InvalidUrlOrDirectory,
     extract_repo_name_from_url,
