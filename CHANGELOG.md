@@ -1,3 +1,32 @@
+## v0.8.0 (2024-08-15)
+
+### Feat
+
+- **cli**: detect-tcs json option
+
+### Fix
+
+- **test_detect_tcs_command_with_json_output**: challenge count
+- **detect_technical_challenges**: using project report container
+- **TCDetectionMetadataTracker**: using project report container
+- **detect_tcs_in_project**: organizing tcs in a set to instantiate a project report
+
+### Refactor
+
+- **cli**: detect-tcs verbose option
+- **ProjectReport**: in-place add method
+- **ProjectReportContainer**: manage project reports
+- **ProjectReport**: adding a hashable id
+- **ChallengeInstance**: __dict_factory_override__ to allow jsonify
+- **technical_challenges**: enums easy to jsonify
+- **dataclasses_override**: converting set to list to support dataclass-json convertion
+- **dataclasses_override**: custom asdict to convert dataclasses to json
+- **TCDetectionMetadataTracker**: tc detection json
+- **TCDetectorPluginFactory**: detect_tcs_in_project fire events to middleware
+- **TCDetectionProcessPlugin**: tc_project_detection_ended added project_report
+- **java_test_project_with_one_tc_fixture**: return str instead of path
+- **cli**: detect_tcs returning ProjectReports
+
 ## v0.7.0 (2024-03-14)
 
 ### Feat
