@@ -2,7 +2,8 @@ from pathlib import Path
 from typing import Generator, List
 from xml.dom.minidom import Document, Element, Node, parseString
 
-from cplighthouse.core.stack_identifiers import Dependency, ProjectDataBuildProvider
+from cplighthouse.core.abstract_layer import Dependency
+from cplighthouse.core.plugins.stack_identifiers import ProjectDataBuildProvider
 
 
 class Maven(ProjectDataBuildProvider):

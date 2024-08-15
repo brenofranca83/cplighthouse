@@ -3,7 +3,7 @@ from collections import defaultdict
 from contextlib import nullcontext
 from pathlib import Path
 
-from cplighthouse.core.stack_identifiers import Dependency
+from cplighthouse.core.abstract_layer import Dependency
 
 
 def get_manager_list():
@@ -83,3 +83,9 @@ def create_project(folder_path: Path, files: dict):
 
 def make_dependency(name, version=""):
     return Dependency(name=name, version=version)
+
+
+def make_filepath_str(data_folder, filename):
+    file_path = get_path_from_str(data_folder, filename)
+    yield str(file_path)
+    remove_path(file_path)

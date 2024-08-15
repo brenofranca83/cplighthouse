@@ -1,0 +1,376 @@
+REQ_ID,REQ_Description,TC_ID,TC_Title,TC_Category,TC_Description,REC_ID,REC_General_Portuguese,REC_General_English,REC_Description_Portuguese,REC_Description_English,REC_Reference
+1,"Visando manter a segurança promovida pela suite de testes, garanta que todos os testes unitários e testes de componentes sejam executados na build",7,skip failed tests,testing,Skipping a failed test can fix a broken build but addresses a symptom rather than fixing the cause. It threatens the safety provided by the test suite,1,"Verifique o motivo dos testes serem pulados, então defina se é caso de ajusta-los ou elimina-los.","
+Check the reason for the tests being skipped, then decide whether to adjust or eliminate them.","Testes unitários que quebram build devem ser tratados até a próxima commit build, pois fazem parte da evolução do sistema.
+Se os testes são pulados por demandarem muito tempo na execução, certifique-se de que são executados no momento correto. Para mais informações veja Tempo de Execução dos Testes
+Livro: Continuous Integration: Improving Software Quality and Reducing Risk. Paul M. Duvall with Steve Matyas and Andrew Glover
+
+Se os testes são pulados por necessitarem de dados envelhecidos e/ou de uma integração anterior, uma alternativa é utilizar ferramentas de geração de dados sintéticos baseados em IA. Dessa forma os dados sintéticos ficam muito próximos do real. Segue link com lista e comparações de ferramentas: https://www.guru99.com/pt/test-data-generation-tools.html
+","Unit tests that break build must be handled until the next build commit, as they are part of the system's evolution.
+If tests are skipped because they take too long to run, make sure they are run at the correct time.
+For more information see Test Execution Time
+Book: Continuous Integration: Improving Software Quality and Reducing Risk. Paul M. Duvall with Steve Matyas and Andrew Glover
+
+If tests are skipped because they require aged data and/or previous integration, an alternative is to use AI-based synthetic data generation tools. This way the synthetic data is very close to the real one. Below is a link with a list and comparisons of tools: https://www.guru99.com/pt/test-data-generation-tools.html ","Book: Continuous Integration: Improving Software Quality and Reducing Risk. Paul M. Duvall with Steve Matyas and Andrew Glover
+https://www.guru99.com/pt/test-data-generation-tools.html "
+1,"Visando manter a segurança promovida pela suite de testes, garanta que todos os testes unitários e testes de componentes sejam executados na build",147,Testes pulados,testing,"Testes pulados em geral contribuem para dificultar o exercício de CPs por conta de motivos comuns associados à pular testes automatizados: o teste funcionava no passado, mas uma nova modificação fez com que o mesmo deixasse de funcionar; ou o resultado do teste não era determinístico e eventualmente mudava sem alteração no código-fonte por exemplo",1,"Verifique o motivo dos testes serem pulados, então defina se é caso de ajusta-los ou elimina-los.
+","
+Check the reason for the tests being skipped, then decide whether to adjust or eliminate them.
+","Testes unitários que quebram build devem ser tratados até a próxima commit build, pois fazem parte da evolução do sistema.
+Se os testes são pulados por demandarem muito tempo na execução, certifique-se de que são executados no momento correto. Para mais informações veja Tempo de Execução dos Testes
+Livro: Continuous Integration: Improving Software Quality and Reducing Risk. Paul M. Duvall with Steve Matyas and Andrew Glover
+
+Se os testes são pulados por necessitarem de dados envelhecidos e/ou de uma integração anterior, uma alternativa é utilizar ferramentas de geração de dados sintéticos baseados em IA. Dessa forma os dados sintéticos ficam muito próximos do real. Segue link com lista e comparações de ferramentas: https://www.guru99.com/pt/test-data-generation-tools.html
+","Unit tests that break build must be handled until the next build commit, as they are part of the system's evolution.
+If tests are skipped because they take too long to run, make sure they are run at the correct time.
+For more information see Test Execution Time
+Book: Continuous Integration: Improving Software Quality and Reducing Risk. Paul M. Duvall with Steve Matyas and Andrew Glover
+
+If tests are skipped because they require aged data and/or previous integration, an alternative is to use AI-based synthetic data generation tools. This way the synthetic data is very close to the real one. Below is a link with a list and comparisons of tools: https://www.guru99.com/pt/test-data-generation-tools.html ","Book: Continuous Integration: Improving Software Quality and Reducing Risk. Paul M. Duvall with Steve Matyas and Andrew Glover
+https://www.guru99.com/pt/test-data-generation-tools.html "
+2,Mantenha a segurança promovida pela suite de testes,25,flaky tests,testing,Flaky tests may unnecessarily fail the build,2,"Investigue a causa para direcionar a correção do teste.
+","Investigate the cause to direct test correction.
+","Flaky Tests podem ocorrer por causas distintas. Sendo assim é indispensável investigar e corrigir o motivo.
+Aqui estão algumas dicas para ajudá-lo em sua investigação:
+Ao primeiro aparecimento de um teste instável, conserte-o imediatamente ou o mais rápido possível.
+Para encontrar testes instáveis ​​em sua suíte, siga um teste durante alguns dias para entender seu comportamento. Você poderia começar analisando o histórico do pipeline de CI.
+Salve qualquer informação que possa ajudá-lo a encontrar a causa raiz da instabilidade do teste. Podem ser logs de eventos, mapas de memória, etc.
+Se erros esquisitos puderem acontecer por causa da Interface do Usuário, configure sua estrutura de teste para despejar HTML ou capturas de tela quando um teste falhar.
+Documente cada teste instável e adicione mais informações, se tiver.
+Se não for óbvio como consertar, analise todos os dados coletados.
+Aqui estão algumas causas comuns:
+- Diferenças ambientais
+- Código não determinístico
+- Código assíncrono
+- Simultaneidade
+- Dependência de pedido
+- Suposições inadequadas
+Artigo: https://semaphoreci.com/community/tutorials/how-to-deal-with-and-eliminate-flaky-tests
+Outra abordagem é a adoção alguns cuidados para evitar Flaky Tests. Veja mais detalhes no artigo: https://qamayankgupta.medium.com/how-to-fix-a-flaky-test-773d20ea4778
+Um estudo mostrou a relação de alguns tests smells com flaky tests. Sendo assim, é recomendado a eliminação dos tests smells: Resource Optismism. Indirect testing e Test Run War. Segue link do artigo: https://fpalomba.github.io/pdf/Conferencs/C21.pdf ","
+Flaky Tests can occur for different reasons. Therefore, it is essential to investigate and correct the reason.
+Here are some tips to help you with your investigation:
+On the first appearance of a flaky test, fix it right away or as soon as possible.
+To find a flaky tests in your suite, follow a test over a few days to understand its behavior. You could begin, analyzing the CI pipeline history.
+Save any information that can help you find the root cause of the flakiness. It could be event logs, memory maps, etc.
+If the flaky erros could happen because of UI, configure your test framework to dump HTML or screenshots when a test fails.
+Document every flaky test and add more information if you have.
+If its not obvious how to fix, analyze all the data garnered.
+Here are some common causes:
+- Environmental differences
+- Non-deterministic code
+- Asynchronous code
+- Concurrency
+- Order dependency
+- Improper assumptions
+Article: https://semaphoreci.com/community/tutorials/how-to-deal-with-and-eliminate-flaky-tests
+Another approach is to take some precautions to avoid Flaky Tests. See more details in the article: https://qamayankgupta.medium.com/how-to-fix-a-flaky-test-773d20ea4778
+A study showed the relationship between some test smells and flaky tests. Therefore, it is recommended to eliminate test smells: Resource Optimism, Indirect testing and Test Run War. Here is the link to the article: https://fpalomba.github.io/pdf/Conferencs/C21.pdf ","Article: https://semaphoreci.com/community/tutorials/how-to-deal-with-and-eliminate-flaky-tests
+Article: https://qamayankgupta.medium.com/how-to-fix-a-flaky-test-773d20ea4778
+Article: https://fpalomba.github.io/pdf/Conferencs/C21.pdf "
+3,Manter a qualidade da suite de testes,51,sensitive equality,testing,JUnit classes having at least one assert statement invoking a toString method,3,"Substitua o uso do toString por um método de comparação na classe do objeto
+",The solution is to replace toString equality checks by real equality checks. ,"Refatore o código implementando um método de comparação na classe do objeto. Em seguida, substitua o uso do toString na comparação pelo método criado. Se o resultado esperado do teste for representado apenas como String, construa explicitamente um objeto contendo o valor esperado, e use o novo método para comparar este com o objeto computado.","Replace toString equality checks by real equality checks using Introduce Equality Method.
+Introduce Equality Method: If an object structure needs to be checked for equality in tests, add an implementation for the “equals” method for the object’s class. You then can rewrite the tests that use string equality to use this method. If an expected test value is only represented as a string, explicitly construct an object containing the expected value, and use the new equals method to compare it to the actually computed object.",Article: https://www.researchgate.net/publication/2534882_Refactoring_Test_Code
+3,Manter a qualidade da suite de testes,74,sensitive equality,testing,A test method invokes the toString() method of an object,3,"Substitua o uso do toString por um método de comparação na classe do objeto
+","The solution is to replace toString equality checks by real equality checks.
+","Refatore o código implementando um método de comparação na classe do objeto. Em seguida, substitua o uso do toString na comparação pelo método criado. Se o resultado esperado do teste for representado apenas como String, construa explicitamente um objeto contendo o valor esperado, e use o novo método para comparar este com o objeto computado.
+","Replace toString equality checks by real equality checks using Introduce Equality Method.
+Introduce Equality Method: If an object structure needs to be checked for equality in tests, add an implementation for the “equals” method for the object’s class. You then can rewrite the tests that use string equality to use this method. If an expected test value is only represented as a string, explicitly construct an object containing the expected value, and use the new equals method to compare it to the actually computed object.
+",Article: https://www.researchgate.net/publication/2534882_Refactoring_Test_Code
+3,Manter a qualidade da suite de testes,62,Assertion Roulette,testing,A test method contains more than one assertion statement without an explanation/message (parameter in the assertion method),4,"Atribua a asserções distintas, mensagens explícitas das falhas.
+","Add explanation in all assertions in a test method.
+","Adicione mensagem explicativa para distinguir diferentes asserções que ocorrem no mesmo teste.
+",Add Assertion Explanation: Assertions in the JUnit framework have an optional first argument to give an explanatory message to the user when the assertion fails. Testing becomes much easier when you use this message to distinguish between different assertions that occur in the same test. Maybe this argument should not have been optional…,Artigo: https://www.researchgate.net/publication/2534882_Refactoring_Test_Code
+3,Manter a qualidade da suite de testes,63,Conditional Test Logic,testing,"A test method that contains one or more control statements (i.e., if, switch, conditional expression, for, foreach and while statement)",5,"Elimine condições lógicas no código dos testes.
+","Eliminate logical conditions in the test code.
+",,"Test automaters may introduce Conditional Test Logic for several reasons:
+- They may use if statements to steer execution to a fail statement or to avoid executing certain pieces of test code when the system under test (SUT) fails to return valid data.
+- They may use loops to verify the contents of collections of objects. (Conditional Verification Logic) (This may also result in Obscure Test.)
+- They may use Conditional Test Logic to verify complex objects or polymorphic data structures. (Another form of Conditional Verification Logic.) This is just a Foreign Method[Fowler] implementation of the equals method.
+- They may use Conditional Test Logic to initialize the test fixture or Expected Object (see State Verification on page X) so they can reuse a single test to verify several different cases. (Flexible Test)
+- They may use if statements to avoid tearing down non-existant fixture objects. (Complex Teardown)
+",Fonte: http://xunitpatterns.com/Conditional%20Test%20Logic.html
+3,Manter a qualidade da suite de testes,64,Constructor Initialization,testing,A test class that contains a constructor declaration,6,"O conjunto de testes não deve ter um construtor. A inicialização dos campos deve ser no método setUp().
+","The test suite should not have a constructor. Initialization of fields should be in the setUp() method.
+",,"Ideally, the test suite should not have a constructor. Initialization of fields should be in the setUp() method. Developers who are unaware of the purpose of setUp() method would give rise to this smell by defining a constructor for the test suite.
+",https://scholarworks.rit.edu/cgi/viewcontent.cgi?article=10936&context=theses
+3,Manter a qualidade da suite de testes,65,Duplicate Assert,testing,A test method that contains more than one assertion statement with the same parameters,7,"Crie um método de teste para testar a mesma condição com valores diferentes.
+","Create one test method for testing the same condition with different values.
+",,"Create one test method for testing the same condition with different values.
+",https://arxiv.org/abs/2207.05539
+3,Manter a qualidade da suite de testes,66,Empty Test,testing,A test method that does not contain a single executable statement,8,"Analise se é o caso de implementar instruções executadas no teste, caso contrário, elimine.
+","Analyze whether it is the case to implement instructions executed in the test, if not, eliminate it.
+",,,
+3,Manter a qualidade da suite de testes,67,Exception Catching Throwing,testing,A test method that contains either a throw statement or a catch clause,9,"Remova a dependência do resultado do teste no código de tratamento de exceções.
+","Remove the dependency of test outcome on exception handling code.
+","Its ccurs when a test method is explicitly dependent on the production method throwing an exception, which may hide real problems and hamper debugging.
+","Isso ocorre quando um método de teste depende explicitamente do lançamento de uma exceção pelo método de produção, o que pode ocultar problemas reais e dificultar a depuração.
+","Article: Kim, D.J., Chen, TH.(. & Yang, J. The secret life of test smells - an empirical study on test smell evolution and maintenance. Empir Software Eng 26, 100 (2021). https://doi.org/10.1007/s10664-021-09969-1 "
+3,Manter a qualidade da suite de testes,68,General Fixture,testing,Not all fields instantiated within the setUp() method of a test class are utilized by all test methods in the same test class,10,"Use setUp apenas para aquela parte do fixture que é compartilhada por todos os testes, e coloque o resto do fixture no método que o utiliza.
+","Use setUp only for that part of the fixture that is shared by all tests, and put the rest of the fixture in the method that uses it.
+",,"The solution is to use setUp only for that part of the fixture that is shared by all tests using Fowler’s Extract Method* and put the rest of the fixture in the method that uses it using Inline Method*. If, for example, two different groups of tests require different fixtures, consider setting these up in separate methods that are explicitly invoked for each test, or spin off two separate test classes using Extract Class*.
+","Article: https://www.researchgate.net/publication/2534882_Refactoring_Test_Code
+*Book: M. Fowler. Refactoring: Improving the Design of Existing Code. Addison-Wesley, 1999."
+3,Manter a qualidade da suite de testes,69,Ignored Test,testing,A test method or class that contains the @Ignore annotation,11,"Elimine testes ignorados da sua suite.
+","Eliminate ignored tests from your suite.
+",,"Ignored test methods result in overhead with regards to compilation time and an increase in code complexity and comprehension time.
+",Article: https://testsmells.org/assets/publications/CASCON2019_TechnicalPaper.pdf
+3,Manter a qualidade da suite de testes,70,Mystery Guest,testing,A test method containing object instances of files and databases classes,12,"Elimine o uso de recursos externos. Se forem necessários recursos externos, remova dependências ocultas.
+","Eliminate the use of external resources. If external resources are needed, remove hidden dependencies.
+",,"The use of external resources can be eliminated using the refactoring Inline Resource (1). If external resources are needed, you can apply Setup External Resource (2) to remove hidden dependencies.
+Refactoring 1: Inline Resource: To remove the dependency between a test method and some external resource, we incorporate that resource in the test code. This is done by setting up a fixture in the test code that holds the same contents as the resource. This fixture is then used instead of the resource to run the test. A simple example of this refactoring is putting the contents of a file that is used into some string in the test code. If the contents of the resource are large, chances are high that you are also suffering from Eager Test (5) smell. Consider conducting Fowler’s Extract Method* or Reduce Data (4) refactorings.
+Refactoring 2: Setup External Resource: If it is necessary for a test to rely on external resources, such as directories, databases, or files, make sure the test that uses them explicitly creates or allocates these resources before testing, and releases them when done (take precautions to ensure the resource is also released when tests fail).
+","Article: https://www.researchgate.net/publication/2534882_Refactoring_Test_Code
+*Book: M. Fowler. Refactoring: Improving the Design of Existing Code. Addison-Wesley, 1999."
+3,Manter a qualidade da suite de testes,71,Print Statement,testing,A test method that invokes either the print or println or printf or write method of the System class,13,"A refatoração para endereçar esse test smell é simplismente eliminar os prints.
+","The refactoring to address this test smell is to simply eliminate the prints.
+",,"Print statements in unit tests are redundant as unit tests are executed as part of an automated script. Furthermore, they can consume computing resources or increase execution
+time if the developer calls an intensive/long-running method from within the print method.
+",Article: https://testsmells.org/assets/publications/CASCON2019_TechnicalPaper.pdf
+3,Manter a qualidade da suite de testes,72,Redundant Assertion,testing,A test method that contains an assertion statement in which the expected and actual parameters are the same,14,"Elimine asserções que retornam sempre verdadeiro ou falso.
+","Eliminate assertions that always return true or false.
+",,"Developers confirm that such code “is not needed”, ”bad style” and “should probably be removed”. Few developers indicated that the code is required for their tests to execute (possibly to support an extreme edge case).
+",Article: https://testsmells.org/assets/publications/CASCON2019_TechnicalPaper.pdf
+3,Manter a qualidade da suite de testes,73,Resource Optimism,testing,"A test method utilizes an instance of a File class without calling the method exists(), isFile() or notExists() methods of the object",15,"Garanta que os recursos necessários para o teste ou os respectivos dubles (mock) estão disponíveis.
+","Ensure that the resources required for the test or mockups are available.
+",,"Use Setup External Resource to allocate and/or initialize all resources that are used.
+Refactoring 2: Setup External Resource: If it is necessary for a test to rely on external resources, such as directories, databases, or files, make sure the test that uses them explicitly creates or allocates these resources before testing, and releases them when done (take precautions to ensure the resource is also released when tests fail).
+",Article: https://www.researchgate.net/publication/2534882_Refactoring_Test_Code
+3,Manter a qualidade da suite de testes,75,Sleepy Test,testing,A test method that invokes the Thread.sleep() method,16,"Busque alternativas para evitar o uso de pausas forçadas dos testes.
+","Look for alternatives to avoid the use of forced breaks in tests.
+",,"Developers pause execution, e.g. to simulate/handle animations, load times, and delays between events/activities. They confirm that there are risks (i.e., inconsistent results) involved
+with causing a thread to sleep and provided possible instances where their code might fail (e.g., “transition between activities”, “machine is slow for whatever reasons” and “run test on real device”). While knowingly admitting the possibility of failure of their test, sometimes developers have no other choice, or the alternative “requires more code”. Even setting a high sleep duration is not recommend as it will increase test execution time.
+",Article: https://testsmells.org/assets/publications/CASCON2019_TechnicalPaper.pdf
+3,Manter a qualidade da suite de testes,76,Unknown Test,testing,A test method that does not contain a single assertion statement and @Test(expected) annotation parameter,17,"Nomeie o método com um nome que reflita melhor seu propósito, e inclua pelo menos uma asserção.
+","Rename the test method to reflect its purpose better and includes an assertion statement to this effect.
+",,,Article: https://testsmells.org/assets/publications/IWoR2020_TechnicalPaper.pdf
+3,Manter a qualidade da suite de testes,77,Magic Number Test,testing,An assertion method that contains a numeric literal as an argument,18,"Substitua valores fixos por constantes ou variavéis, com nomes que descrevam seu significado.
+","Replace these numeric values with constants or variables, thus providing a descriptive name for the value.
+",,"The use of constants over magic numbers improve code readability/understandability, but if the meaning of a numeric value can be verified by looking only at the code, then no constant is needed.
+",Article: https://testsmells.org/assets/publications/CASCON2019_TechnicalPaper.pdf
+3,Manter a qualidade da suite de testes,78,Eager Test,testing,Occurs when a test method invokes several methods of the production object,19,"Separe o código de teste em métodos de teste que testam apenas um método.
+","Separate the test code into test methods that test only one method.
+",,"The solution is simple: separate the test code into test methods that test only one method using Fowler’s Extract Method*, using a meaningful name highlighting the purpose of the test. Note that splitting into smaller methods can slow down the tests due to increased setup/teardown overhead.
+","Article: https://www.researchgate.net/publication/2534882_Refactoring_Test_Code
+*Book: M. Fowler. Refactoring: Improving the Design of Existing Code. Addison-Wesley, 1999."
+3,Manter a qualidade da suite de testes,79,Lazy Test,testing,Occurs when multiple test methods invoke the same method of the production object,20,"Junte testes que verificam o mesmo método usando o mesmo fixture.
+","Join tests together that check the same method using the same fixture.
+",,"This occurs when several test methods check the same method using the same fixture (but for example check the values of different instance variables). Such tests often only have meaning when considering them together so they are easier to use when joined using Inline Method*.
+","Article: https://www.researchgate.net/publication/2534882_Refactoring_Test_Code
+*Book: M. Fowler. Refactoring: Improving the Design of Existing Code. Addison-Wesley, 1999."
+4,Testes devem ser executados em ambientes equivalente ao ambiente de produção,22,lack of production-like testing,testing,Testing is only performed in environments very different from production,21,"Mantenha ambientes de testes e homologação com informações e recursos necessários para garantir confiabilidade dos testes.
+","Maintain testing and approval environments with information and resources necessary to ensure test reliability.
+",,,https://www.plesk.com/blog/tips-easy-reading/5-essential-practices-unlock-your-staging-environments-full-potential/
+5,Testes não devem ser executados com recursos de produção,23,production resources used in testing,testing,"The use of production resources for
+testing purposes is considered dangerous",22,"Identifique quais recursos compartilhados com ambiente de produção representam risco, e os substituam.
+","Identify which resources shared with the production environment pose a risk, and replace them.
+",,,https://circleci.com/blog/path-to-production-how-and-where-to-segregate-test-environments/
+6,O processo de Integração Contínua deve ter testes totalmente automatizados,24,non-reproducible build due to lack of automated tests,testing,The test suite not being fully automated provoking a non-reproducible build,23,"Identifique funções criticas do sistema e garanta que sejam cobertas por testes efetivos. Garanta também que diferentes tipos de conjunto de testes sejam executados em momentos apropriados na build.
+","Identify critical system functions and ensure they are covered by effective testing. Also ensure that different types of test suites are run at appropriate times in the build.
+","Testes unitários devem ser executados sempre que alguém fizer check-in no código, já testes de integração devem executados como parte de builds secundárias ou periodicamente, além de serem executados antes de submeter o código em um repositório (na sua build privada). Testes de sistemas podem limitar automação completa pois são complexos de configurar. Considere analisar o contexto e então definir se podem ser executados fora do horário comercial, ou em builds secundárias, ou ainda periodicamente.
+","Unit tests should be run whenever someone checks in the code, integration tests should be run as part of secondary builds or periodically, in addition to being run before committing the code to a repository (in your private build). Systems tests can limit complete automation as they are complex to configure. Consider analyzing the context and then defining whether they can be run outside of business hours, or in secondary builds, or even periodically.
+",Book: Continuous Integration - Improving Software Quality and Reducing Risk
+7,A aplicação deve possuir cobertura de teste que garanta o atendimento aos requisitos da mesma,144,Dificuldade em manter cobertura de testes,Testes,"Coberturas altas de código na suite de testes automatizados são identificadas como métricas ruins para serem definidas como metas a serem batidas. Entretanto, baixas taxas de cobertura de testes são indicadores potenciais de que possa haver dificuldade em praticar CP.",24,"Mantenha a cobertura de testes. Nem todos os projetos necessitam de 100% de cobertura para garantir a segurança da suite de testes. Avalie se é necessário também diversificar o tipo de teste.
+","Maintain test coverage. Not all projects need 100% coverage to ensure the security of the test suite. Evaluate whether it is also necessary to diversify the type of test.
+","Dentre as razões para o desafio de manter cobertura de teste estão:
+- Despriorização por falta de tempo, pois monolito é dificil de testar
+- Manter design de código
+- Forte acoplamento (muitas dependencias)
+","Reasons for the challenge of maintaining test coverage include:
+- Deprioritization due to lack of time, as monolith is difficult to test
+- Maintain code design
+- Strong coupling (many dependencies)
+
+","https://martinfowler.com/bliki/TestCoverage.html
+https://martinfowler.com/bliki/AssertionFreeTesting.html
+https://martinfowler.com/articles/practical-test-pyramid.html "
+8,A aplicação deve seguir boas práticas de segurança,83,Missing Default in Case Statement,security,"Not handling all input combinations when implementing a case conditional logic. Because of this coding pattern, an attacker can guess a value, which is not handled by the case conditional statements and trigger an error. Such an error can provide the attacker unauthorized information for the system in terms of stack traces or system error",25,"Sempre adicione um bloco “else” padrão para que entradas inesperadas não acionem eventos, que podem expor informações sobre o sistema.
+","Always add a default “else” block so that unexpected input does not trigger events, which can expose information about the system.
+",,,Article: https://dl.acm.org/doi/abs/10.1145/3408897?casa_token=rl94rD-9gMAAAAAA%3Aa-ik2rJJbZ-9-QNMnM2DzWiWRO2EIP_yQ_mi1HHJXja02RaZmjusQBydyqcI0n23_7yM8gj0TQCSQQ
+8,A aplicação deve seguir boas práticas de segurança,84,No integrity check,security,"Downloading content from the Internet and not checking the downloaded content using checksums or gpg signatures. Checking for integrity provides an additional layer of security to ensure that the downloaded content is intact, and the downloaded link has not been compromised by an attacker, possibly inserting a virus payload",26,"Como os scripts IaC são usados ​​para baixar e instalar pacotes e repositórios em escala, sempre verifique o conteúdo baixado calculando hashes do conteúdo ou verificando com assinaturas GPG.
+","As IaC scripts are used to download and install packages and repositories at scale, always check downloaded content by computing hashes of the content or checking with GPG signatures.
+",,,Artigo: https://dl.acm.org/doi/abs/10.1145/3408897?casa_token=rl94rD-9gMAAAAAA%3Aa-ik2rJJbZ-9-QNMnM2DzWiWRO2EIP_yQ_mi1HHJXja02RaZmjusQBydyqcI0n23_7yM8gj0TQCSQQ
+8,A aplicação deve seguir boas práticas de segurança,90,rmRecursiveAfterMktempD,security,A rm -r should occur after a mktemp -d,27,"Remover pastas temporárias.
+Usar mktemp -d seguido de rm -r em um Dockerfile pode criar e excluir um diretório temporário, ajudando a manter a imagem pequena e a limpar dados confidenciais.","Remove temporary folders.
+Using mktemp -d followed by rm -r in a Dockerfile can create and delete a temporary directory, helping to keep the image small and clean up sensitive data.
+","Consequências imediatas da violação: desperdício de espaço
+Consequências futuras de violações: aumento da superfície de ataque
+","Immediate Violation Consequences: Space wastage
+Future Violation Consequences: Increased attack surface
+","Article: https://dl.acm.org/doi/10.1145/3377811.3380406
+Fonte: https://github.com/tdurieux/docker-parfum"
+8,A aplicação deve seguir boas práticas de segurança,92,tarSomethingRmTheSomething,security,If you run tar <X>.tar you should remove the <x>.tar file,28,"Remova os arquivos tar após a descompactação.
+Remover o arquivo .tar após extrair seu conteúdo em um Dockerfile ajuda a reduzir o tamanho da imagem final e pode melhorar o tempo de construção, além de manter o sistema de arquivos organizado e reduzir a desordem.
+","Remove tar files after decompression.
+Removing the .tar file after extracting its contents in a Dockerfile helps reduce the size of the final image and can improve build times, as well as keep the file system organized and reduce clutter.
+","Consequências imediatas da violação: desperdício de espaço
+Consequências futuras de violações: aumento da superfície de ataque
+","Immediate Violation Consequences: Space wastage
+Future Violation Consequences: Increased attack surface
+","Article: https://dl.acm.org/doi/10.1145/3377811.3380406
+Fonte: https://github.com/tdurieux/docker-parfum"
+8,A aplicação deve seguir boas práticas de segurança,93,apkAddUseNoCache,security,Use the --no-cache flag when using apk add,29,"Use o sinalizador --no-cache com apk add.
+Usar o sinalizador --no-cache com apk add em um Dockerfile pode ajudar a evitar problemas causados ​​pela instalação de pacotes desatualizados e garantir que a versão mais recente de um pacote seja instalada, mas pode aumentar o tempo de construção.
+","Use --no-cache flag with apk add.
+Using the --no-cache flag with apk add in a Dockerfile can help prevent issues caused by installing outdated packages and ensure that the latest version of a package is installed, but it can increase build times.
+","Consequências imediatas da violação: desperdício de espaço
+Consequências futuras de violações: aumento da superfície de ataque
+","Immediate Violation Consequences: Space wastage
+Future Violation Consequences: Increased attack surface
+","Article: https://dl.acm.org/doi/10.1145/3377811.3380406
+Fonte: https://github.com/tdurieux/docker-parfum"
+8,A aplicação deve seguir boas práticas de segurança,95,curlUseHttpsUrl,security,Use https:// urls with curl,30,"Usar https em vez de http com curl em um Dockerfile pode fornecer uma conexão criptografada para transferência de dados e garantir que o curl possa acessar recursos que podem exigir https.
+",Using https instead of http with curl in a Dockerfile can provide an encrypted connection for transferring data and ensure that curl can access resources that may require https.,"Consequências imediatas da violação: insegura
+Consequências futuras de violação: inseguras
+","Immediate Violation Consequences: Insecure
+Future Violation Consequences: Insecure
+","Article: https://dl.acm.org/doi/10.1145/3377811.3380406
+Fonte: https://github.com/tdurieux/docker-parfum"
+8,A aplicação deve seguir boas práticas de segurança,100,wgetUseHttpsUrl,security,Use https:// urls with wget,31,"Usar https em vez de http com wget em um Dockerfile pode fornecer uma conexão criptografada para transferência de dados e garantir que o wget possa acessar recursos que podem exigir https.
+","Using https instead of http with wget in a Dockerfile can provide an encrypted connection for transferring data and ensure that wget can access resources that may require https.
+","Consequências imediatas da violação: insegura
+Consequências futuras de violação: inseguras
+","Immediate Violation Consequences: Insecure
+Future Violation Consequences: Insecure
+","Article: https://dl.acm.org/doi/10.1145/3377811.3380406
+Fonte: https://github.com/tdurieux/docker-parfum"
+8,A aplicação deve seguir boas práticas de segurança,101,aptGetInstallRmAptLists,security,rm -r /var/lib/apt/lists/* after apt-get install to save layer space,32,"Remova /var/lib/apt/lists/* após a instalação do apt-get.
+Executar rm -rf /var/lib/apt/lists/* após apt-get install em um Dockerfile pode melhorar a eficiência e reduzir o tamanho da imagem.","Remove /var/lib/apt/lists/* after apt-get install.
+Running rm -rf /var/lib/apt/lists/* after apt-get install in a Dockerfile can improve efficiency and reduce the size of the image.
+","Consequências imediatas da violação: desperdício de espaço
+Consequências futuras de violações: aumento da superfície de ataque
+","Immediate Violation Consequences: Space wastage
+Future Violation Consequences: Increased attack surface
+","Article: https://dl.acm.org/doi/10.1145/3377811.3380406
+Fonte: https://github.com/tdurieux/docker-parfum"
+8,A aplicação deve seguir boas práticas de segurança,104,gpgVerifyAscRmAsc,security,If you run gpg --verify <X>.asc you should remove the <x>.asc file,33,"Remova o arquivo .asc após o uso.
+Geralmente, é uma boa prática remover o arquivo .asc após verificar sua assinatura, porque o arquivo .asc não serve para mais nenhum propósito depois que a assinatura for verificada.
+","Remove .asc file after usage.
+It is generally good practice to remove the .asc file after verifying its signature because the .asc file serves no further purpose once the signature has been verified.
+","Consequências imediatas da violação: desperdício de espaço
+Consequências futuras de violações: aumento da superfície de ataque
+","Immediate Violation Consequences: Space wastage
+Future Violation Consequences: Increased attack surface
+","Article: https://dl.acm.org/doi/10.1145/3377811.3380406
+Fonte: https://github.com/tdurieux/docker-parfum"
+9,Informações sigilosas da aplicação e seu entorno devem estar disponíveis apenas para autorizados,130,Presença de informações sigilosas no repositório,Segurança,"Informações como IPs, chaves, usuários e outras informações sigilosas vazando no repositório do sistema, logs, ou outros meios constituem risco à privacidade de dados e segurança das organizações e dos usuários.",34,Substitua/ Ajuste todos os códigos/ aplicações que expõem dados sigilosos a pessoas/ serviços não autorizados. ,"Replace/Adjust any codes or applications that expose sensitive data to unauthorized people/ service.
+","Commit de dados confidenciais, como uma senha ou chave SSH em um repositório Git, devem ser removidos do histórico. Para remover completamente arquivos indesejados do histórico de um repositório, você pode usar a ferramenta git filter-repo ou a ferramenta de código aberto BFG Repo-Cleaner. O link a seguir apresenta as duas ferramentas: https://docs.github.com/pt/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository ","Committing sensitive data, such as a password or SSH key to a Git repository, should be removed from history. To completely remove unwanted files from a repository's history, you can use the git filter-repo tool or the open-source BFG Repo-Cleaner tool. The following link presents both tools: https://docs.github.com/pt/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository ",https://docs.github.com/pt/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository
+17,O código da aplicação deve estar dividido em módulos independentes e coesos,123,Falta de técnicas de reuso de código,Arquitetural,Falta de reuso de código pode fazer com que a mesma funcionalidade ou regra de negócios da empresa seja reimplementada várias em vezes em partes diferentes de um sistema ou mesmo múltiplos sistemas e dificultar a comunicação entre eles.,35,"Se o código em questão se refere a regra de domínio, o reuso de código é indicado. Caso o código em questão se referir a regra da aplicação, é indicado o reuso se: haverá grande vantagem de rastreabilidade; a probabilidade da regra ser alterada ser baixa, ou se for alta, que sirva para todas as funções; existir relação semântica entre os códigos.
+","If the code in question refers to the domain rule, code reuse is indicated. If the code in question refers to the application rule, reuse is recommended if: there will be a great traceability advantage; the probability of the rule being changed is low, or if it is high, it serves all functions; there is a semantic relationship between the codes.
+","Tendo como premissa que as técnicas de reuso de código estão de acordo com a arquitetura da solução, a recomendação para este TC é a seguinte:
+Determine quais são as regras de domínio que o código em questão envolve. Lembre-se que a regra de dóminio defina-se por ser a mesma para todo o sistema/produto. Certifique-se de que apenas um componete seja responsável pela regra de domínio, para que esta seja executada de forma consistente quando seus objetos forem chamados.
+Garanta que as regras de domínio estejam dentro da entidade, e que as regras que dependem de fatores de execução (como o momento em que a ação é executada e quem está executando) estejam na camada de aplicação.
+Ao notar regras iguais ou muito parecidas em funções distintas na aplicação, considere as seguintes questões para definir se irá escolher reusar código:
+- Quantas funções compartlham essa regra? Quando mais funções, maior será a vantagem da rastreabilidade.
+- Qual a probabilidade dessa regra ser alterada? Uma vez que for alterada, servirá para todos as funções? Talvez não valha o esforço de reutilizar o codígo, se não houver vantagens de alteração conjunta.
+- Existe relação semântica entre os códigos que utilizam a regra? Regras mais genéricas podem aparecer em contextos diferentes, e um revisor de código automático pode apontar como candidato a reuso. Isso pode ser problemático, então precisa analisar.
+Caso haja dúvida se o reúso será vantajoso, aguarde evoluções do sistema para implementar o reúso caso estas evoluções sejam convergentes. Se implementar de início, talvez precise desfazer depois.","Based on the premise that code reuse techniques are in accordance with the solution architecture, the recommendation for this TC is as follows:
+Determine what domain rules the code in question involves. Remember that the domain rule is defined as being the same for the entire system/product. Make sure that only one component is responsible for the domain rule, so that it is executed consistently when its objects are called.
+Ensure that domain rules are within the entity, and rules that depend on execution factors (such as when the action is performed and who is performing it) are at the application layer.
+When you notice the same or very similar rules in different functions in the application, consider the following questions to decide whether you will choose to reuse code:
+- How many functions share this rule? The more functions, the greater the traceability advantage.
+- How likely is this rule to be changed? Once it is changed, will it serve all functions? It may not be worth the effort to reuse the code if there are no advantages to changing it together.
+- Is there a semantic relationship between the codes that use the rule? More generic rules may appear in different contexts, and an automatic code reviewer may point them out as candidates for reuse. This can be problematic, so you need to look into it.
+If there is doubt as to whether reuse will be advantageous, wait for system developments to implement reuse if these developments are convergent. If you implement it at first, you may need to undo it later.
+","Article: https://www.sciencedirect.com/science/article/abs/pii/S0164121220300960?via%3Dihub
+Book: Refactoring: Improving the Design of Existing Code - Martim Fowler"
+23,Os pipelines da aplicação devem seguir boas práticas de reuso,143,Falta de técnicas de reuso em pipelines de práticas contínuas,Práticas Contínuas,"A falta de reuso de componentes de pipelines de práticas contínuas (steps e jobs para diferentes stages e pipelines, por exemplo), pode causar problemas como aumentar os custos de desenvolvimento e manutenção da pipeline de cada sistema. Com um número considerável de sistemas, esses custo podem ser significativo e impor desafios à CPs.",36,"Estas são algumas práticas de reutilização de pipeline:
+- Torne seus componentes de pipeline unidades de código ou funcionalidade independentes e reutilizáveis.
+- Documente os componentes do seu pipeline para ter descrições, explicações e instruções claras e concisas.
+- Faça a versão dos componentes do pipeline para ter nomes, números ou tags exclusivos e identificáveis.
+- Compartilhe os componentes do seu pipeline, para que estejam disponíveis e acessíveis a outras pessoas que possam precisar ou querer usá-los ou reutilizá-los.
+","These are some practices of pipeline reuse:
+- Make your pipeline components self-contained, independent, and reusable units of code or functionality.
+- Document your pipeline components, to have clear and concise descriptions, explanations, and instructions.
+- Version your pipeline components, to have unique and identifiable names, numbers, or tags.
+- Share your pipeline components, to be available and accessible to others who may need or want to use or reuse them.","- Torne seus componentes de pipeline unidades de código ou funcionalidade independentes, independentes e reutilizáveis. Por exemplo, você pode usar funções, classes ou pacotes para encapsular seu código ou lógica e usar parâmetros, argumentos ou entradas para personalizar seus componentes.
+- Documente os componentes do seu pipeline para ter descrições, explicações e instruções claras e concisas. Por exemplo, você pode usar comentários, docstrings ou metadados para anotar seu código ou funcionalidade e usar arquivos README, manuais ou tutoriais para orientar seus usuários ou consumidores.
+- Faça a versão dos componentes do pipeline para ter nomes, números ou tags exclusivos e identificáveis. Por exemplo, você pode usar convenções de nomenclatura, controle de versão semântico ou tags git para rotular seu código ou funcionalidade e usar ramificações, confirmações ou mesclagens git para atualizar seus componentes.
+- Compartilhe os componentes do seu pipeline, o que significa que eles estão disponíveis e acessíveis para outras pessoas que possam precisar ou querer usá-los ou reutilizá-los. Por exemplo, você pode usar repositórios, plataformas ou APIs para armazenar, publicar ou expor seu código ou funcionalidade e usar licenças, citações ou reconhecimentos para regular, atribuir ou creditar seus componentes.","- Make your pipeline components self-contained, independent, and reusable units of code or functionality. For example, you can use functions, classes, or packages to encapsulate your code or logic, and use parameters, arguments, or inputs to customize your components.
+- Document your pipeline components, to have clear and concise descriptions, explanations, and instructions. For example, you can use comments, docstrings, or metadata to annotate your code or functionality, and use README files, manuals, or tutorials to guide your users or consumers.
+- Version your pipeline components,to have unique and identifiable names, numbers, or tags. For example, you can use naming conventions, semantic versioning, or git tags to label your code or functionality, and use git branches, commits, or merges to update your components.
+- Share your pipeline components, meaning that they are available and accessible to others who may need or want to use or reuse them. For example, you can use repositories, platforms, or APIs to store, publish, or expose your code or functionality, and use licenses, citations, or acknowledgments to regulate, attribute, or credit your components.
+","Article: https://fastercapital.com/content/Pipeline-reuse--How-to-reuse-and-share-your-pipeline-components-and-code-using-repositories-and-platforms.html
+https://fastercapital.com/content/Pipeline-reuse--How-to-reuse-and-leverage-your-existing-pipeline-code-and-data-using-libraries-and-modules.html
+https://medium.com/hashmapinc/creating-reusable-ci-cd-pipelines-with-gitlab-4c898de30b1e https://arxiv.org/abs/1903.05176"
+24,A aplicação não deve depender de legados,124,Dependências legadas,Tecnologia,"Essas depêndencias podem afetar o sistema de maneiras inesperadas e difíceis de identificar. Exemplos de efeitos inesperados incluem perda de desempenho, dificuldade de portabilidade, riscos de segurança, incompatibilidade com integração de novas funcionalidades, entre outros.",37,"Depender de legado implica em problemas como: segurança, manutenção, e eficiência. Para evitar esses problemas, identifique se seu sistema possui dependencia de legado. Existem ferramentas que podem te ajudar na identificação. Algumas delas são Trivy, OWASP Dependency-Check, Veracode.
+Uma vez identificado o legado, avalie como ele contribui e quais restrições/problemas está impondo. O plano para eliminar a dependência do legado vai depender do contexto. Em situações simples, uma atualização de sistema/código é sufuciente, em outras, pode ser necessário a substituição de um sistema inteiro envolvendo assim diversas áreas de uma empresa, investimento financeiro alto, migração massiva de dados, e muitas horas de trabalho.
+","Depending on legacy implies problems such as: security, maintenance, and efficiency. To avoid these problems, identify whether your system has a legacy dependency. There are tools that can help you with identification. Some of them are Trivy, OWASP Dependency-Check, Veracode .
+Once the legacy is identified, evaluate how it contributes and what restrictions/problems it is imposing. The plan to eliminate dependency on legacy will depend on the context. In simple situations, a system/code update is sufficient, in others, it may be necessary to replace an entire system, thus involving several areas of a company, high financial investment, massive data migration, and many hours of work.
+","Depender de legado implica em problemas como: segurança, manutenção, e eficiência. Para evitar esses problemas, identifique se seu sistema possui dependencia de legado. Existem ferramentas que podem te ajudar na identificação. Seguem algumas delas:
+- Trivy: identifica dependências de legados em contêineres ao escanear o sistema de arquivos do contêiner em busca de bibliotecas e componentes de software e compará-los com bancos de dados de vulnerabilidades conhecidas. Não inclui apenas as dependências principais do software instaladas no contêiner, mas também as dependências de terceiros que podem ser incluídas indiretamente por meio de bibliotecas e frameworks utilizados.
+- OWASP Dependency-Check: Não é especificamente projetado para identificar dependências de legados, é uma ferramenta projetada para identificar e gerenciar vulnerabilidades em dependências de software, incluindo aquelas que podem estar presentes devido a sistemas legados.
+- Veracode: não foi projetado para identificar dependências de legados, é uma ferramenta abrangente de segurança de aplicativos que pode ajudar a identificar e mitigar vulnerabilidades em todas as partes do software, incluindo dependências de legados.
+Uma vez identificado o legado, avalie como ele contribui e quais restrições/problemas está impondo. O plano para eliminar a dependência do legado vai depender do contexto. Em situações simples, uma atualização de sistema/código é sufuciente, em outras, pode ser necessário a substituição de um sistema inteiro envolvendo assim diversas áreas de uma empresa, investimento financeiro alto, migração massiva de dados, e muitas horas de trabalho.","Depending on legacy implies problems such as: security, maintenance, and efficiency. To avoid these problems, identify whether your system is dependent on legacy. There are tools that can help you with identification. Here are some of them:
+- Trivy: Identifies legacy dependencies in containers by scanning the container file system for libraries and software components and comparing them against databases of known vulnerabilities. It not only includes the main software dependencies installed in the container, but also third-party dependencies that can be included indirectly through used libraries and frameworks.
+- OWASP Dependency-Check: Not specifically designed to identify legacy dependencies, it is a tool designed to identify and manage vulnerabilities in software dependencies, including those that may be present due to legacy systems.
+- Veracode: Not designed to identify legacy dependencies, it is a comprehensive application security tool that can help identify and mitigate vulnerabilities in all parts of software, including legacy dependencies.
+Once the legacy is identified, evaluate how it contributes and what restrictions/problems it is imposing. The plan to eliminate dependency on legacy will depend on the context. In simple situations, a system/code update is sufficient, in others, it may be necessary to replace an entire system, thus involving several areas of a company, high financial investment, massive data migration, and many hours of work.
+","https://trivy.dev/
+https://owasp.org/www-project-dependency-check/
+https://www.veracode.com/products/software-composition-analysis "
+25,A aplicação teve ter limites de uso de recursos estabelecidos e controlados,126,Limites de uso dos recursos de cloud e cluster de conteineres não estabelecidos,Tecnologia,"Limites de uso de recurso definem uma faixa de uso dos recursos de cluster de containers (pod replicas, consumo de memória e processamento por containers, etc) ou de serviços de cloud como AWS, Azure, GCP, etc (vCPUs, discos compartilhados, máquinas virtuais, etc). Quando esses limites não são configurados, o cluster pode apresentar problemas para escalar e/ou desperdiçar recursos.",38,"Controle o limite de todos os recursos da estrutura que a aplicação utiliza.
+Os limites mais comuns se a aplicam a: CPU, memória, espaço em disco, largura de banda, número de solicitações (rede), acesso a APIs, tempo de execução de algumas funções, conexões simultâneas, tamanho de banco de dados, número de registros, taxa de transferência de dados e tempo de vida.
+","Control the limit of all framework resources that the application uses.
+The most common limits apply to: CPU, memory, disk space, bandwidth, number of requests (network), access to APIs, execution time of some functions, simultaneous connections, database size, number of records, data transfer rate and lifetime.
+","Os provedores de cloud fornecem em suas platarformas, guias para limitar o uso de seus recursos. Seguem alguns links de exemplo:
+Google:  https://cloud.google.com/resource-manager/docs/organization-policy/restricting-resources?hl=pt-br
+Amazon: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html
+Azure: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits
+
+Os provedores de containers fornecem em suas plataformas, guias para limitar o uso de seus recursos. Seguem alguns links de exemplo:
+Kubernetes: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+Red Hat: https://access.redhat.com/documentation/pt-br/openshift_container_platform/3.11/html/developer_guide/dev-guide-compute-resources
+Docker: https://docs.docker.com/config/containers/resource_constraints/ ","Cloud providers provide guides on their platforms to limit the use of their resources. Here are some example links:
+Google:  https://cloud.google.com/resource-manager/docs/organization-policy/restricting-resources?hl=pt-br
+Amazon: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html
+Azure: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits
+Container providers provide guides on their platforms to limit the use of their resources. Here are some example links:
+Kubernetes: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+Red Hat: https://access.redhat.com/documentation/pt-br/openshift_container_platform/3.11/html/developer_guide/dev-guide-compute-resources
+Docker: https://docs.docker.com/config/containers/resource_constraints/ ",
+26,Logs Persistentes da aplicação e seus recursos devem estar disponíveis,125,Não persistência de Logs,Infraestrutura,A não persistência de Logs pode tornar difícil a identificação de problemas no sistema em runtime. Logs que não podem ser consultados pois foram apagados antes que a equipe conseguisse examiná-los ou falta de logs tornam o mais trabalhoso o diagnóstico de problemas,39,"Utilize algumas das serguintes estratégias para garantir a disponibilidade de acesso a logs persistentes:
+- Armazenar os logs em banco de dados
+- Armazenar os logs em sistemas de dados distribuídos
+- Gerenciar os logs através de serviços de log gerenciados
+- Envio de log em tempo real para Log Streams
+- Centralizar logs através de sistema de coleta de logs
+","Use some of the following strategies to ensure the availability of access to persistent logs:
+- Store logs in database
+- Store logs in distributed data systems
+- Manage logs through managed log services
+- Real-time log submission to Log Streams
+- Centralize logs through a log collection system
+","Seguem alguns exemplos de serviços para captura e armazenamento de logs:
+- Apache Hadoop
+- Apache Kafta
+- Amazon S3
+- Goocle Cloud Storage
+- Azure Blob Storage
+- Elasticsearch
+- Loggly
+- Splunk
+- Sumo Logic
+- Fluentd
+- Logstash
+- Beats","Here are some examples of services for capturing and storing logs:
+- Apache Hadoop
+- Apache Kafta
+- Amazon S3
+- Goocle Cloud Storage
+- Azure Blob Storage
+- Elasticsearch
+- Loggly
+- Splunk
+- Sumo Logic
+- Fluentd
+- Logstash
+- Beats",
+27,A aplicação deve ser escalável,127,Plataformas com dificuldade em escalabilidade,Tecnologia,"Utilizar plataformas que não são inerentemente escaláveis aumenta a probabilidade de haver problemas relacionados como à dificuldade de escalar ou o desperdício de recursos. Por exemplo, desenvolver uma aplicação distribuída no Windows (que possui particularidades para containerização) pode requerer que a aplicação seja implantada em máquinas virtuais ao invés de containers causando desperdício de recursos em momentos de baixo volume de requisições pela dificuldade de desligar máquinas virtuais sub utilizadas.",40,"Se certifique de ter a especificação das necessidades de escalabilidade da aplicação, então avalie quais requisitos a plataforma atual não atende, e quais problemas causa. Com essas informações, avalie migrar para outra plataforma, ou trabalhar para minimizar os problemas mantendo a plataforma atual.
+","Make sure you have a specification of the application's scalability needs, then evaluate which requirements the current platform does not meet, and which problems it causes. With this information, evaluate migrating to another platform, or work to minimize problems by maintaining the current platform.
+","1. Como especificar necessidade de escalabilidade da minha aplicação?
+https://azure.microsoft.com/pt-br/resources/cloud-computing-dictionary/scaling-out-vs-scaling-up
+https://www.ibm.com/blog/cloud-scalability-scale-up-vs-scale-out/
+2. Quais problemas de escabilidades mais conhecidos e como contorna-los?
+3. Como migrar de plataforma?
+4. Como minimizar problemas conhecidos de escalabilidade?
+https://www.igi-global.com/chapter/mastering-cloud-scalability/337837 ",,

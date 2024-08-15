@@ -27,15 +27,15 @@ from .asp_net_fixtures import (
 from .base_fixtures import (
     create_fixture_data_folder,
     create_project,
-    get_path_from_str,
+    make_filepath_str,
     remove_fixture_data_folder,
-    remove_path,
 )
 from .java_fixtures import (
     get_java_identifier,
     make_junit_dependency,
     make_lombok_dependency,
     make_maven_project,
+    make_maven_simple_test_project_with_one_tc,
 )
 from .node_fixtures import (
     get_node_identifier,
@@ -122,10 +122,13 @@ def simple_asp_net_project_with_3_cs_files_and_project_reference_fixture(
 
 
 @pytest.fixture
+def json_output_tc_detection_path_fixture(data_folder_fixture):
+    yield from make_filepath_str(data_folder_fixture, "cplighthouse_tc_data.json")
+
+
+@pytest.fixture
 def json_output_file_path_fixture(data_folder_fixture):
-    json_file_path = get_path_from_str(data_folder_fixture, "cp_light_house_data.json")
-    yield str(json_file_path)
-    remove_path(json_file_path)
+    yield from make_filepath_str(data_folder_fixture, "cp_light_house_report.json")
 
 
 @pytest.fixture
@@ -325,6 +328,12 @@ def project_builder(data_folder_fixture):
 def java_project_fixture(data_folder_fixture):
     project_path = make_maven_project(data_folder_fixture)
     yield project_path
+
+
+@pytest.fixture
+def java_test_project_with_one_tc_fixture(data_folder_fixture):
+    project_path = make_maven_simple_test_project_with_one_tc(data_folder_fixture)
+    yield str(project_path)
 
 
 @pytest.fixture

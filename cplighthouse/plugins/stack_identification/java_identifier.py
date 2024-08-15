@@ -1,15 +1,15 @@
 from pathlib import Path
 from typing import Generator
 
+from cplighthouse.core.abstract_layer import ProjectData
 from cplighthouse.core.build_systems.maven import Maven
-from cplighthouse.core.stack_identifiers import (
-    ProjectData,
+from cplighthouse.core.plugins.stack_identifiers import (
     SimpleFilesAndFoldersIdentifierPlugin,
 )
 
 
 class JavaIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
-    """Identifies Java projects."""
+    """Identifies Java projects"""
 
     NAME, VERSION = "java", ">=8"
     BUILD_DESCRIPTORS = ["pom.xml"]

@@ -1,6 +1,8 @@
 from test.base_fixtures import make_dependency
 
-from cplighthouse.plugins.asp_net_identifier import ASPNetIdentifierPlugin
+from cplighthouse.plugins.stack_identification.asp_net_identifier import (
+    ASPNetIdentifierPlugin,
+)
 
 from .base_fixtures import create_project
 

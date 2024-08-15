@@ -18,6 +18,7 @@ the root folder name will not be displayed in the navigation menu. The script
 will also set the `show_root_full_path` option for each file, so that the root
 folder name will not be displayed in the breadcrumbs.
 """
+
 from pathlib import Path
 
 import mkdocs_gen_files

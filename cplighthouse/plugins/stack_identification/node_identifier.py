@@ -1,15 +1,19 @@
 from pathlib import Path
 from typing import Generator
 
+from cplighthouse.core.abstract_layer import ProjectData
 from cplighthouse.core.build_systems.npm import PackageJson
-from cplighthouse.core.stack_identifiers import (
+from cplighthouse.core.plugins.stack_identifiers import (
     BuildInfoProvider,
-    ProjectData,
     SimpleFilesAndFoldersIdentifierPlugin,
 )
 
 
 class NodeIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
+    """
+    Identifies Node projects
+    """
+
     NAME, VERSION = "node", "*"
     BUILD_DESCRIPTORS = ["package.json"]
     SOURCE_EXTENSIONS = ["js", "ts", "mjs", "cjs"]

@@ -1,17 +1,24 @@
 import importlib
 import inspect
 import pkgutil
+from abc import ABC, abstractmethod
 from collections import defaultdict
 from contextlib import nullcontext
 from dataclasses import dataclass, field
 from functools import partial
 from typing import ContextManager, List
 
-from cplighthouse.core.stack_identifiers import (
+from cplighthouse.core.abstract_layer import Resource
+from cplighthouse.core.plugins.base import MiddlewarePlugin
+from cplighthouse.core.plugins.stack_identifiers import (
     IdentificationProcessPlugin,
     IdentifierPlugin,
-    Resource,
     SimpleIdentificationProcessPlugin,
+)
+from cplighthouse.core.plugins.tc_detectors import (
+    SimpleTCDetectionProcessPlugin,
+    TCDetectionProcessPlugin,
+    TCDetectorPlugin,
 )
 
 default_dict_of_dicts = partial(defaultdict, dict)
@@ -20,11 +27,11 @@ default_dict_of_dicts = partial(defaultdict, dict)
 @dataclass
 class MiddlewareDispatcher:
     """
-    A dispatcher for middlewares that implement the IdentificationProcessPlugin interface.
+    A dispatcher for middlewares that implement the MiddlewarePlugin interface.
     """
 
     resource: Resource
-    middlewares: List[IdentificationProcessPlugin] = field(default_factory=list)
+    middlewares: List[MiddlewarePlugin] = field(default_factory=list)
 
     def __getattr__(self, method_name):
         """
@@ -116,15 +123,8 @@ class PluginManager:
         self.plugins = [plugin(*args, **kwargs) for plugin in self.plugins]
 
 
-class IdentifierPluginFactory:
-    """
-    A factory for plugins that implement the IdentifierPlugin interface. This factory
-    will discover and load all the plugins that implement the interface and will return
-    them when the get_plugins method is called. It also discovers and load all the
-    plugins that implement the IdentificationProcessPlugin interface (Middlewares),
-    installs them in the IdentifierPlugins and calls the methods
-    stack_identification_started and stack_identification_ended on them.
-    """
+class PluginFactory(ABC):
+    """Abstract class that implements the base logic to plugin factories."""
 
     def __init__(
         self, options: defaultdict, context_managers: List[ContextManager] = None
@@ -132,36 +132,75 @@ class IdentifierPluginFactory:
         self.context_managers = (
             context_managers if context_managers else [nullcontext()]
         )
-        middleware_manager_to_skip = [SimpleIdentificationProcessPlugin]
-        self.middleware_manager = PluginManager(
-            IdentificationProcessPlugin, middleware_manager_to_skip
-        )
+        self.middleware_manager = PluginManager(self.middleware, self.skip_middlewares)
         self.middleware_manager.discover_plugins()
         self.middleware_manager.load_plugins()
         self.resource = Resource(self.context_managers, options)
         self.middleware_dispatcher = MiddlewareDispatcher(
             self.resource, self.middleware_manager.plugins
         )
-
-        self.plugin_manager = PluginManager(IdentifierPlugin)
+        self.plugin_manager = PluginManager(self.plugin)
         self.plugin_manager.discover_plugins()
         self.plugin_manager.load_plugins()
-        self._decorate_plugins_identify_specific_stack()
+        self.decorate_plugins(self.middleware_dispatcher, self.plugin_manager.plugins)
 
-    def yield_identifier_plugins(self):
-        """
-        yield the list of plugins that can identify tech stacks
-        """
+    @property
+    @abstractmethod
+    def plugin(self) -> type:
+        """Return the plugin class to be used in the process."""
+
+    @property
+    @abstractmethod
+    def middleware(self) -> type:
+        """Return the middleware class to be used in the process."""
+
+    @property
+    @abstractmethod
+    def skip_middlewares(self) -> List[type]:
+        """Return the middlewares to be skipped in the process."""
+
+    def yield_plugins(self):
+        """This generator yield plugins to be used in given processes."""
         with self.middleware_dispatcher:
             for plugin in self.plugin_manager.plugins:
-                self.middleware_dispatcher.stack_identification_started(plugin)
+                self.middleware_dispatcher.plugin_started(plugin)
                 yield plugin
-                self.middleware_dispatcher.stack_identification_ended(plugin)
+                self.middleware_dispatcher.plugin_ended(plugin)
 
-    def _decorate_plugins_identify_specific_stack(self):
-        for plugin in self.plugin_manager.plugins:
+    def decorate_plugins(self, dispatcher, plugins):  # noqa: B027
+        """
+        Decorate the plugins to track the process life cycle.
+        @param dispatcher: middleware dispatcher
+        @param plugins: list of plugins
+        """
+
+
+class IdentifierPluginFactory(PluginFactory):
+    """
+    A factory for plugins that implement the IdentifierPlugin interface. This factory
+    will discover and load all the plugins that implement the interface and will return
+    them when the get_plugins method is called. It also discovers and load all the
+    plugins that implement the IdentificationProcessPlugin interface (Middlewares),
+    installs them in the IdentifierPlugins and calls the methods
+    plugin_started and plugin_ended on them.
+    """
+
+    @property
+    def plugin(self) -> type:
+        return IdentifierPlugin
+
+    @property
+    def middleware(self) -> type:
+        return IdentificationProcessPlugin
+
+    @property
+    def skip_middlewares(self) -> List[type]:
+        return [SimpleIdentificationProcessPlugin]
+
+    def decorate_plugins(self, dispatcher, plugins):
+        for plugin in plugins:
             plugin.identify_stack_metadata = self._identify_stack_metadata_decorator(
-                plugin, self.middleware_dispatcher
+                plugin, dispatcher
             )
 
     @staticmethod
@@ -174,3 +213,34 @@ class IdentifierPluginFactory:
                 yield result
 
         return generator_wrapper
+
+
+class TCDetectorPluginFactory(PluginFactory):
+
+    @property
+    def plugin(self) -> type:
+        return TCDetectorPlugin
+
+    @property
+    def middleware(self) -> type:
+        return TCDetectionProcessPlugin
+
+    @property
+    def skip_middlewares(self) -> List[type]:
+        return [SimpleTCDetectionProcessPlugin]
+
+    def decorate_plugins(self, dispatcher, plugins):
+        for plugin in plugins:
+            self.patch_detect_tcs_in_project(dispatcher, plugin)
+
+    @staticmethod
+    def patch_detect_tcs_in_project(dispatcher, plugin):
+        detect_tcs_in_project_method = plugin.detect_tcs_in_project
+
+        def detect_tcs_in_project_wrapper(project):
+            dispatcher.tc_project_detection_started(plugin, project)
+            project_report = detect_tcs_in_project_method(project)
+            dispatcher.tc_project_detection_ended(plugin, project, project_report)
+            return project_report
+
+        plugin.detect_tcs_in_project = detect_tcs_in_project_wrapper

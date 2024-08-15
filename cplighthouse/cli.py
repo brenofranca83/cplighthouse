@@ -1,6 +1,6 @@
 from collections import defaultdict
 from pathlib import Path
-from typing import ContextManager, List, Optional
+from typing import Annotated, ContextManager, List, Optional
 
 import typer
 from pathvalidate import ValidationError, validate_filepath
@@ -9,9 +9,9 @@ from rich.progress import Progress
 from rich.table import Table
 
 from cplighthouse.__init__ import __version__
-from cplighthouse.core.detector import identify_stacks
-from cplighthouse.core.managers import IdentifierPluginFactory
-from cplighthouse.core.stack_identifiers import ProjectMetadata
+from cplighthouse.core.abstract_layer import ProjectMetadata
+from cplighthouse.core.detector import detect_technical_challenges, identify_stacks
+from cplighthouse.core.managers import IdentifierPluginFactory, TCDetectorPluginFactory
 
 from .git import git_clone
 
@@ -111,14 +111,19 @@ def plugins():
     List all available plugins
     """
     empty_options = defaultdict(dict)
-    plugin_factory = IdentifierPluginFactory(empty_options)
+    identifier_plugin_factory = IdentifierPluginFactory(empty_options)
+    detector_plugin_factory = TCDetectorPluginFactory(empty_options)
 
     table = get_available_plugins_table()
 
-    for identifier_process_plugin in plugin_factory.middleware_manager.plugins:
+    for (
+        identifier_process_plugin
+    ) in identifier_plugin_factory.middleware_manager.plugins:
         add_plugin_to_table("IdentifierProcessPlugin", identifier_process_plugin, table)
-    for identifier_plugin in plugin_factory.plugin_manager.plugins:
+    for identifier_plugin in identifier_plugin_factory.plugin_manager.plugins:
         add_plugin_to_table("IdentifierPlugin", identifier_plugin, table)
+    for detector_plugin in detector_plugin_factory.plugin_manager.plugins:
+        add_plugin_to_table("TCDetectorPlugin", detector_plugin, table)
 
     console.print(table)
     return table
@@ -128,7 +133,7 @@ def add_plugin_to_table(plugin_type, plugin, table):
     empty_description = "empty docstring"
     name = plugin.__class__.__name__
     docstring = plugin.__class__.__doc__ or empty_description
-    first_line = docstring.splitlines()[0]
+    first_line = docstring.strip().splitlines()[0]
     multiple_spaces_escaped_description = " ".join(first_line.split())
     table.add_row(plugin_type, name, multiple_spaces_escaped_description)
 
@@ -139,6 +144,52 @@ def get_available_plugins_table():
     table.add_column("Name", style="magenta")
     table.add_column("Description", style="green")
     return table
+
+
+detect_tcs_projects_help = (
+    "Projects to scan for technical challenges, must be folder paths"
+)
+
+
+def decorated_detect_tcs(managers, **kwargs):
+    options = defaultdict(dict)
+    options.update(kwargs)
+    project_report_list = detect_technical_challenges(managers, options)
+    return project_report_list
+
+
+tc_detection_json_output_option = typer.Option(
+    "cplighthouse_tc_data.json", help="Write output to a JSON file"
+)
+
+verbose_option = typer.Option(False, help="Be verbose at console output")
+
+
+@app.command()
+def detect_tcs(
+    projects: Annotated[List[str], typer.Argument(help=detect_tcs_projects_help)] = ...,
+    json_output: Optional[str] = tc_detection_json_output_option,
+    verbose: Optional[bool] = verbose_option,
+):
+    """
+    Detect all TCs for all projects in every supported stack
+    """
+    progress_obj = Progress(console=console, auto_refresh=True)
+    managers = [progress_obj]
+
+    stacks = []
+    for folder in projects:
+        stacks.extend(decorated_identify_stacks(managers, folder=folder))
+
+    project_reports = decorated_detect_tcs(
+        managers,
+        projects=stacks,
+        json_output=json_output,
+    )
+    console.print("\n[bold green] Technical Challenges detection finished!")
+    if verbose:
+        console.print(project_reports)
+    return project_reports
 
 
 if __name__ == "__main__":

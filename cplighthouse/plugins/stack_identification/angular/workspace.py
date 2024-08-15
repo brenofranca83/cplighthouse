@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import List
 
 from cplighthouse.core.build_systems.npm import PackageJson
-from cplighthouse.core.stack_identifiers import BuildInfoProvider
+from cplighthouse.core.plugins.stack_identifiers import BuildInfoProvider
 
 
 @dataclass

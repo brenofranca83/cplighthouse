@@ -1,9 +1,5 @@
-variables:
-  DOCKER_DRIVER: overlay2
-
 image:
-  name: andreportela/python-poetry:1.5.1-py3.11-slim
-  pull_policy: if-not-present
+  name: andreportela/python-poetry:1.6.1-py3.11-slim
 
 cache: &global_cache
   key:
@@ -15,7 +11,6 @@ cache: &global_cache
   policy: pull
 
 .git_setup: &git_setup
-  - "which ssh-agent || ( apt-get update -qy && apt-get install openssh-client git -qqy )"
   - eval `ssh-agent -s`
   - echo "${SSH_PRIVATE_KEY}" | tr -d '\r' | ssh-add - > /dev/null
   - mkdir -p ~/.ssh

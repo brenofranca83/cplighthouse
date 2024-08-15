@@ -1,4 +1,8 @@
-from cplighthouse.plugins.java_identifier import JavaIdentifierPlugin
+from pathlib import Path
+
+from cplighthouse.plugins.stack_identification.java_identifier import (
+    JavaIdentifierPlugin,
+)
 
 from .base_fixtures import create_project, make_dependency
 
@@ -63,6 +67,72 @@ maven_file_content = r"""<?xml version="1.0" encoding="UTF-8"?>
 </project>
     """  # noqa
 
+maven_test_file = r"""
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>mygroupid</groupId>
+  <artifactId>myartifactid</artifactId>
+  <version>0.0-SNAPSHOT</version>
+  <properties>
+       <maven.compiler.source>1.8</maven.compiler.source>
+       <maven.compiler.target>1.8</maven.compiler.target>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>4.12</version>
+      <type>jar</type>
+    </dependency>
+  </dependencies>
+</project>
+"""
+
+junit4_single_test_case = r"""
+package com.junitSamples;
+
+import static org.junit.Assert.assertEquals;
+import com.projectA.Calculator;
+import org.junit.Test;
+
+public class Junit4SingleCaseTest {
+
+  @Test
+  public void evaluatesExpression() {
+    Calculator calculator = new Calculator();
+    int sum = calculator.evaluate("1+2+3");
+    assertEquals(6, sum);
+  }
+
+}
+"""
+junit4_one_case_one_ignored = r"""
+package com.junitSamples;
+
+import static org.junit.Assert.assertEquals;
+import com.projectA.Calculator;
+import org.junit.Test;
+import org.junit.Ignore;
+
+public class Junit4OneCaseOneIgnoredAnnotationFirstTest {
+
+  @Test
+  public void evaluatesExpression() {
+    Calculator calculator = new Calculator();
+    int sum = calculator.evaluate("1+2+3");
+    assertEquals(6, sum);
+  }
+
+  @Ignore
+  @Test
+  public void brokenTest() {
+    Calculator calculator = new Calculator();
+    int sum = calculator.evaluate("a+2+3");
+    assertEquals(6, sum);
+  }
+}
+"""
+
 
 def get_java_identifier():
     return JavaIdentifierPlugin()
@@ -74,6 +144,21 @@ def make_maven_project(folder_path):
         "src/main/java/com/example/demo/DemoApplication.java": None,
         "src/test/java/com/example/demo/DemoApplicationTests.java": None,
         "src/main/resources/application.properties": None,
+    }
+    return create_project(folder_path, project_files)
+
+
+def make_maven_simple_test_project_with_one_tc(folder_path):
+    pom_xml_path = "pom.xml"
+    test_folder = Path("src") / "test" / "java" / "com" / "junitSamples"
+    test_case_path = test_folder / "Junit4SingleCaseTest.java"
+    case_ignored_path = test_folder / "Junit4OneCaseOneIgnoredAnnotationFirstTest.java"
+    test_case_str = str(test_case_path)
+    case_ignored_str = str(case_ignored_path)
+    project_files = {
+        pom_xml_path: maven_test_file,
+        test_case_str: junit4_single_test_case,
+        case_ignored_str: junit4_one_case_one_ignored,
     }
     return create_project(folder_path, project_files)
 

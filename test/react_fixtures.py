@@ -1,6 +1,8 @@
 from test.base_fixtures import create_project, make_dependency
 
-from cplighthouse.plugins.react_identifier import ReactIdentifierPlugin
+from cplighthouse.plugins.stack_identification.react_identifier import (
+    ReactIdentifierPlugin,
+)
 
 
 def get_react_identifier():

@@ -2,12 +2,15 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Generator
 
-from cplighthouse.core.stack_identifiers import (
+from cplighthouse.core.abstract_layer import ProjectData
+from cplighthouse.core.plugins.stack_identifiers import (
     BuildInfoProvider,
     FilesAndFoldersIdentifierPlugin,
-    ProjectData,
 )
-from cplighthouse.plugins.angular.workspace import AngularPackageJson, AngularWorkspace
+from cplighthouse.plugins.stack_identification.angular.workspace import (
+    AngularPackageJson,
+    AngularWorkspace,
+)
 
 
 class AngularIdentifierPlugin(FilesAndFoldersIdentifierPlugin):

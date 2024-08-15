@@ -1,6 +1,8 @@
 from test.base_fixtures import create_project, make_dependency
 
-from cplighthouse.plugins.angular.angular_identifiers import AngularIdentifierPlugin
+from cplighthouse.plugins.stack_identification.angular.angular_identifiers import (
+    AngularIdentifierPlugin,
+)
 
 simple_package_json_content = r"""
 {

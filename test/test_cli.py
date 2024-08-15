@@ -104,6 +104,19 @@ def extract_tech_stack_results_from_json(project_stack, json_path):
             return stack_value
 
 
+def extract_challenges_results_from_json(json_path):
+    challenges = []
+    with open(json_path, "r", encoding="UTF-8") as json_file:
+        project_reports = json.load(json_file)
+    for key, reports in project_reports.items():
+        if key == "reports":
+            for report in reports:
+                for report_key, value in report.items():
+                    if report_key == "challenges":
+                        challenges.extend(value)
+    return challenges
+
+
 def test_smoke_plugins_command():
     # given
     command_line_arguments = ["plugins"]
@@ -115,6 +128,31 @@ def test_smoke_plugins_command():
     assert "Available Plugins" in escaped_stdout
     assert "IdentifierPlugin" in escaped_stdout
     assert "IdentifierProcessPlugin" in escaped_stdout
+
+
+def test_plugins_command_single_line_docstring():
+    # given
+    command_line_arguments = ["plugins"]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    escaped_stdout = remove_color_codes(result.stdout)
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "JavaIdentifierPlugin" in escaped_stdout
+    assert "Identifies Java" in escaped_stdout
+
+
+def test_plugins_command_multiline_docstring():
+    # given
+    command_line_arguments = ["plugins"]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    escaped_stdout = remove_color_codes(result.stdout)
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "Junit4IgnoredTests" in escaped_stdout
+    assert "Detect test cases" in escaped_stdout
+    assert "source code" in escaped_stdout
 
 
 def test_identify_stack_command_with_empty_folder(empty_folder):
@@ -282,3 +320,48 @@ def test_html_parameter_should_be_none(
     # then
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert "Writing Html Report to" not in result.stdout
+
+
+def test_smoke_detect_tcs_command_empty_project_should_return_no_tcs(empty_folder: str):
+    # given
+    command_line_arguments = [
+        "detect-tcs",
+        empty_folder,
+    ]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "Technical Challenges detection finished" in result.stdout
+
+
+def test_detect_tcs_command_with_empty_folder(empty_folder):
+    # given
+    command_line_arguments = ["detect-tcs", empty_folder]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "No technical challenges detected" in result.stdout
+
+
+def test_detect_tcs_command_with_json_output(
+    java_test_project_with_one_tc_fixture,
+    json_output_tc_detection_path_fixture,
+):
+    # given
+    command_line_arguments = [
+        "detect-tcs",
+        java_test_project_with_one_tc_fixture,
+        "--json-output",
+        json_output_tc_detection_path_fixture,
+    ]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    challenges = extract_challenges_results_from_json(
+        json_output_tc_detection_path_fixture
+    )
+    challenge_count = len(challenges)
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert challenge_count == 1

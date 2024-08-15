@@ -1,48 +1,38 @@
 import json
-from dataclasses import dataclass, field
 from pathlib import Path
 
 from rich.progress import Progress
 from rich.table import Table
 
-from cplighthouse.core.stack_identifiers import (
+from cplighthouse.core.abstract_layer import ProjectMetadata, Resource
+from cplighthouse.core.plugins.stack_identifiers import (
     IdentifierPlugin,
-    ProjectMetadata,
-    Resource,
     SimpleIdentificationProcessPlugin,
 )
 from cplighthouse.jinja.jinja import creating_report
 
 
-@dataclass
 class ProjectMetadataTracker(SimpleIdentificationProcessPlugin):
     """Tracks all the project metadata objects that are identified and saves\
     them to a JSON file
     """
 
-    name: str = field(init=False, default="ProjectMetadataTracker")
-
     def project_identified(
-        self,
-        plugin: IdentifierPlugin,
-        project: ProjectMetadata,
-        resource: Resource,
+        self, plugin: IdentifierPlugin, project: ProjectMetadata, resource: Resource
     ):
-        cache: dict = resource.cache[self.name]
+        cache = resource.cache[self.plugin_name]
         if cache.get("list"):
             cache["list"].append(project)
         else:
             cache["list"] = [project]
 
     def process_ended(self, resource: Resource):
-        project_metadata_dict = resource.get_project_metadata_dict(self.name)
+        project_metadata_dict = resource.get_project_metadata_dict(self.plugin_name)
         if project_metadata_dict:
             self._print_table(project_metadata_dict, resource)
             self._write_json_output(project_metadata_dict, resource)
         else:
-            resource.print_message_in_console(
-                "[bold blue]No projects found![/bold blue]"
-            )
+            resource.print_message("No projects found!", "bold blue")
 
     def _print_table(self, object_dict, resource: Resource):
         for manager in resource.context_managers:
@@ -63,15 +53,14 @@ class ProjectMetadataTracker(SimpleIdentificationProcessPlugin):
             resource.print_message(json_msg)
 
 
-@dataclass
 class HtmlReportOutput(SimpleIdentificationProcessPlugin):
-    name: str = field(init=False, default="ProjectMetadataTracker")
+    tracker = ProjectMetadataTracker.get_plugin_name()
 
     def process_ended(self, resource: Resource):
         html_report_file_str = resource.options["html_report"]
         if html_report_file_str:
             html_report_file_path = Path(html_report_file_str)
-            project_metadata_dict = resource.get_project_metadata_dict(self.name)
+            project_metadata_dict = resource.get_project_metadata_dict(self.tracker)
             if project_metadata_dict:
                 html_msg = "Writing Html Report to [bold green]"
                 html_msg += f"{html_report_file_path}[/bold green]"
