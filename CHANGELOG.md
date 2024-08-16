@@ -1,3 +1,27 @@
+## v0.9.0 (2024-08-16)
+
+### Feat
+
+- **cli**: plugins command adding TCDetectionProcessPlugin plugins
+- **git**: now the tool can perform multiple git clones in parallel
+- **cli**: now the user can canceled the operation from identify stack command
+- **cli**: now the user can edit the paths where the remote repositories will be downloaded
+
+### Fix
+
+- **robot_get_fixture_options**: projects option
+- **test_smoke_identify_stack_command_with_verbose**: decorated_identify_stacks projects argument
+- **test_detect_tcs_command_with_json_output**: command option
+- **detector**: plugin generator from the plugin factory
+- **cli**: import fix
+- **cli**: bug in the clone path list
+- **test_identify_stack_command_with_url_and_folder**: strip away color code from text to make assert easy
+- **repo_url_fixture**: removing race condition
+
+### Refactor
+
+- **cli**: integrate the cli with the new multiple git clones function
+
 ## v0.8.0 (2024-08-15)
 
 ### Feat
