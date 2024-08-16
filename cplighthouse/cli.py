@@ -295,9 +295,7 @@ def detect_tcs(
     progress_obj = Progress(console=console, auto_refresh=True)
     managers = [progress_obj]
 
-    stacks = []
-    for folder in projects:
-        stacks.extend(decorated_identify_stacks(managers, folder=folder))
+    stacks = decorated_identify_stacks(managers, projects=projects)
 
     project_reports = decorated_detect_tcs(
         managers,
