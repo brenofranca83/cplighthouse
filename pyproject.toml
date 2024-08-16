@@ -17,6 +17,7 @@ pathvalidate = "^3.2.0"
 tree-sitter-languages = "^1.10.2"
 rich = "^12.6.0"
 semver = "^3.0.2"
+pydriller = "^2.6"
 
 [tool.poetry.group.dev.dependencies]
 black = "^24.3.0"

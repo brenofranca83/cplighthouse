@@ -2,18 +2,25 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Annotated, ContextManager, List, Optional
 
+import questionary
 import typer
 from pathvalidate import ValidationError, validate_filepath
 from rich.console import Console
 from rich.progress import Progress
+from rich.prompt import IntPrompt
 from rich.table import Table
 
 from cplighthouse.__init__ import __version__
 from cplighthouse.core.abstract_layer import ProjectMetadata
 from cplighthouse.core.detector import detect_technical_challenges, identify_stacks
+from cplighthouse.core.exceptions import OperationCanceled
 from cplighthouse.core.managers import IdentifierPluginFactory, TCDetectorPluginFactory
-
-from .git import git_clone
+from cplighthouse.git import (
+    InvalidUrlOrDirectory,
+    extract_repo_name_from_url,
+    multiple_git_clones,
+    sets_path,
+)
 
 app = typer.Typer()
 
@@ -37,16 +44,6 @@ def version():
     console.print(f"Version [bold green]{__version__}[/bold green]")
 
 
-folder_argument = typer.Argument(..., help="Folder to scan for tech stacks")
-verbose_option = typer.Option(False, help="Show verbose output")
-json_output_option = typer.Option("data.json", help="Write output to a JSON file")
-git_url_option = typer.Option(
-    None,
-    help="Git URL to scan for tech stacks, the git repo will "
-    "be cloned to the indicated folder that must be empty",
-)
-
-
 def html_report_path_verification(path):
     if not path:
         return ""
@@ -66,39 +63,160 @@ def html_report_path_verification(path):
     return str(path)
 
 
-html_report_option = typer.Option(
-    None,
-    prompt="Write the HTML report filename/path",
-    prompt_required=False,
-    help="html report",
-    dir_okay=False,
-    callback=html_report_path_verification,
+html_report_option = Annotated[
+    str,
+    typer.Option(
+        prompt="Write the HTML report filename/path",
+        prompt_required=False,
+        help="html report",
+        dir_okay=False,
+        callback=html_report_path_verification,
+    ),
+]
+projects_help = (
+    "Projects to scan for tech stacks, must be folder paths and/or a git URLs"
 )
+git_help = (
+    "Git URL to scan for tech stacks, the git repo will "
+    "be cloned to the indicated folder that must be empty"
+)
+json_help = "Write output to a JSON file"
+
+
+def is_git_url(git_url: str):
+    return git_url.startswith(("git@", "https://", "http://", "git://"))
+
+
+def edit_clone_paths(git_clone_projects: list, project_folders: list):
+    checkbox_message = []
+    clone_paths = []
+    for git_project in git_clone_projects:
+        clone_path = sets_path(git_project, Path("."), "")
+        clone_paths.append(clone_path)
+        message = f"{git_project} will be cloned in {clone_path}"
+        checkbox_message.append(message)
+
+    paths_to_change = questionary.checkbox(
+        "Want you to change some path?", choices=checkbox_message
+    ).ask()
+    for path in paths_to_change:
+        index = checkbox_message.index(path)
+        new_path = questionary.path(f"path to be changed:{path}").ask()
+        clone_paths[index] = new_path
+
+    message = make_prompt_message(project_folders, git_clone_projects, clone_paths)
+    console.print("paths after your changes:")
+    console.print(message)
+    return clone_paths
+
+
+def remote_repositories_treatment(
+    git_clone_projects: list, project_folders: list, force: bool, prompt_message: str
+):
+    clone_paths = []
+
+    if force:
+        user_input = 1
+        console.print(prompt_message)
+    else:
+        user_input = IntPrompt.ask(
+            prompt_message, choices=["1", "2", "3"], default=1, show_choices=False
+        )
+
+    if user_input == 2:
+        clone_paths = edit_clone_paths(git_clone_projects, project_folders)
+        user_input = 1
+
+    if user_input == 3:
+        raise KeyboardInterrupt
+
+    if user_input == 1:
+        project_folders = multiple_git_clones(
+            project_folders, git_clone_projects, clone_paths
+        )
+
+    return project_folders
+
+
+def identify_projects_type(projects: list):
+    project_folders = []
+    git_clone_projects = []
+    for project in projects:
+        if Path(project).is_dir():
+            project_folders.append(project)
+
+        elif is_git_url(project):
+            git_clone_projects.append(project)
+
+        else:
+            raise InvalidUrlOrDirectory("Invalid git url or directory")
+
+    return project_folders, git_clone_projects
+
+
+def make_prompt_message(
+    project_folders: list, git_clone_projects: list, clone_paths: list = None
+):
+    message_list = []
+    for git_project in git_clone_projects:
+        index = git_clone_projects.index(git_project)
+        if clone_paths:
+            clone_path = clone_paths[index]
+        else:
+            clone_path = sets_path(git_project, Path("."), "")
+        repo_name = extract_repo_name_from_url(git_project)
+        message = f"{repo_name} will be cloned in {clone_path}"
+        message += " and will be included in the analysis\n"
+        message_list.append(message)
+
+    for project in project_folders:
+        message = f"{project} will be included in the analysis\n"
+        message_list.append(message)
+
+    prompt_message = "You selected cplighthouse identify-stack analysis:\n"
+    prompt_message += f"{''.join(message_list)} "
+    prompt_message += "[bold green]1. Confirm / 2. Edit/ 3. Cancel?"
+
+    return prompt_message
 
 
 @app.command()
 def identify_stack(
-    folder: str = folder_argument,
-    verbose: Optional[bool] = verbose_option,
-    json_output: Optional[str] = json_output_option,
-    git_url: Optional[str] = git_url_option,
-    html_report: Optional[str] = html_report_option,
+    verbose: Annotated[bool, typer.Option(help="Show verbose output")] = False,
+    json_output: Annotated[str, typer.Option(help=json_help)] = "data.json",
+    html_report: html_report_option = None,
+    projects: Annotated[List[str], typer.Argument(help=projects_help)] = ...,
+    force: Annotated[
+        bool,
+        typer.Option(
+            help="If true, prompt about the git clone projects will be accepted directly"
+        ),
+    ] = False,
 ):
     """
     Identify all tech stacks in a folder and extract their metadata
     """
     progress_obj = Progress(console=console, auto_refresh=True)
     managers = [progress_obj]
-    if git_url:
-        cloning_result = git_clone(git_url, folder)
-        console.print(cloning_result)
+    project_folders, git_clone_projects = identify_projects_type(projects)
+    prompt_message = make_prompt_message(project_folders, git_clone_projects)
+    if git_clone_projects:
+        try:
+            project_folders = remote_repositories_treatment(
+                git_clone_projects, project_folders, force, prompt_message
+            )
+        except KeyboardInterrupt as exc:
+            console.print("Canceled")
+            raise OperationCanceled() from exc
+
+    else:
+        console.print(prompt_message)
 
     stacks = decorated_identify_stacks(
         managers,
-        folder=folder,
+        projects=project_folders,
         verbose=verbose,
         json_output=json_output,
-        git_url=git_url,
         html_report=html_report,
     )
     console.print("\n[bold green] Finished!")
@@ -124,7 +242,8 @@ def plugins():
         add_plugin_to_table("IdentifierPlugin", identifier_plugin, table)
     for detector_plugin in detector_plugin_factory.plugin_manager.plugins:
         add_plugin_to_table("TCDetectorPlugin", detector_plugin, table)
-
+    for detector_process_plugin in detector_plugin_factory.middleware_manager.plugins:
+        add_plugin_to_table("TCDetectionProcessPlugin", detector_process_plugin, table)
     console.print(table)
     return table
 
@@ -177,9 +296,7 @@ def detect_tcs(
     progress_obj = Progress(console=console, auto_refresh=True)
     managers = [progress_obj]
 
-    stacks = []
-    for folder in projects:
-        stacks.extend(decorated_identify_stacks(managers, folder=folder))
+    stacks = decorated_identify_stacks(managers, projects=projects)
 
     project_reports = decorated_detect_tcs(
         managers,

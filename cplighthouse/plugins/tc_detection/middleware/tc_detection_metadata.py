@@ -5,6 +5,8 @@ from cplighthouse.core.plugins.tc_detectors import SimpleTCDetectionProcessPlugi
 
 
 class TCDetectionMetadataTracker(SimpleTCDetectionProcessPlugin):
+    """Tracks the progress of the tc detection process and write it in a json"""
+
     PROJECT_REPORTS = "project_reports"
 
     def process_started(self, resource: Resource):

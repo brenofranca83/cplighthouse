@@ -3,13 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from cplighthouse.git import (
-    FolderNotEmptyError,
-    GitNotFoundError,
-    RepositoryNotFoundError,
-    git_clone,
-    is_git_url,
-)
+from cplighthouse.git import GitProgressHandler, git_clone
 
 
 @pytest.fixture
@@ -21,117 +15,12 @@ def patched_path(tmp_path: Path):
     os.environ["PATH"] = original_path
 
 
-def test_https_url_git():
-    # Given
-    string = "https://gitlab.com/unicamp_laser/cplighthouse.git"
-    expected = True
-
-    # When
-    result = is_git_url(string)
-
-    # Then
-    assert result == expected
-
-
-def test_not_url_git():
-    # Given
-    string = "Hello"
-    expected = False
-
-    # When
-    result = is_git_url(string)
-
-    # Then
-    assert result == expected
-
-
-def test_error_git_url():
-    # Given
-    argument = 1
-    expected = "The argument must be a string."
-
-    # When
-    with pytest.raises(TypeError) as error:
-        is_git_url(argument)
-    result = str(error.value)
-
-    # Then
-    assert result == expected
-
-
-def test_ssh_url_git():
-    # Given
-    string = "git@gitlab.com:unicamp_laser/cplighthouse.git"
-    expected = True
-
-    # When
-    result = is_git_url(string)
-
-    # Then
-    assert result == expected
-
-
-def test_https_url_git_with_only_scheme():
-    # Given
-    string = "https://"
-    expected = False
-
-    # When
-    result = is_git_url(string)
-
-    # Then
-    assert result == expected
-
-
-def test_https_url_git_with_only_netloc():
-    # Given
-    string = "gitlab.com/unicamp_laser/cplighthouse.git"
-    expected = False
-
-    # When
-    result = is_git_url(string)
-
-    # Then
-    assert result == expected
-
-
-def test_existing_repository(tmp_path: Path):
-    # Given
-    existent_absolute_base_path = tmp_path / "existent/path"
-    existent_absolute_base_path.mkdir(parents=True)
-    (existent_absolute_base_path / "folder").mkdir(parents=True)
-    expected = f"Clone path is not empty at: {existent_absolute_base_path}"
-
-    # When
-    with pytest.raises(FolderNotEmptyError) as error:
-        git_clone("", existent_absolute_base_path, tmp_path)
-    result = str(error.value)
-
-    # Then
-    assert result == expected
-
-
-def test_git_not_found_error(tmp_path: Path, patched_path: str):
-    # Given
-    clone_path = str(tmp_path / "hello-world")
-    repo_url = "https://gitlab.com/Pedro_afb/hello-world.git"
-    expected = "Git command not found. Please install Git."
-
-    # When
-    with pytest.raises(GitNotFoundError) as error:
-        git_clone(repo_url, clone_path)
-    result = str(error.value)
-
-    # Then
-    assert result == expected
-
-
 def test_local_clone_with_absolute_clone_path(tmp_path: Path, make_git_repo):
     # Given
     empty_repo = make_git_repo("hello-world")
     folder_path = tmp_path / "Documents"
     clone_path = str(folder_path)
-    expected = f"Repository cloned in: {clone_path}"
+    expected = clone_path
 
     # When
     result = git_clone(empty_repo, clone_path, tmp_path)
@@ -146,7 +35,7 @@ def test_local_clone_with_empty_clone_path(tmp_path: Path, make_git_repo):
     empty_repo = make_git_repo(repo_name)
     clone_path = ""
     clone_path_expected = str(tmp_path / repo_name)
-    expected = f"Repository cloned in: {clone_path_expected}"
+    expected = clone_path_expected
 
     # When
     result = git_clone(empty_repo, clone_path, tmp_path)
@@ -160,7 +49,7 @@ def test_local_clone_with_relative_clone_path(tmp_path: Path, make_git_repo):
     clone_path = "folder"
     empty_repo = make_git_repo("hello-world")
     clone_path_expected = str(tmp_path / clone_path)
-    expected = f"Repository cloned in: {clone_path_expected}"
+    expected = clone_path_expected
 
     # When
     result = git_clone(empty_repo, clone_path, tmp_path)
@@ -169,17 +58,41 @@ def test_local_clone_with_relative_clone_path(tmp_path: Path, make_git_repo):
     assert expected == result
 
 
-def test_error_repo_url(tmp_path: Path, make_git_repo):
+def percentage_of_progress_bar(
+    git_handler: GitProgressHandler, step_code, expected_percentage
+):
     # Given
-    empty_repo = make_git_repo("hello-world")
-    wrong_git_local_repository = Path(empty_repo) / "something"
-    wrong_git_local_repository_str = str(wrong_git_local_repository)
-    expected = f"repository '{wrong_git_local_repository_str}' does not exist"
+    cur_count = 100
+    max_count = 100
 
     # When
-    with pytest.raises(RepositoryNotFoundError) as error:
-        git_clone(wrong_git_local_repository_str, "", tmp_path)
-    result = str(error.value)
+    git_handler.update(step_code, cur_count, max_count)
+    percentage = git_handler.progress_dict[git_handler.task_id]
 
     # Then
-    assert expected == result
+    assert percentage == expected_percentage
+
+
+@pytest.mark.parametrize(
+    "step_code, expected_percentage",
+    [
+        (
+            GitProgressHandler.COUNTING | GitProgressHandler.END,
+            GitProgressHandler.STEP_COUNTING,
+        ),
+        (
+            GitProgressHandler.COMPRESSING | GitProgressHandler.END,
+            GitProgressHandler.STEP_COMPRESSING,
+        ),
+        (
+            GitProgressHandler.RECEIVING | GitProgressHandler.END,
+            GitProgressHandler.STEP_RECEIVING,
+        ),
+        (GitProgressHandler.RESOLVING | GitProgressHandler.END, 100),
+    ],
+)
+def test_percentage_of_progress_bar_parametrized(
+    make_git_progress_handler, step_code, expected_percentage
+):
+    git_handler = make_git_progress_handler
+    percentage_of_progress_bar(git_handler, step_code, expected_percentage)

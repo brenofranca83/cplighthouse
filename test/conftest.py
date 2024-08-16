@@ -1,7 +1,17 @@
+import shutil
+import signal
+import socket
+import subprocess
 import zipfile
+from functools import partial
 from pathlib import Path
 
 import pytest
+from prompt_toolkit.application import create_app_session
+from prompt_toolkit.input import create_pipe_input
+from prompt_toolkit.output import DummyOutput
+
+from cplighthouse.git import GitProgressHandler
 
 from .angular_fixtures import (
     get_angular_identifier,
@@ -378,19 +388,67 @@ def junit_dependency_fixture():
     yield dependency
 
 
+def _make_git_repo(base_path: Path, repo_name: str):
+    extract_path = base_path / "repository"
+    # extract_path.mkdir()
+    zip_path = Path(f"test/{repo_name}.zip")
+    with zipfile.ZipFile(zip_path, "r") as zip_ref:
+        zip_ref.extractall(extract_path)
+    repo_path = extract_path / repo_name
+    repo_str = str(repo_path)
+    return repo_str
+
+
 @pytest.fixture
 def make_git_repo(tmp_path: Path):
-    def _make_git_repo(repo_name: str):
-        extract_path = tmp_path / "repository"
-        extract_path.mkdir()
-        zip_path = Path(f"test/{repo_name}.zip")
-        with zipfile.ZipFile(zip_path, "r") as zip_ref:
-            zip_ref.extractall(extract_path)
-        repo_path = extract_path / repo_name
-        repo_str = str(repo_path)
-        return repo_str
+    git_repo_function = partial(_make_git_repo, tmp_path)
+    yield git_repo_function
 
-    yield _make_git_repo
+
+@pytest.fixture
+def make_git_repo_with_base_path(repo_url: Path):
+    git_repo_function = partial(_make_git_repo, repo_url)
+    yield git_repo_function
+
+
+@pytest.fixture
+def make_git_url_with_ip_address():
+    hostname = socket.gethostname()
+    ip_address = socket.gethostbyname(hostname)
+    repo_address = f"git://{ip_address}/"
+    return repo_address
+
+
+@pytest.fixture(scope="module")
+def repo_url():
+    command = [
+        "git",
+        "daemon",
+        "--verbose",
+        "--export-all",
+        "--base-path=.",
+        "--reuseaddr",
+    ]
+    process = subprocess.Popen(command)
+    yield Path("./test_git_local_repo")
+    shutil.rmtree(Path("./test_git_local_repo"))
+    process.send_signal(signal.SIGINT)
+    process.wait()
+
+
+@pytest.fixture
+def make_git_progress_handler():
+    task_id = "task_id"
+    progress_dict = dict()
+    git_handler = GitProgressHandler(task_id, progress_dict)
+    return git_handler
+
+
+@pytest.fixture
+def mock_input():
+    with create_pipe_input() as pipe_input:
+        with create_app_session(input=pipe_input, output=DummyOutput()):
+            yield pipe_input
 
 
 @pytest.fixture
@@ -413,3 +471,12 @@ def invalid_repo(tmp_path: Path):
     non_existent_folder_path = tmp_path / "invalid_repo"
     non_existent_folder_str = str(non_existent_folder_path)
     yield non_existent_folder_str
+
+
+@pytest.fixture
+def simple_asp_net_and_java_projects_paths_str(data_folder_fixture):
+    asp_net_path = make_asp_net_project_with_3_cs_files_and_package_reference_csproj(
+        data_folder_fixture / "asp_net_project"
+    )
+    java_path = make_maven_project(data_folder_fixture / "java_project")
+    yield str(asp_net_path), str(java_path)

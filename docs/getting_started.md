@@ -131,7 +131,13 @@ Now a `{{ commands.default_json_file }}` file has been created with the metadata
 5. The root source folders of the project. In this case, the project has only one source folder: `{{example_folder}}/demo`.
 6. The source files of the project. In this case, the project has two source files: `DemoApplicationTests.java` and `DemoApplication.java`.
 
+#### Multiple projects
+TODO: document this feature
+- Comment it can receive multiple projects in folders, git repos, or mixed
+
+
 #### Git-url parameter
+TODO: remove this section
 The `identify-stack` command has a parameter called `git-url` which, when provided with the correct URL of the repository you want to analyze, will clone the repository to your local machine.
 
 Note: If the URL is incorrect the cloning process may fail. Make sure to provide the correct and accessible Git URL for successful cloning and analysis.
@@ -141,6 +147,16 @@ Imagine that you have the follow url: `https://gitlab.com/author/project.git`
 <div class="termy">
 ``` {.console .no-copy}
 $ {{commands.identify}} {{example_folder}} --git-url https://gitlab.com/author/project.git
+```
+</div>
+
+You also can provided multiplies URLS of the repositories you want to analyze
+
+Example:
+Imagine that you have the follow urls: `https://gitlab.com/author/project.git` and `https://gitlab.com/author/project2.git`
+<div class="termy">
+``` {.console .no-copy}
+$ {{commands.identify}} {{example_folder}} --git-url https://gitlab.com/author/project.git --git-url https://gitlab.com/author/project2.git
 ```
 </div>
 

@@ -1,5 +1,7 @@
 import json
 import re
+import shutil
+from pathlib import Path
 
 import pytest
 from typer import BadParameter
@@ -8,6 +10,25 @@ from typer.testing import CliRunner
 from cplighthouse.__init__ import __version__
 from cplighthouse.cli import app, html_report_path_verification
 from cplighthouse.jinja.jinja import creating_report
+
+
+class KeyInputs:
+    DOWN = "\x1b[B"
+    UP = "\x1b[A"
+    LEFT = "\x1b[D"
+    RIGHT = "\x1b[C"
+    ENTER = "\r"
+    ESCAPE = "\x1b"
+    CONTROLC = "\x03"
+    CONTROLN = "\x0e"
+    CONTROLP = "\x10"
+    BACK = "\x7f"
+    SPACE = " "
+    TAB = "\x09"
+    ONE = "1"
+    TWO = "2"
+    THREE = "3"
+
 
 runner = CliRunner()
 SUCCESS_EXIT_CODE = 0
@@ -51,11 +72,11 @@ def test_identify_stack_should_fail_without_folder_parameter(
     # given
     command_line_arguments = ["identify-stack"]
     # when
-    result = runner.invoke(app, command_line_arguments)
+    result = runner.invoke(app, command_line_arguments, input="\n1\n")
     # then
     assert result.exit_code != SUCCESS_EXIT_CODE
     assert "Error" in result.stdout
-    assert "Missing argument 'FOLDER'." in result.stdout
+    assert "Missing argument 'PROJECTS...'" in result.stdout
 
 
 def test_smoke_identify_stack_command_with_verbose(
@@ -170,8 +191,6 @@ def test_identify_stack_command_from_empty_repository(empty_folder, make_git_rep
     empty_repo = make_git_repo("hello-world")
     command_line_arguments = [
         "identify-stack",
-        empty_folder,
-        "--git-url",
         empty_repo,
     ]
     # when
@@ -181,23 +200,21 @@ def test_identify_stack_command_from_empty_repository(empty_folder, make_git_rep
     assert "No projects found" in result.stdout
 
 
-def test_identify_stack_command_from_empty_repository_into_populated_folder_should_fail(
-    populated_folder, make_git_repo
+def test_smoke_identify_stack_command_2_different_projects(
+    simple_asp_net_and_java_projects_paths_str,
 ):
     # given
-    empty_repo = make_git_repo("hello-world")
+    asp_net_path, java_path = simple_asp_net_and_java_projects_paths_str
     command_line_arguments = [
         "identify-stack",
-        populated_folder,
-        "--git-url",
-        empty_repo,
+        asp_net_path,
+        java_path,
     ]
     # when
     result = runner.invoke(app, command_line_arguments)
-    error_message = result.exception.args[0]
     # then
-    assert result.exit_code != SUCCESS_EXIT_CODE
-    assert "Clone path is not empty" in error_message
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "Finished!" in result.stdout
 
 
 def test_identify_stack_command_from_java_repository_into_empty_folder(
@@ -207,8 +224,6 @@ def test_identify_stack_command_from_java_repository_into_empty_folder(
     java_repo = make_git_repo("java_repo")
     command_line_arguments = [
         "identify-stack",
-        empty_folder,
-        "--git-url",
         java_repo,
     ]
     # when
@@ -218,18 +233,161 @@ def test_identify_stack_command_from_java_repository_into_empty_folder(
     assert "Project Index java" in result.stdout
 
 
+def test_identify_stack_command_with_git_url_argument(
+    make_git_repo_with_base_path, make_git_url_with_ip_address
+):
+    # Given
+    repo_path = make_git_repo_with_base_path("local_repo")
+    url = make_git_url_with_ip_address + repo_path
+    command_line_arguments = ["identify-stack", url]
+    clone_path = Path("./local_repo")
+
+    # When
+    result = runner.invoke(app, command_line_arguments, input="1\n")
+    shutil.rmtree(clone_path)
+
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "No projects found" in result.stdout
+
+
+def test_identify_stack_command_with_force_parameter(
+    make_git_repo_with_base_path, make_git_url_with_ip_address
+):
+    # Given
+    repo_path = make_git_repo_with_base_path("local_repo")
+    url = make_git_url_with_ip_address + repo_path
+    command_line_arguments = ["identify-stack", "--force", url]
+    clone_path = Path("./local_repo")
+
+    # When
+    result = runner.invoke(app, command_line_arguments)
+    shutil.rmtree(clone_path)
+
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "No projects found" in result.stdout
+
+
+def test_identify_stack_command_with_2_urls(
+    make_git_repo_with_base_path, make_git_url_with_ip_address
+):
+    # Given
+    local_repo_path = make_git_repo_with_base_path("local_repo")
+    local_repo_url = make_git_url_with_ip_address + local_repo_path
+
+    java_repo_path = make_git_repo_with_base_path("java_repo")
+    java_repo_url = make_git_url_with_ip_address + java_repo_path
+
+    command_line_arguments = ["identify-stack", local_repo_url, java_repo_url]
+    clone_path = Path("./local_repo").resolve()
+    clone_path2 = Path("./java_repo").resolve()
+    expected_message = f"local_repo will be cloned in {str(clone_path)}"
+    expected_message2 = f"java_repo will be cloned in {str(clone_path2)}"
+
+    # When
+    result = runner.invoke(app, command_line_arguments, input="1\n")
+    shutil.rmtree(clone_path)
+    shutil.rmtree(clone_path2)
+
+    message_result = result.stdout.replace("\n", "")
+    assert expected_message in message_result
+    assert expected_message2 in message_result
+    assert result.exit_code == SUCCESS_EXIT_CODE
+
+
+def test_identify_stack_command_with_url_and_folder(
+    make_git_repo_with_base_path, make_git_url_with_ip_address, make_git_repo
+):
+    # Give
+    local_repo_path = make_git_repo_with_base_path("local_repo")
+    local_repo_url = make_git_url_with_ip_address + local_repo_path
+
+    java_repo = make_git_repo("java_repo")
+
+    command_line_arguments = ["identify-stack", "--force", local_repo_url, java_repo]
+    clone_path = Path("./local_repo").resolve()
+    expected_message = f"local_repo will be cloned in {str(clone_path)}"
+    expected_message2 = f"{java_repo} will be included in the analysis"
+
+    # When
+    result = runner.invoke(app, command_line_arguments)
+    shutil.rmtree(clone_path)
+
+    # Then
+    result_message = remove_color_codes(result.stdout.replace("\n", ""))
+    assert expected_message in result_message
+    assert expected_message2 in result_message
+    assert result.exit_code == SUCCESS_EXIT_CODE
+
+
+def test_identify_stack_command_prompt_input_1(
+    make_git_repo_with_base_path, make_git_url_with_ip_address
+):
+    # Given
+    local_repo_path = make_git_repo_with_base_path("local_repo")
+    local_repo_url = make_git_url_with_ip_address + local_repo_path
+
+    repo_name = "local_repo"
+    command_line_arguments = ["identify-stack", local_repo_url]
+    clone_path = (Path(".") / repo_name).resolve()
+    clone_path_str = str(clone_path)
+    expected_message = f"{repo_name} will be cloned in {clone_path_str}"
+
+    # When
+    result = runner.invoke(app, command_line_arguments, input="1\n")
+    shutil.rmtree(clone_path)
+
+    message_result = result.stdout.replace("\n", "")
+    assert expected_message in message_result
+
+
+def test_identify_stack_command_prompt_input_2(
+    make_git_repo_with_base_path, make_git_url_with_ip_address, mock_input
+):
+    # Given
+    local_repo_path = make_git_repo_with_base_path("local_repo")
+    local_repo_url = make_git_url_with_ip_address + local_repo_path
+    repo_name = "local_repo"
+
+    command_line_arguments = ["identify-stack", local_repo_url]
+    clone_path = (Path("../projetos/teste") / repo_name).resolve()
+    clone_path_str = str(clone_path)
+    expected_message = f"{repo_name} will be cloned in {clone_path_str}"
+
+    input = KeyInputs.SPACE + KeyInputs.ENTER + str(clone_path) + KeyInputs.ENTER
+    mock_input.send_text(input)
+
+    # When
+    result = runner.invoke(app, command_line_arguments, input="2\n")
+    shutil.rmtree(clone_path)
+
+    message_result = remove_color_codes(result.stdout.replace("\n", ""))
+    assert expected_message in message_result
+
+
+def test_identify_stack_command_prompt_input_3(
+    make_git_repo_with_base_path, make_git_url_with_ip_address
+):
+    # Given
+    local_repo_path = make_git_repo_with_base_path("local_repo")
+    local_repo_url = make_git_url_with_ip_address + local_repo_path
+    command_line_arguments = ["identify-stack", local_repo_url]
+
+    # When
+    result = runner.invoke(app, command_line_arguments, input="3\n")
+    assert result.exit_code != SUCCESS_EXIT_CODE
+    assert "Canceled" in result.stdout
+
+
 def test_identify_stack_command_from_invalid_repo(empty_folder, invalid_repo):
     # given
-    expected_error_message = f"repository '{invalid_repo}' does not exist"
+    expected_error_message = "Invalid git url or directory"
     command_line_arguments = [
         "identify-stack",
-        empty_folder,
-        "--git-url",
         invalid_repo,
     ]
     # when
-    result = runner.invoke(app, command_line_arguments)
-    error_message = result.exception.args
+    result = runner.invoke(app, command_line_arguments, input="1\n")
+    error_message = str(result.exception.args[0])
     # then
     assert result.exit_code != SUCCESS_EXIT_CODE
     assert expected_error_message in error_message
