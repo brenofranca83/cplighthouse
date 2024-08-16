@@ -214,7 +214,7 @@ def identify_stack(
 
     stacks = decorated_identify_stacks(
         managers,
-        project_folders=project_folders,
+        projects=project_folders,
         verbose=verbose,
         json_output=json_output,
         html_report=html_report,
