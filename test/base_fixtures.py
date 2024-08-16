@@ -21,7 +21,7 @@ def get_fixture_data_path():
 
 def get_fixture_options():
     options = defaultdict(dict)
-    options["project_folders"] = [get_fixture_data_path()]
+    options["projects"] = [get_fixture_data_path()]
     return options
 
 
