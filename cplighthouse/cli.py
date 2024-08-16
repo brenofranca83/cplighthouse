@@ -242,7 +242,8 @@ def plugins():
         add_plugin_to_table("IdentifierPlugin", identifier_plugin, table)
     for detector_plugin in detector_plugin_factory.plugin_manager.plugins:
         add_plugin_to_table("TCDetectorPlugin", detector_plugin, table)
-
+    for detector_process_plugin in detector_plugin_factory.middleware_manager.plugins:
+        add_plugin_to_table("TCDetectionProcessPlugin", detector_process_plugin, table)
     console.print(table)
     return table
 
