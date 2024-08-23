@@ -1,6 +1,6 @@
 from abc import abstractmethod
 from pathlib import Path
-from typing import Generator, List
+from typing import Generator, List, Union
 
 from cplighthouse.core.abstract_layer import (
     Challenge,
@@ -35,16 +35,21 @@ class TCDetectorPlugin(Plugin):
     ) -> Generator[ProjectReport, None, None]:
         """Return the TC instances in all projects"""
         for project in projects:
-            report = self.detect_tcs_in_project(project)
-            yield report
+            if report := self.detect_tcs_in_project(project):
+                yield report
 
-    def detect_tcs_in_project(self, project: ProjectMetadata) -> ProjectReport:
+    def detect_tcs_in_project(
+        self, project: ProjectMetadata
+    ) -> Union[ProjectReport, None]:
         """Return the TC instances in the project"""
         challenges = set()
         for file in project.project_data.source_files:
             for challenge_instance in self.detect_tcs_in_file(file):
                 challenges.add(challenge_instance)
-        project_report = ProjectReport(project, challenges)
+        if challenges:
+            project_report = ProjectReport(project, challenges)
+        else:
+            project_report = None
         return project_report
 
     def detect_tcs_in_file(
