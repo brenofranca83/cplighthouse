@@ -326,11 +326,12 @@ class ProjectReportContainer:
     report_container: Dict[str, ProjectReport] = field(default_factory=dict)
 
     def accumulate(self, report: ProjectReport):
-        report_id = report.id
-        if self.report_container.get(report_id):
-            self.report_container[report_id] += report
-        else:
-            self.report_container[report_id] = report
+        if report:
+            report_id = report.id
+            if self.report_container.get(report_id):
+                self.report_container[report_id] += report
+            else:
+                self.report_container[report_id] = report
 
     def reports_generator(self) -> Generator[ProjectReport, None, None]:
         for report in self.report_container.values():
