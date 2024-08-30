@@ -277,6 +277,7 @@ class Recommendation:
 class ChallengeInstance:
     challenge: Challenge
     location: Location
+    message: str = ""
 
     def __dict_factory_override__(self):
         normal_dict = {k: getattr(self, k) for k in self.__dataclass_fields__}
