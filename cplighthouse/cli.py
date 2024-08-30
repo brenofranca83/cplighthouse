@@ -21,6 +21,7 @@ from cplighthouse.git import (
     multiple_git_clones,
     sets_path,
 )
+from cplighthouse.jinja.jinja import creating_project_report
 
 app = typer.Typer()
 
@@ -280,7 +281,9 @@ def decorated_detect_tcs(managers, **kwargs):
 tc_detection_json_output_option = typer.Option(
     "cplighthouse_tc_data.json", help="Write output to a JSON file"
 )
-
+tc_detection_html_output_option = typer.Option(
+    "cplighthouse_tc_data.html", help="Write output to a HTML file"
+)
 verbose_option = typer.Option(False, help="Be verbose at console output")
 
 
@@ -288,6 +291,7 @@ verbose_option = typer.Option(False, help="Be verbose at console output")
 def detect_tcs(
     projects: Annotated[List[str], typer.Argument(help=detect_tcs_projects_help)] = ...,
     json_output: Optional[str] = tc_detection_json_output_option,
+    html_output: Optional[str] = tc_detection_html_output_option,
     verbose: Optional[bool] = verbose_option,
 ):
     """
@@ -306,6 +310,8 @@ def detect_tcs(
     console.print("\n[bold green] Technical Challenges detection finished!")
     if verbose:
         console.print(project_reports)
+    if html_output:
+        creating_project_report(project_reports, Path(html_output))
     return project_reports
 
 

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Project Report</title>
+    <!-- Credits to the Original Model -->
+    <meta name="author" content="Sparksuite" />
+    <!-- Link to Original Repository and License -->
+    <!-- <link href="https://github.com/sparksuite/simple-html-invoice-template"> -->
+    <link
+      rel="license"
+      href="https://github.com/sparksuite/simple-html-invoice-template/blob/master/LICENSE"
+    />
+    <style>
+      #logo {
+        width: 100%;
+        max-width: 300px;
+        padding-bottom: 20px;
+      }
+
+      .invoice-box {
+        max-width: 800px;
+        margin: auto;
+        padding: 30px;
+        border: 1px solid #eee;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+        font-size: 16px;
+        line-height: 24px;
+        font-family: "Helvetica Neue", "Helvetica", Helvetica, Arial, sans-serif;
+        color: #555;
+        display: flex;
+        flex-flow: column wrap;
+        justify-content: center;
+      }
+
+      h1 {
+        font-size: 16px;
+        margin: auto;
+        padding-bottom: 40px;
+      }
+
+      table {
+        margin: auto;
+        margin-bottom: 10px;
+        width: 100%;
+      }
+
+      td,
+      th {
+        padding: 5px;
+        text-align: start;
+        vertical-align: top;
+      }
+
+      th {
+        width: 100%;
+        color: white;
+        background: rgb(23 212 222);
+        font-weight: bold;
+      }
+
+      button {
+        width: 22px;
+        height: 22px;
+      }
+
+      .project-name {
+        padding-bottom: 20px;
+      }
+
+      .subtitle {
+        background-color: #eee;
+        font-weight: bold;
+        color: #555;
+        border-bottom: 1px solid #ddd;
+      }
+
+      .tc-title {
+        width: 45%;
+        text-wrap: wrap;
+        padding-right: 20px;
+      }
+
+      .collapsed {
+        display: none;
+      }
+
+      .challenge-content {
+        display: none;
+      }
+
+      @media only screen and (max-width: 600px) {
+        .invoice-box {
+          display: block;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="invoice-box">
+      <div>
+        <img id="logo" src="logo.png" />
+        <h1>Continuous Practices Light House</h1>
+      </div>
+
+      <h1>Project Report:</h1>
+
+      <table>
+        <tr>
+          <th colspan="2">Project Name</th>
+        </tr>
+        <tr>
+          <td class="project-name" colspan="2">ReactProject</td>
+        </tr>
+
+        <tr>
+          <td class="subtitle" colspan="2">
+            Technical Challenges
+            <button class="collapsible">+</button>
+          </td>
+        </tr>
+
+        <tr class="challenge-content">
+          <td style="font-weight: bold">Challenge Title</td>
+          <td style="font-weight: bold">Location</td>
+        </tr>
+
+        <tr class="challenge-content">
+          <td class="tc-title">
+            Dependency fuzzy version (Id: 4, Category: Building)
+          </td>
+          <td class="challenge-report">
+            /path/to/reactproject/src/index.js (Lin.: 10; Col.: 30)
+          </td>
+        </tr>
+      </table>
+    </div>
+    <script>
+      var coll = document.getElementsByClassName("collapsible");
+      var i;
+
+      for (i = 0; i < coll.length; i++) {
+        coll[i].addEventListener("click", function () {
+          this.classList.toggle("active");
+          var table = this.closest("table");
+          var contents = table.getElementsByClassName("challenge-content");
+          for (var j = 0; j < contents.length; j++) {
+            if (
+              contents[j].style.display === "none" ||
+              !contents[j].style.display
+            ) {
+              contents[j].style.display = "table-row";
+            } else {
+              contents[j].style.display = "none";
+            }
+          }
+          this.innerHTML = this.innerHTML == "+" ? "-" : "+";
+        });
+      }
+    </script>
+  </body>
+</html>

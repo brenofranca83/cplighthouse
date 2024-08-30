@@ -1,5 +1,15 @@
 from pathlib import Path
 
+from cplighthouse.core.abstract_layer import (
+    Challenge,
+    ChallengeInstance,
+    Location,
+    ProjectData,
+    ProjectMetadata,
+    ProjectReport,
+    ProjectType,
+)
+
 project_metadata_with_1_project = {
     "java >=8": [
         {
@@ -714,3 +724,182 @@ project_metadata_with_3_stacks = {
         }
     ],
 }
+
+
+def make_simple_project_report() -> ProjectReport:
+    project_data = ProjectData.factory(
+        {
+            "name": "ReactProject",
+            "path": Path("/path/to/reactproject"),
+            "dependencies": ["react", "react-dom", "react-router-dom", "axios"],
+            "source_folders": [Path("/path/to/reactproject/src")],
+            "source_files": [
+                Path("/path/to/reactproject/src/index.js"),
+                Path("/path/to/reactproject/src/App.js"),
+                Path("/path/to/reactproject/src/components/MyComponent.js"),
+            ],
+        }
+    )
+    project_metadata = ProjectType(
+        name="React",
+        version="1.0",
+        source_file_extensions=["js", "jsx"],
+        metadata_file_extensions=None,
+        metadata_file_names=["package.json"],
+    )
+    challenge = Challenge.DEPENDENCY_FUZZY_VERSION
+    location = Location(Path("/path/to/reactproject/src/index.js"), 10, 30)
+    project_metadata_instance = ProjectMetadata(project_metadata, project_data)
+    challenge_list = [ChallengeInstance(challenge, location)]
+    project_report = ProjectReport(project_metadata_instance, challenge_list)
+    project_reports = [project_report]
+    return project_reports
+
+
+def make_project_report_with_5_challenges_on_same_project() -> ProjectReport:
+    project_data = ProjectData.factory(
+        {
+            "name": "ReactProject",
+            "path": Path("/path/to/reactproject"),
+            "dependencies": ["react", "react-dom", "react-router-dom", "axios"],
+            "source_folders": [Path("/path/to/reactproject/src")],
+            "source_files": [
+                Path("/path/to/reactproject/src/index.js"),
+                Path("/path/to/reactproject/src/App.js"),
+                Path("/path/to/reactproject/src/components/MyComponent.js"),
+            ],
+        }
+    )
+
+    project_metadata = ProjectType(
+        name="React",
+        version="1.0",
+        source_file_extensions=["js", "jsx"],
+        metadata_file_extensions=None,
+        metadata_file_names=["package.json"],
+    )
+
+    project_metadata_instance = ProjectMetadata(project_metadata, project_data)
+
+    challenges = [
+        Challenge.DEPENDENCY_FUZZY_VERSION,
+        Challenge.FLAKY_TESTS,
+        Challenge.MISALIGNED_LOCAL_AND_REMOTE,
+        Challenge.HARDCODED_AUTHENTICATION_DATA,
+        Challenge.SLOW_BUILD,
+    ]
+
+    locations = [
+        Location(Path("/path/to/reactproject/src/index.js"), 10, 30),
+        Location(Path("/path/to/reactproject/src/App.js"), 15, 40),
+        Location(Path("/path/to/reactproject/src/components/MyComponent.js"), 20, 50),
+        Location(Path("/path/to/reactproject/src/index.js"), 25, 60),
+        Location(Path("/path/to/reactproject/src/App.js"), 30, 70),
+    ]
+
+    challenge_instances = [
+        ChallengeInstance(challenge, location)
+        for challenge, location in zip(challenges, locations)
+    ]
+
+    project_report = ProjectReport(project_metadata_instance, challenge_instances)
+    project_reports = [project_report]
+    return project_reports
+
+
+def make_project_report_with_5_projects():
+    projects_data = [
+        {
+            "name": "ReactProject",
+            "path": Path("/path/to/reactproject"),
+            "dependencies": ["react", "react-dom", "react-router-dom", "axios"],
+            "source_folders": [Path("/path/to/reactproject/src")],
+            "source_files": [
+                Path("/path/to/reactproject/src/index.js"),
+                Path("/path/to/reactproject/src/App.js"),
+            ],
+        },
+        {
+            "name": "NodeProject",
+            "path": Path("/path/to/nodeproject"),
+            "dependencies": ["express", "mongoose", "cors"],
+            "source_folders": [Path("/path/to/nodeproject/src")],
+            "source_files": [
+                Path("/path/to/nodeproject/src/server.js"),
+                Path("/path/to/nodeproject/src/routes/api.js"),
+            ],
+        },
+        {
+            "name": "JavaProject",
+            "path": Path("/path/to/javaproject"),
+            "dependencies": ["spring-boot", "hibernate", "thymeleaf"],
+            "source_folders": [Path("/path/to/javaproject/src/main/java")],
+            "source_files": [
+                Path("/path/to/javaproject/src/main/java/com/example/Application.java"),
+                Path(
+                    "/path/to/javaproject/src/main/java/com/example/controller/HomeController.java"
+                ),
+            ],
+        },
+        {
+            "name": "AngularProject",
+            "path": Path("/path/to/angularproject"),
+            "dependencies": ["@angular/core", "@angular/common", "@angular/router"],
+            "source_folders": [Path("/path/to/angularproject/src")],
+            "source_files": [
+                Path("/path/to/angularproject/src/main.ts"),
+                Path("/path/to/angularproject/src/app/app.component.ts"),
+            ],
+        },
+        {
+            "name": "ASPNetProject",
+            "path": Path("/path/to/aspnetproject"),
+            "dependencies": ["Microsoft.AspNetCore", "Microsoft.EntityFrameworkCore"],
+            "source_folders": [Path("/path/to/aspnetproject/Controllers")],
+            "source_files": [
+                Path("/path/to/aspnetproject/Controllers/HomeController.cs"),
+                Path("/path/to/aspnetproject/Models/ApplicationDbContext.cs"),
+            ],
+        },
+    ]
+    project_metadata = ProjectType(
+        name="ProjectType",
+        version="1.0",
+        source_file_extensions=["js", "jsx", "ts", "java", "cs"],
+        metadata_file_extensions=None,
+        metadata_file_names=["package.json"],
+    )
+    project_metadata_instances = [
+        ProjectMetadata(project_metadata, ProjectData.factory(data))
+        for data in projects_data
+    ]
+    challenges = [
+        Challenge.FLAKY_TESTS,
+        Challenge.SLOW_BUILD,
+        Challenge.HARDCODED_AUTHENTICATION_DATA,
+        Challenge.MISALIGNED_LOCAL_AND_REMOTE,
+        Challenge.DEPENDENCY_FUZZY_VERSION,
+    ]
+    locations = [
+        Location(Path("/path/to/reactproject/src/index.js"), 10, 20),
+        Location(Path("/path/to/nodeproject/src/server.js"), 15, 25),
+        Location(
+            Path("/path/to/javaproject/src/main/java/com/example/Application.java"),
+            20,
+            30,
+        ),
+        Location(Path("/path/to/angularproject/src/main.ts"), 25, 35),
+        Location(Path("/path/to/aspnetproject/Controllers/HomeController.cs"), 30, 40),
+    ]
+    challenge_instances = [
+        ChallengeInstance(challenge, location)
+        for challenge, location in zip(challenges, locations)
+    ]
+    project_reports = [
+        ProjectReport(metadata_instance, [challenge_instance])
+        for metadata_instance, challenge_instance in zip(
+            project_metadata_instances, challenge_instances
+        )
+    ]
+    project_reports
+    return project_reports

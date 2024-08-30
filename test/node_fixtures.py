@@ -9,6 +9,36 @@ def get_node_identifier():
     return NodeIdentifierPlugin()
 
 
+simple_package_json_with_a_next_dependency = r"""
+{
+  "name": "test",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "react": "^18",
+    "react-dom": "^18",
+    "next": "14.2.4"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "postcss": "^8",
+    "tailwindcss": "^3.4.1",
+    "eslint": "^8",
+    "eslint-config-next": "14.2.4"
+  }
+}
+
+"""
+
 simple_package_json_content = r"""
 {
   "name": "enduro",
@@ -360,6 +390,16 @@ package_json_from_a_real_repository = r"""
   }
 }
 """
+
+
+def make_project_with_next_dependency(folder_path):
+    project_file = {
+        "package.json": simple_package_json_with_a_next_dependency,
+        "package-lock.json": None,
+        "jsconfig.json": None,
+        "next.config.mjs": None,
+    }
+    return create_project(folder_path, project_file)
 
 
 def make_node_project_with_6_src_files(folder_path):
