@@ -1,4 +1,4 @@
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Generator, List, Union
 
@@ -59,6 +59,11 @@ class TCDetectorPlugin(Plugin):
         source_code = source_file.read_text()
         file = SourceFile(source_file, source_code)
         yield from self.detect_tcs(file)
+
+
+class SimpleTCDetectorPlugin(TCDetectorPlugin, ABC):
+    def detect_tcs(self, file: SourceFile) -> Generator[ChallengeInstance, None, None]:
+        pass
 
 
 class TCDetectionProcessPlugin(MiddlewarePlugin):
