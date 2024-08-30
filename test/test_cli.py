@@ -1,6 +1,7 @@
 import json
 import re
 import shutil
+from os import remove
 from pathlib import Path
 
 import pytest
@@ -508,6 +509,7 @@ def test_detect_tcs_command_with_json_output(
     json_output_tc_detection_path_fixture,
 ):
     # given
+    html_report = Path("cplighthouse_tc_data.html")  # TODO remove
     command_line_arguments = [
         "detect-tcs",
         java_test_project_with_one_tc_fixture,
@@ -521,5 +523,7 @@ def test_detect_tcs_command_with_json_output(
         json_output_tc_detection_path_fixture
     )
     challenge_count = len(challenges)
+
+    remove(html_report)
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert challenge_count == 1

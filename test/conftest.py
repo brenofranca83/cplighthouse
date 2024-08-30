@@ -80,6 +80,9 @@ from .test_jinja.jinja_fixtures import (
     project_metadata_with_2_stacks_and_nested_projects,
     project_metadata_with_3_stacks,
 )
+from .test_tc_detectors.technology.cant_use_tech_solution_fixtures import (
+    tc_150_test_data_builder,
+)
 
 
 @pytest.fixture
@@ -508,3 +511,9 @@ def simple_asp_net_and_java_projects_paths_str(data_folder_fixture):
     )
     java_path = make_maven_project(data_folder_fixture / "java_project")
     yield str(asp_net_path), str(java_path)
+
+
+@pytest.fixture
+def tc_150_test_fixture(data_folder_fixture):
+    test_data_builder = partial(tc_150_test_data_builder, data_folder_fixture)
+    yield test_data_builder

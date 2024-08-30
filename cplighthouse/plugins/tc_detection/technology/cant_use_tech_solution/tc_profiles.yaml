@@ -1,0 +1,37 @@
+web application backend:
+  java:
+    web framework:
+        - spring
+        - springboot
+        - vaadin
+        - play
+    orm:
+        - hibernate
+        - jpa2
+    migrations:
+        - liquibase
+        - flyway
+
+  javascript:
+    web framework:
+        - puppeteer
+        - express
+        - hapi
+        - koa
+        - nestjs
+        - loopback
+        - adonisjs
+        - next
+    orm:
+        - typeorm
+        - mongoose
+    migrations:
+        - db-migrate
+
+data science:
+  python:
+    data handling:
+      - polar
+      - pandas
+    tensor calculation:
+      - numpy
