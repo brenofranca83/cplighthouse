@@ -118,6 +118,15 @@ class Dependency:
         dependencies_set = set(dependencies)
         return dependencies_set
 
+    @staticmethod
+    def is_solution_absent_from_dependencies(
+        solution: str, dependencies: List["Dependency"]
+    ) -> bool:
+        for dependency in dependencies:
+            if solution in dependency.name:
+                return False
+        return True
+
 
 @dataclass
 class ProjectType:
