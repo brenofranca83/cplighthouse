@@ -1,3 +1,24 @@
+## v0.11.0 (2024-08-30)
+
+### Feat
+
+- **CantUseTechSolutionDetector**: initial version
+
+### Fix
+
+- **test_detect_tcs_command_with_json_output**: avoiding html file leaking from tests
+- **ProjectReportContainer**: safe guard the report argument
+- **detect_tcs_in_project**: returning None when no tc has been found
+
+### Refactor
+
+- **SimpleTCDetectorPlugin**: plugins with higher abstraction level
+- **Dependency**: absent dependency fuzzy logic
+- **ChallengeInstance**: adding msg field
+- **project_config_yaml**: sample structure
+- **tc_profiles_yaml**: sample structure
+- **cant_use_tech_solution**: module
+
 ## v0.10.0 (2024-08-30)
 
 ### Feat
