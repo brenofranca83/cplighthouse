@@ -1,3 +1,15 @@
+## v0.10.0 (2024-08-30)
+
+### Feat
+
+- **cli**: detect-ts html report
+- **jinja**: add jinja template for rendering project report list
+
+### Fix
+
+- **jinja**: creating_project_report should receive a list of project reports
+- **node_identifier**: now a next dependency must reveal a node project
+
 ## v0.9.0 (2024-08-16)
 
 ### Feat
