@@ -72,58 +72,48 @@ def test_gradle_java_plugin_name(gradle_java_identifier):
 
 
 def test_gradle_simple_project_should_detect_java_stack(
-    make_gradle_project,
+    gradle_simple_project,
     gradle_java_identifier,
 ):
-    # given
-    gradle_project = make_gradle_project("gradle-simple-project")
     # when
-    [project] = gradle_java_identifier.identify_stack(gradle_project)
+    [project] = gradle_java_identifier.identify_stack(gradle_simple_project)
     # then
     assert project.project_type.name == "java"
 
 
 def test_gradle_simple_project_should_return_1_stack(
-    make_gradle_project,
+    gradle_simple_project,
     gradle_java_identifier,
 ):
-    # given
-    gradle_project = make_gradle_project("gradle-simple-project")
     # when
-    stack_list = gradle_java_identifier.identify_stack(gradle_project)
+    stack_list = gradle_java_identifier.identify_stack(gradle_simple_project)
     # then
     assert len(stack_list) == 1
 
 
 def test_gradle_simple_project_should_detect_1_dependencies(
-    make_gradle_project, gradle_java_identifier
+    gradle_simple_project, gradle_java_identifier
 ):
-    # given
-    gradle_project = make_gradle_project("gradle-simple-project")
     # when
-    [project] = gradle_java_identifier.identify_stack(gradle_project)
+    [project] = gradle_java_identifier.identify_stack(gradle_simple_project)
     # then
     assert len(project.project_data.dependencies) == 1
 
 
 def test_gradle_multi_project_should_return_1_stack(
-    make_gradle_project,
+    gradle_multi_project,
     gradle_java_identifier,
 ):
-    # given
-    gradle_project = make_gradle_project("gradle-multi-project")
     # when
-    stack_list = gradle_java_identifier.identify_stack(gradle_project)
+    stack_list = gradle_java_identifier.identify_stack(gradle_multi_project)
     # then
     assert len(stack_list) == 1
 
 
 def test_gradle_multi_project_should_detect_7_dependencies(
-    make_gradle_project, gradle_java_identifier
+    gradle_multi_project, gradle_java_identifier
 ):
-    # given
-    gradle_project = make_gradle_project("gradle-multi-project")
     # when
-    [project] = gradle_java_identifier.identify_stack(gradle_project)
+    [project] = gradle_java_identifier.identify_stack(gradle_multi_project)
     # then
     assert len(project.project_data.dependencies) == 7

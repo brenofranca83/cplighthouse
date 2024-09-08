@@ -1,3 +1,5 @@
+import os
+import zipfile
 from pathlib import Path
 
 from cplighthouse.plugins.stack_identification.java_identifier import (
@@ -174,3 +176,17 @@ def make_lombok_dependency():
 
 def make_junit_dependency():
     return make_dependency("junit.junit", "4.12")
+
+
+def make_gradle_project(base_path: Path, project_name: str):
+    extract_path = base_path / "project"
+    zip_path = Path(f"test/{project_name}.zip")
+    with zipfile.ZipFile(zip_path, "r") as zip_ref:
+        zip_ref.extractall(extract_path)
+    project_path = extract_path / project_name
+    gradlew_path = project_path / "gradlew"
+    gradlew_bat_path = project_path / "gradlew.bat"
+    os.chmod(gradlew_path, 0o755)
+    os.chmod(gradlew_bat_path, 0o755)
+    repo_str = str(project_path)
+    return repo_str

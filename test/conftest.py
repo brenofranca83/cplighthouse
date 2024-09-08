@@ -1,4 +1,3 @@
-import os
 import shutil
 import signal
 import socket
@@ -44,6 +43,7 @@ from .base_fixtures import (
 from .java_fixtures import (
     get_gradle_java_identifier,
     get_java_identifier,
+    make_gradle_project,
     make_junit_dependency,
     make_lombok_dependency,
     make_maven_project,
@@ -396,9 +396,6 @@ def jinja_project_metadata_with_3_stacks_fixture():
     return project_metadata_with_3_stacks
 
 
-# TODO: repensar os nomes
-
-
 @pytest.fixture
 def jinja_simple_project_report():
     return make_simple_project_report()
@@ -450,6 +447,20 @@ def make_git_repo_with_base_path(repo_url: Path):
 
 
 @pytest.fixture
+def gradle_simple_project(tmp_path: Path):
+    gradle_project_function = partial(make_gradle_project, tmp_path)
+    gradle_simple_project = gradle_project_function("gradle-simple-project")
+    return gradle_simple_project
+
+
+@pytest.fixture
+def gradle_multi_project(tmp_path: Path):
+    gradle_project_function = partial(make_gradle_project, tmp_path)
+    gradle_multi_project = gradle_project_function("gradle-multi-project")
+    return gradle_multi_project
+
+
+@pytest.fixture
 def make_git_url_with_ip_address():
     hostname = socket.gethostname()
     ip_address = socket.gethostbyname(hostname)
@@ -487,30 +498,6 @@ def mock_input():
     with create_pipe_input() as pipe_input:
         with create_app_session(input=pipe_input, output=DummyOutput()):
             yield pipe_input
-
-
-@pytest.fixture
-def make_gradle_project(tmp_path: Path):
-    def _make_gradle_project(project_name: str):
-        extract_path = tmp_path / "project"
-        extract_path.mkdir()
-        zip_path = Path(f"test/{project_name}.zip")
-        with zipfile.ZipFile(zip_path, "r") as zip_ref:
-            zip_ref.extractall(extract_path)
-
-        project_path = extract_path / project_name
-
-        gradlew_path = project_path / "gradlew"
-        gradlew_bat_path = project_path / "gradlew.bat"
-
-        os.chmod(gradlew_path, 0o755)
-        os.chmod(gradlew_bat_path, 0o755)
-
-        repo_str = str(project_path)
-
-        return repo_str
-
-    yield _make_gradle_project
 
 
 @pytest.fixture
