@@ -2,51 +2,31 @@ import os
 import platform
 import re
 import subprocess
-from enum import IntEnum
 from pathlib import Path
 from typing import List
 
 from packaging import version
+from packaging.specifiers import SpecifierSet
 
 from cplighthouse.core.abstract_layer import Dependency
 from cplighthouse.core.plugins.stack_identifiers import ProjectDataBuildProvider
 
 
-class JDKVersion(IntEnum):
-    JDK_8 = 8
-    JDK_9 = 9
-    JDK_10 = 10
-    JDK_11 = 11
-    JDK_12 = 12
-    JDK_13 = 13
-    JDK_14 = 14
-    JDK_15 = 15
-    JDK_16 = 16
-    JDK_17 = 17
-    JDK_18 = 18
-    JDK_19 = 19
-    JDK_20 = 20
-    JDK_21 = 21
-    JDK_22 = 22
-
-
 class GradleJDKCompat:
-    def __init__(self, min_version: str, max_version: str, compatility_window: tuple):
-        self._min_version = min_version
-        self._max_version = max_version
+    def __init__(self, version: SpecifierSet, compatility_window: SpecifierSet):
+        self._version = version
         self._compatibility_window = compatility_window
 
     @property
-    def compatibility_window(self) -> tuple:
+    def compatibility_window(self) -> SpecifierSet:
         return self._compatibility_window
 
     def is_version_in_range(self, gradle_version: version.Version):
-        return self._min_version <= gradle_version < self._max_version
+        return gradle_version in self._version
 
     def current_jdk_is_compatible(self):
-        (min_jdk_version, max_jdk_version) = self.compatibility_window
         current_jdk_version = self._get_java_version()
-        return min_jdk_version <= current_jdk_version <= max_jdk_version
+        return current_jdk_version in self.compatibility_window
 
     def search_java_version(self) -> None:
         java_home_exist = True
@@ -60,13 +40,6 @@ class GradleJDKCompat:
                     found_compatible = True
             except ValueError:
                 java_home_exist = False
-
-    def _get_version_number(self, version: str):
-        version_code = version.split(".")
-        if version_code[0] == "1":
-            # java versions up to jdk 8 followed a different versioning scheme
-            return version_code[1]
-        return version_code[0]
 
     def _execute_java_version(self) -> str:
         command = ["java -version"]
@@ -88,8 +61,7 @@ class GradleJDKCompat:
 
         if match:
             version = match.group(1)
-            version_number = int(self._get_version_number(version))
-            return version_number
+            return version.replace("_", ".")
         return "java version not found"
 
     @staticmethod
@@ -115,22 +87,61 @@ class GradleJDKCompat:
 
 class CompatibilityMatrix:
     compatibility_matrix = [
-        GradleJDKCompat("2.0", "4.3", (JDKVersion.JDK_8, JDKVersion.JDK_8)),
-        GradleJDKCompat("4.3", "4.7", (JDKVersion.JDK_8, JDKVersion.JDK_9)),
-        GradleJDKCompat("4.7", "5.0", (JDKVersion.JDK_8, JDKVersion.JDK_10)),
-        GradleJDKCompat("5.0", "5.4", (JDKVersion.JDK_8, JDKVersion.JDK_11)),
-        GradleJDKCompat("5.4", "6.0", (JDKVersion.JDK_8, JDKVersion.JDK_12)),
-        GradleJDKCompat("6.0", "6.3", (JDKVersion.JDK_8, JDKVersion.JDK_13)),
-        GradleJDKCompat("6.3", "6.7", (JDKVersion.JDK_8, JDKVersion.JDK_14)),
-        GradleJDKCompat("6.7", "7.0", (JDKVersion.JDK_8, JDKVersion.JDK_15)),
-        GradleJDKCompat("7.0", "7.3", (JDKVersion.JDK_8, JDKVersion.JDK_16)),
-        GradleJDKCompat("7.3", "7.5", (JDKVersion.JDK_8, JDKVersion.JDK_17)),
-        GradleJDKCompat("7.5", "7.6", (JDKVersion.JDK_8, JDKVersion.JDK_18)),
-        GradleJDKCompat("7.6", "8.1", (JDKVersion.JDK_8, JDKVersion.JDK_19)),
-        GradleJDKCompat("8.1", "8.4", (JDKVersion.JDK_8, JDKVersion.JDK_20)),
-        GradleJDKCompat("8.4", "8.10", (JDKVersion.JDK_8, JDKVersion.JDK_21)),
-        GradleJDKCompat("8.10", "9.0", (JDKVersion.JDK_8, JDKVersion.JDK_22)),
-        GradleJDKCompat("9.0", "10.0", (JDKVersion.JDK_17, JDKVersion.JDK_22)),
+        GradleJDKCompat(SpecifierSet(">=2.0, <4.3"), SpecifierSet("==1.8")),
+        GradleJDKCompat(SpecifierSet(">=4.3, <4.7"), SpecifierSet(">=1.8, <=9")),
+        GradleJDKCompat(
+            SpecifierSet(">=4.7, <5.0"),
+            SpecifierSet(">=1.8, <=10"),
+        ),
+        GradleJDKCompat(SpecifierSet(">=5.0, <5.4"), SpecifierSet(">=1.8, <=11")),
+        GradleJDKCompat(
+            SpecifierSet(">=5.4, <6.0"),
+            SpecifierSet(">=1.8, <=12"),
+        ),
+        GradleJDKCompat(
+            SpecifierSet(">=6.0, <6.3"),
+            SpecifierSet(">=1.8, <=13"),
+        ),
+        GradleJDKCompat(
+            SpecifierSet(">=6.3, <6.7"),
+            SpecifierSet(">=1.8, <=14"),
+        ),
+        GradleJDKCompat(
+            SpecifierSet(">=6.7, <7.0"),
+            SpecifierSet(">=1.8, <=15"),
+        ),
+        GradleJDKCompat(
+            SpecifierSet(">=7.0, <7.3"),
+            SpecifierSet(">=1.8, <=16"),
+        ),
+        GradleJDKCompat(
+            SpecifierSet(">=7.3, <7.5"),
+            SpecifierSet(">=1.8, <=17"),
+        ),
+        GradleJDKCompat(
+            SpecifierSet(">=7.5, <7.6"),
+            SpecifierSet(">=1.8, <=18"),
+        ),
+        GradleJDKCompat(
+            SpecifierSet(">=7.6, <8.1"),
+            SpecifierSet(">=1.8, <=19"),
+        ),
+        GradleJDKCompat(
+            SpecifierSet(">=8.1, <8.4"),
+            SpecifierSet(">=1.8, <=20"),
+        ),
+        GradleJDKCompat(
+            SpecifierSet(">=8.4, <8.10"),
+            SpecifierSet(">=1.8, <=21"),
+        ),
+        GradleJDKCompat(
+            SpecifierSet(">=8.10, <9.0"),
+            SpecifierSet(">=1.8, <=22"),
+        ),
+        GradleJDKCompat(
+            SpecifierSet(">=9.0"),
+            SpecifierSet(">=17"),
+        ),
     ]
 
     @staticmethod
