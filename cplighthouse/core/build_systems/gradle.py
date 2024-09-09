@@ -34,10 +34,10 @@ class GradleJDKCompat:
         i = 1
         while java_home_exist and not found_compatible:
             try:
-                GradleJDKCompat.set_jdk(i)
-                i += 1
                 if self.current_jdk_is_compatible():
                     found_compatible = True
+                GradleJDKCompat.set_jdk(i)
+                i += 1
             except ValueError:
                 java_home_exist = False
 
@@ -55,13 +55,13 @@ class GradleJDKCompat:
     def _get_java_version(self) -> int | str:
         command_output = self._execute_java_version()
         match = re.search(
-            r'version "(\d+\.\d+\.\d+_\d+-\d+|\d+\.\d+\.\d+_\d+|\d+\.\d+\.\d+|\d+)"',
+            r"\"(\d+\.\d+).*\"|\s(\d+\.\d+).*\s",
             command_output,
         )
 
         if match:
             version = match.group(1)
-            return version.replace("_", ".")
+            return version
         return "java version not found"
 
     @staticmethod
