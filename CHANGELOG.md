@@ -1,3 +1,9 @@
+## v0.11.1 (2024-09-09)
+
+### Refactor
+
+- **tc_ignored_tests**: separated abstract and concrete code
+
 ## v0.11.0 (2024-08-30)
 
 ### Feat
