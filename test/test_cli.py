@@ -218,6 +218,37 @@ def test_smoke_identify_stack_command_2_different_projects(
     assert "Finished!" in result.stdout
 
 
+def test_identify_stack_command_on_simple_gradle_project(gradle_simple_project):
+    # given
+    command_line_argument = ["identify-stack", gradle_simple_project]
+    # when
+    result = runner.invoke(app, command_line_argument)
+    # then
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "Project Index java" in result.stdout
+
+
+def test_identify_stack_command_gradle_project_dependencies_json_output_format(
+    gradle_multi_project, json_output_file_path_fixture
+):
+    # given
+    command_line_arguments = [
+        "identify-stack",
+        gradle_multi_project,
+        "--json-output",
+        json_output_file_path_fixture,
+    ]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    [project_result] = extract_tech_stack_results_from_json(
+        "java", json_output_file_path_fixture
+    )
+    dependencies = project_result["dependencies"]
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert {"name": "org.projectlombok.lombok", "version": "1.18.12"} in dependencies
+
+
 def test_identify_stack_command_from_java_repository_into_empty_folder(
     empty_folder, make_git_repo
 ):
