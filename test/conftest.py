@@ -83,6 +83,9 @@ from .test_jinja.jinja_fixtures import (
 from .test_tc_detectors.technology.cant_use_tech_solution_fixtures import (
     tc_150_test_data_builder,
 )
+from .test_tc_detectors.technology.legacy_dependencies_fixtures import (
+    make_csharp_legacy_dependencies_detector,
+)
 
 
 @pytest.fixture
@@ -517,3 +520,9 @@ def simple_asp_net_and_java_projects_paths_str(data_folder_fixture):
 def tc_150_test_fixture(data_folder_fixture):
     test_data_builder = partial(tc_150_test_data_builder, data_folder_fixture)
     yield test_data_builder
+
+
+@pytest.fixture
+def csharp_legacy_dependencies_detector():
+    detector = make_csharp_legacy_dependencies_detector()
+    return detector
