@@ -1,14 +1,16 @@
 import importlib
 import inspect
+import logging
 import pkgutil
 from abc import ABC, abstractmethod
 from collections import defaultdict
 from contextlib import nullcontext
 from dataclasses import dataclass, field
 from functools import partial
-from typing import ContextManager, List
+from typing import ContextManager, List, Union
 
-from cplighthouse.core.abstract_layer import Resource
+from cplighthouse.core.abstract_layer import ProjectMetadata, ProjectReport, Resource
+from cplighthouse.core.exceptions import CPLightHouseException
 from cplighthouse.core.plugins.base import MiddlewarePlugin
 from cplighthouse.core.plugins.stack_identifiers import (
     IdentificationProcessPlugin,
@@ -21,6 +23,7 @@ from cplighthouse.core.plugins.tc_detectors import (
     TCDetectorPlugin,
 )
 
+logger = logging.getLogger(__name__)
 default_dict_of_dicts = partial(defaultdict, dict)
 
 
@@ -237,10 +240,30 @@ class TCDetectorPluginFactory(PluginFactory):
     def patch_detect_tcs_in_project(dispatcher, plugin):
         detect_tcs_in_project_method = plugin.detect_tcs_in_project
 
-        def detect_tcs_in_project_wrapper(project):
+        def detect_tcs_in_project_wrapper(
+            project: ProjectMetadata,
+        ) -> Union[ProjectReport, None]:
             dispatcher.tc_project_detection_started(plugin, project)
-            project_report = detect_tcs_in_project_method(project)
-            dispatcher.tc_project_detection_ended(plugin, project, project_report)
-            return project_report
+            try:
+                project_report = detect_tcs_in_project_method(project)
+                dispatcher.tc_project_detection_ended(plugin, project, project_report)
+                return project_report
+            except CPLightHouseException:
+                plugin_name = plugin.__class__.__name__
+                project_path = str(project.project_data.path)
+                warn_message = (
+                    "Plugin (%s) raised a regular exception while detecting tcs in "
+                    "Project (%s)"
+                )
+                logger.warning(warn_message, plugin_name, project_path, exc_info=True)
+            except Exception:  # noqa
+                plugin_name = plugin.__class__.__name__
+                project_path = str(project.project_data.path)
+                error_message = (
+                    "Plugin (%s) raised an unknown exception while detecting tcs in "
+                    "Project (%s)"
+                )
+                logger.error(error_message, plugin_name, project_path, exc_info=True)
+            return None
 
         plugin.detect_tcs_in_project = detect_tcs_in_project_wrapper
