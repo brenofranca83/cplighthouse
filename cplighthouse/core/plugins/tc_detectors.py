@@ -61,7 +61,12 @@ class TCDetectorPlugin(Plugin):
         yield from self.detect_tcs(file)
 
 
-class SimpleTCDetectorPlugin(TCDetectorPlugin, ABC):
+class ProjectLevelTCDetectorPlugin(TCDetectorPlugin, ABC):
+    """
+    This intermediate abstract class can be inherited from concrete plugins that do
+    not need to implement TC detection at file level, but at a project level instead
+    """
+
     def detect_tcs(self, file: SourceFile) -> Generator[ChallengeInstance, None, None]:
         pass
 
