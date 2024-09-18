@@ -13,19 +13,32 @@ from cplighthouse.core.exceptions import CPLightHouseException
 from cplighthouse.core.plugins.stack_identifiers import ProjectDataBuildProvider
 
 
-class UnsuportedGradleVersion(CPLightHouseException):
+class GradleCompatibilityError(CPLightHouseException):
     pass
 
 
-class CompatibleJdkNotFound(CPLightHouseException):
+class UnsuportedGradleVersion(GradleCompatibilityError):
     pass
 
 
-class JavaHomeNotFound(CPLightHouseException):
+class CompatibleJdkNotFound(GradleCompatibilityError):
+    pass
+
+
+class JavaEnvironmentError(CPLightHouseException):
+    pass
+
+
+class JavaHomeNotFound(JavaEnvironmentError):
+    pass
+
+
+class UnsetJavaHome(JavaEnvironmentError):
     pass
 
 
 class RunSubprocess:
+
     @staticmethod
     def run_sub_process(command, shell=False):
         try:
@@ -52,7 +65,6 @@ class JavaParser:
             r"\"(\d+\.\d+\.\d+).*\"|\s(\d+\.\d+\.\d+).*\s",
             command_output,
         )
-
         if match:
             version = match.group(1)
             return version
@@ -69,7 +81,7 @@ class JavaParser:
                 java_version = JavaParser.get_java_version(java_home)
                 available_jdk.update({java_version: java_home})
                 i += 1
-            except ValueError:
+            except UnsetJavaHome:
                 java_home_exist = False
         return available_jdk
 
@@ -79,50 +91,61 @@ class JavaParser:
         java_home = os.environ.get(java_home_var)
         if java_home:
             return java_home
-        raise ValueError(
-            f"Environment variable {java_home_var} is not set."
-        )  # TODO criar um erro depois
+        raise UnsetJavaHome(f"Environment variable {java_home_var} is not set.")
 
-    # ! verificar se java_home sempre existirá quando chegar na função
-    @staticmethod  # TODO pensar em um nome melhor;
+    @staticmethod
     def set_jdk(java_home: str):
         path = f"{java_home}/bin:" + os.environ["PATH"]
         return path
 
 
 class GradleParser:
-    def _execute_gradlew_dependencies(self, path: Path, subproject: str) -> str:
-        command = self._set_gradle_dependencies_syntax(path, subproject)
+    def __init__(self, gradle_path: Path):
+        self.root_path = gradle_path.parent
+        self.gradlew_path = self.set_gradle_wrapper_path(self.root_path)
+
+    def _execute_gradlew_dependencies(self, subproject: str) -> str:
+        command = [
+            f"{self.gradlew_path}",
+            "-p",
+            f"{self.root_path}",
+            f":{subproject}:dependencies",
+        ]
         return RunSubprocess.run_sub_process(command)
 
-    def _execute_gradlew_projects(self, path: Path) -> str:
-        command = self._set_gradle_projects_syntax(path)
+    def _execute_gradlew_projects(self) -> str:
+        command = [
+            f"{self.gradlew_path}",
+            "-p",
+            f"{self.root_path}",
+            "projects",
+        ]
         return RunSubprocess.run_sub_process(command)
 
-    def _extract_project_and_subprojects_names(self, path: Path):
-        projects = self._execute_gradlew_projects(path)
-        project_name = self._extract_project_name(projects)
-        subprojects = self._extract_subprojects(projects)
+    def _extract_project_and_subprojects_names(self):
+        project_report = self._execute_gradlew_projects()
+        project_name = self._extract_project_name(project_report)
+        subprojects = self._extract_subprojects(project_report)
         return project_name, subprojects
 
-    def _extract_project_name(self, project: str):
-        match = re.search(r"Root project\s+'(.+)'", project)
+    def _extract_project_name(self, project_report: str):
+        match = re.search(r"root project\s+'(.+)'", project_report.lower())
         if match:
             project_name = match.group(1)
         return project_name
 
-    def _extract_subprojects(self, project: str):
-        matches = re.findall(r"[\+\\]---\s+Project\s+':(.+)'", project, re.MULTILINE)
+    def _extract_subprojects(self, project_report: str):
+        matches = re.findall(
+            r"[\+\\]---\s+project\s+':(.+)'", project_report.lower(), re.MULTILINE
+        )
         matches.append("")
         return matches
 
-    def _extract_gradle_dependencies(
-        self, path: Path, subprojects: List[str]
-    ) -> List[Dependency]:
+    def _extract_gradle_dependencies(self, subprojects: List[str]) -> List[Dependency]:
         reported_dependencies = []
         depencies = []
         for subproject in subprojects:
-            dependencies_report = self._execute_gradlew_dependencies(path, subproject)
+            dependencies_report = self._execute_gradlew_dependencies(subproject)
             matches = re.findall(
                 r"^[\+\\]---\s+([^\s]+)", dependencies_report, re.MULTILINE
             )
@@ -137,38 +160,13 @@ class GradleParser:
                 depencies.append(dependency)
         return depencies
 
-    def _set_gradle_dependencies_syntax(self, path: Path, subproject: str) -> List[str]:
+    def set_gradle_wrapper_path(self, root_folder: Path):
         system = (platform.system()).lower()
-        root_folder = path.parent
-
         if system in ["darwin", "linux"]:
             gradlew_file = root_folder / "gradlew"
         elif system == "windows":
             gradlew_file = root_folder / "gradlew.bat"
-
-        command = [
-            f"{gradlew_file}",
-            "-p",
-            f"{root_folder}",
-            f":{subproject}:dependencies",
-        ]
-        return command
-
-    def _set_gradle_projects_syntax(self, path: Path) -> List[str]:
-        system = (platform.system()).lower()
-        root_folder = path.parent
-        if system in ["darwin", "linux"]:
-            gradlew_file = root_folder / "gradlew"
-        elif system == "windows":
-            gradlew_file = root_folder / "gradlew.bat"
-
-        command = [
-            f"{gradlew_file}",
-            "-p",
-            f"{root_folder}",
-            "projects",
-        ]
-        return command
+        return gradlew_file
 
     def _get_name(self, artifact_id, group_id):
         return f"{group_id}.{artifact_id}" if group_id else artifact_id
@@ -283,11 +281,11 @@ class Gradle(ProjectDataBuildProvider):
         _, java_home = GradleJDKCompat.get_compatible_jdk(gradle_version)
         JavaParser.set_jdk(java_home)
 
-        gradle_parser = GradleParser()
+        gradle_parser = GradleParser(path)
         project_name, subprojects = (
-            gradle_parser._extract_project_and_subprojects_names(path)
+            gradle_parser._extract_project_and_subprojects_names()
         )
-        dependencies = gradle_parser._extract_gradle_dependencies(path, subprojects)
+        dependencies = gradle_parser._extract_gradle_dependencies(subprojects)
         super().__init__(
             name=project_name,
             path=path,
@@ -300,7 +298,6 @@ class Gradle(ProjectDataBuildProvider):
         properties_file = (
             root_folder / "gradle" / "wrapper" / "gradle-wrapper.properties"
         )
-
         try:
             with open(properties_file, "r", encoding="UTF-8") as file:
                 for line in file:

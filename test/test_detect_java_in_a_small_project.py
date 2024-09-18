@@ -5,6 +5,7 @@ import pytest
 from cplighthouse.core.build_systems.gradle import (  # GradleParser,
     CompatibilityMatrix,
     GradleJDKCompat,
+    GradleParser,
     JavaParser,
     UnsuportedGradleVersion,
     VersionInterval,
@@ -132,7 +133,7 @@ def test_gradle_multi_project_should_detect_7_dependencies(
     assert len(project.project_data.dependencies) == 7
 
 
-def test_execute_java_version_should_return_an_string_output():
+def test_execute_java_version_should_return_an__output_string():
     # given
     java_home = os.environ.get("JAVA_HOME_1")
     # when
@@ -144,7 +145,6 @@ def test_execute_java_version_should_return_an_string_output():
 def test_jdk8_should_return_specific_jdk_version():
     # given
     java_home = os.environ.get("JAVA_HOME_1")
-
     # when
     version = JavaParser.get_java_version(java_home)
     # then
@@ -154,25 +154,20 @@ def test_jdk8_should_return_specific_jdk_version():
 def test_jdk21_should_return_specific_jdk_version():
     # given
     java_home = os.environ.get("JAVA_HOME_2")
-
     # when
     version = JavaParser.get_java_version(java_home)
     # then
     assert version == "21.0.4"
 
 
-# TODO criar um template de gradle.properties?
-def test_gradle_multi_project_should_have_same_name(): ...
-
-
-def test_available_jdk_versions_should_be_2():
+def test_environment_should_have_2_jdk_version_available():
     # when
     available = JavaParser.search_available_jdk_versions()
     # then
     assert len(available) == 2
 
 
-def test_version_should_be_in_interval():
+def test_version_2_8_2_should_be_in_interval_2_0_0_to_4_3_0():
     # given
     interval = VersionInterval("2.0.0", "4.3.0")
     version = "2.8.2"
@@ -182,7 +177,7 @@ def test_version_should_be_in_interval():
     assert in_interval
 
 
-def test_version_should_not_be_in_interval():
+def test_version_1_8_0_should_not_be_in_interval_2_0_0_to_4_3_0():
     # given
     interval = VersionInterval("2.0.0", "4.3.0")
     version = "1.8.0"
@@ -192,7 +187,7 @@ def test_version_should_not_be_in_interval():
     assert not in_interval
 
 
-def test_given_gradle_version_should_be_compatible_with_jdk8():
+def test_jdk8_should_be_set_when_gradle_project_version_is_4_4_0():
     # given
     gradle_version = "4.4.0"
     # when
@@ -202,9 +197,56 @@ def test_given_gradle_version_should_be_compatible_with_jdk8():
     assert java_home
 
 
-def test_invalid_gradle_version_should_return_an_error():
+def test_jdk21_should_be_set_when_gradle_project_version_is_9_0_0():
+    # given
+    gradle_version = "9.0.0"
+    # when
+    version, java_home = GradleJDKCompat.get_compatible_jdk(gradle_version)
+    # then
+    assert version == "21.0.4"
+    assert java_home
+
+
+def test_unsuported_gradle_version_should_return_an_error():
     # given
     gradle_version = "0.9.1"
     with pytest.raises(UnsuportedGradleVersion):  # then
         # when
         CompatibilityMatrix.get_compatible_gradle_interval(gradle_version)
+
+
+def test_parse_project_name_from_gradlew_projects_output(
+    gradlew_projects_output,
+    gradle_folder,
+):
+    # given
+    gradle_parser = GradleParser(gradle_path=gradle_folder)
+    # when
+    project_name = gradle_parser._extract_project_name(gradlew_projects_output)
+    # then
+    assert project_name == "gradle-project-under-test"
+
+
+def test_parse_project_name_from_gradlew_projects_output_with_keywords_capitalized(
+    gradlew_projects_output_with_capitalized_keywords,
+    gradle_folder,
+):  # TODO mudar o nome
+    # given
+    gradle_parser = GradleParser(gradle_path=gradle_folder)
+    # when
+    project_name = gradle_parser._extract_project_name(
+        gradlew_projects_output_with_capitalized_keywords
+    )
+    # then
+    assert project_name == "gradle-project-under-test"
+
+
+def test_parse_subprojects_from_gradlew_projects_output_should_return_4_subprojects_with_root(
+    gradlew_projects_output, gradle_folder
+):
+    # given
+    gradle_parser = GradleParser(gradle_path=gradle_folder)
+    # when
+    subprojects = gradle_parser._extract_subprojects(gradlew_projects_output)
+    # then
+    assert len(subprojects) == 4

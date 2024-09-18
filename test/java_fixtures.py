@@ -136,6 +136,42 @@ public class Junit4OneCaseOneIgnoredAnnotationFirstTest {
 }
 """
 
+gradlew_projects_output = r"""
+    > Task :projects
+
+    ------------------------------------------------------------
+    Root project 'gradle-project-under-test'
+    ------------------------------------------------------------
+
+    Root project 'gradle-project-under-test'
+    +--- Project ':subproject-1'
+    +--- Project ':subproject-2'
+    \--- Project ':subproject-3'
+
+    To see a list of the tasks of a project, run gradlew <project-path>:tasks
+    For example, try running gradlew :tasks
+
+    BUILD SUCCESSFUL in 443ms
+    1 actionable task: 1 executed
+"""
+
+gradle_projects_output_with_capitalized_keywords = r"""
+    > Task :projects
+
+    ------------------------------------------------------------
+    Root Project 'gradle-project-under-test'
+    ------------------------------------------------------------
+
+    Root Project 'gradle-project-under-test'
+    No Sub-projects
+
+    To see a list of the tasks of a project, run gradlew <project-path>:tasks
+    For example, try running gradlew :tasks
+
+    BUILD SUCCESSFUL in 443ms
+    1 actionable task: 1 executed
+"""
+
 
 def get_java_identifier():
     return JavaIdentifierPlugin()
@@ -176,6 +212,19 @@ def make_lombok_dependency():
 
 def make_junit_dependency():
     return make_dependency("junit.junit", "4.12")
+
+
+def make_gradle_wrapper_path():
+    root = Path("src") / "gradlew"
+    return root
+
+
+def make_gradlew_projects_output():
+    return gradlew_projects_output
+
+
+def make_gradle_projects_output_with_capitalized_keywords():
+    return gradle_projects_output_with_capitalized_keywords
 
 
 def make_gradle_project(base_path: Path, project_name: str):

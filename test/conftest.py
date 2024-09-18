@@ -44,6 +44,9 @@ from .java_fixtures import (
     get_gradle_java_identifier,
     get_java_identifier,
     make_gradle_project,
+    make_gradle_projects_output_with_capitalized_keywords,
+    make_gradle_wrapper_path,
+    make_gradlew_projects_output,
     make_junit_dependency,
     make_lombok_dependency,
     make_maven_project,
@@ -85,6 +88,21 @@ from .test_jinja.jinja_fixtures import (
 from .test_tc_detectors.technology.cant_use_tech_solution_fixtures import (
     tc_150_test_data_builder,
 )
+
+
+@pytest.fixture
+def gradle_folder():
+    return make_gradle_wrapper_path()
+
+
+@pytest.fixture
+def gradlew_projects_output():
+    return make_gradlew_projects_output()
+
+
+@pytest.fixture
+def gradlew_projects_output_with_capitalized_keywords():
+    return make_gradle_projects_output_with_capitalized_keywords()
 
 
 @pytest.fixture
