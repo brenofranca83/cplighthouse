@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List
 
-from semver import VersionInfo
+from semver import Version, VersionInfo
 
 from cplighthouse.core.abstract_layer import Dependency
 from cplighthouse.core.exceptions import CPLightHouseException
@@ -14,6 +14,10 @@ from cplighthouse.core.plugins.stack_identifiers import ProjectDataBuildProvider
 
 
 class GradleCompatibilityError(CPLightHouseException):
+    pass
+
+
+class UnableToReadGradleVersionFromProperties(CPLightHouseException):
     pass
 
 
@@ -104,6 +108,24 @@ class GradleParser:
         self.root_path = gradle_path.parent
         self.gradlew_path = self.set_gradle_wrapper_path(self.root_path)
 
+    def _get_gradlew_version(self) -> str:
+        properties_file = (
+            self.root_path / "gradle" / "wrapper" / "gradle-wrapper.properties"
+        )
+        try:
+            with open(properties_file, "r", encoding="UTF-8") as file:
+                for line in file:
+                    if line.startswith("distributionUrl"):
+                        url = line.split("=")[-1]
+                        distribution = url.split("/")[-1]
+                        version = distribution.split("-")[1]
+                        return version
+                raise UnableToReadGradleVersionFromProperties(
+                    "Unable to read Gradle version from gradle-wrapper.properties"
+                )
+        except FileNotFoundError as exc:
+            raise exc
+
     def _execute_gradlew_dependencies(self, subproject: str) -> str:
         command = [
             f"{self.gradlew_path}",
@@ -141,23 +163,39 @@ class GradleParser:
         matches.append("")
         return matches
 
+    @staticmethod
+    def is_valid_version(version: str):
+        try:
+            Version.parse(version, optional_minor_and_patch=True)
+            return True
+        except ValueError as exc:
+            print("Error while reading dependency version:", exc)
+            return False
+
+    def create_dependency(self, dependency):
+        name = self._get_name(dependency[1], dependency[0])
+        if GradleParser.is_valid_version(dependency[2]):
+            dependency = Dependency(name=name, version=dependency[2])
+        else:
+            dependency = Dependency(name=name, version=None)
+        return dependency
+
     def _extract_gradle_dependencies(self, subprojects: List[str]) -> List[Dependency]:
         reported_dependencies = []
         depencies = []
         for subproject in subprojects:
             dependencies_report = self._execute_gradlew_dependencies(subproject)
             matches = re.findall(
-                r"^[\+\\]---\s+([^\s]+)", dependencies_report, re.MULTILINE
+                r"[\+\\]---\s+([^:\s]+)(?::([^:\s]+))?:([^:\s]+)",
+                dependencies_report,
+                re.MULTILINE,
             )
             reported_dependencies.extend(matches)
             reported_dependencies = list(set(reported_dependencies))
 
         for dependency in reported_dependencies:
-            dependency = dependency.split(":")
-            if len(dependency) == 3:
-                name = self._get_name(dependency[1], dependency[0])
-                dependency = Dependency(name=name, version=dependency[2])
-                depencies.append(dependency)
+            dependency = self.create_dependency(dependency)
+            depencies.append(dependency)
         return depencies
 
     def set_gradle_wrapper_path(self, root_folder: Path):
@@ -173,13 +211,36 @@ class GradleParser:
 
 
 class VersionInterval:
-    def __init__(self, min_version: str, max_version: str):
+    def __init__(self, min_version: str, max_version: str = None):
         self._min_version = VersionInfo.parse(min_version)
-        self._max_version = VersionInfo.parse(max_version)
+        if max_version:
+            self._max_version = VersionInfo.parse(max_version)
+        else:
+            self._max_version = None
 
     def contains(self, version: str):
         version = VersionInfo.parse(version, optional_minor_and_patch=True)
-        return self._min_version <= version < self._max_version
+        if self._max_version:
+            return self._min_version <= version < self._max_version
+        return self._min_version <= version
+
+
+class VersionList:
+    def __init__(self, version_list: List[str]):
+        self._version_list = self.read_version_list(version_list)
+
+    def read_version_list(self, version_list: List[str]):
+        new_version_list = []
+        for version in version_list:
+            new_version_list.append(VersionInfo.parse(version))
+        return new_version_list
+
+    def contains(self, searched_version: str):
+        searched_version = VersionInfo.parse(searched_version)
+        for version in self._version_list:
+            if version.is_compatible(searched_version):
+                return True
+        return False
 
 
 @dataclass
@@ -201,69 +262,191 @@ class GradleJDKCompat:
 
 class CompatibilityMatrix:
     compatibility_matrix = [
-        GradleJDKCompat(  # TODO pensar nesse caso ele não funcionaria
+        GradleJDKCompat(
             gradle_versions=VersionInterval("2.0.0", "4.3.0"),
-            jdk_versions=VersionInterval("1.8.0", "1.8.0"),
+            jdk_versions=VersionList(["1.8.0"]),
         ),
         GradleJDKCompat(
             gradle_versions=VersionInterval("4.3.0", "4.7.0"),
-            jdk_versions=VersionInterval("1.8.0", "9.0.0"),
+            jdk_versions=VersionList(["1.8.0", "9.0.0"]),
         ),
         GradleJDKCompat(
             gradle_versions=VersionInterval("4.7.0", "5.0.0"),
-            jdk_versions=VersionInterval("1.8.0", "10.0.0"),
+            jdk_versions=VersionList(["1.8.0", "9.0.0", "10.0.0"]),
         ),
         GradleJDKCompat(
             gradle_versions=VersionInterval("5.0.0", "5.4.0"),
-            jdk_versions=VersionInterval("1.8.0", "11.0.0"),
+            jdk_versions=VersionList(["1.8.0", "9.0.0", "10.0.0", "11.0.0"]),
         ),
         GradleJDKCompat(
             gradle_versions=VersionInterval("5.4.0", "6.0.0"),
-            jdk_versions=VersionInterval("1.8.0", "12.0.0"),
+            jdk_versions=VersionList(["1.8.0", "9.0.0", "10.0.0", "11.0.0", "12.0.0"]),
         ),
         GradleJDKCompat(
             gradle_versions=VersionInterval("6.0.0", "6.3.0"),
-            jdk_versions=VersionInterval("1.8.0", "13.0.0"),
+            jdk_versions=VersionList(
+                ["1.8.0", "9.0.0", "10.0.0", "11.0.0", "12.0.0", "13.0.0"]
+            ),
         ),
         GradleJDKCompat(
             gradle_versions=VersionInterval("6.3.0", "6.7.0"),
-            jdk_versions=VersionInterval("1.8.0", "14.0.0"),
+            jdk_versions=VersionList(
+                ["1.8.0", "9.0.0", "10.0.0", "11.0.0", "12.0.0", "13.0.0", "14.0.0"]
+            ),
         ),
         GradleJDKCompat(
             gradle_versions=VersionInterval("6.7.0", "7.0.0"),
-            jdk_versions=VersionInterval("1.8.0", "15.0.0"),
+            jdk_versions=VersionList(
+                [
+                    "1.8.0",
+                    "9.0.0",
+                    "10.0.0",
+                    "11.0.0",
+                    "12.0.0",
+                    "13.0.0",
+                    "14.0.0",
+                    "15.0.0",
+                ]
+            ),
         ),
         GradleJDKCompat(
             gradle_versions=VersionInterval("7.0.0", "7.3.0"),
-            jdk_versions=VersionInterval("1.8.0", "16.0.0"),
+            jdk_versions=VersionList(
+                [
+                    "1.8.0",
+                    "9.0.0",
+                    "10.0.0",
+                    "11.0.0",
+                    "12.0.0",
+                    "13.0.0",
+                    "14.0.0",
+                    "15.0.0",
+                    "16.0.0",
+                ]
+            ),
         ),
         GradleJDKCompat(
             gradle_versions=VersionInterval("7.3.0", "7.5.0"),
-            jdk_versions=VersionInterval("1.8.0", "17.0.0"),
+            jdk_versions=VersionList(
+                [
+                    "1.8.0",
+                    "9.0.0",
+                    "10.0.0",
+                    "11.0.0",
+                    "12.0.0",
+                    "13.0.0",
+                    "14.0.0",
+                    "15.0.0",
+                    "16.0.0",
+                    "17.0.0",
+                ]
+            ),
         ),
         GradleJDKCompat(
             gradle_versions=VersionInterval("7.5.0", "7.6.0"),
-            jdk_versions=VersionInterval("1.8.0", "18.0.0"),
+            jdk_versions=VersionList(
+                [
+                    "1.8.0",
+                    "9.0.0",
+                    "10.0.0",
+                    "11.0.0",
+                    "12.0.0",
+                    "13.0.0",
+                    "14.0.0",
+                    "15.0.0",
+                    "16.0.0",
+                    "17.0.0",
+                    "18.0.0",
+                ]
+            ),
         ),
         GradleJDKCompat(
             gradle_versions=VersionInterval("7.6.0", "8.1.0"),
-            jdk_versions=VersionInterval("1.8.0", "19.0.0"),
+            jdk_versions=VersionList(
+                [
+                    "1.8.0",
+                    "9.0.0",
+                    "10.0.0",
+                    "11.0.0",
+                    "12.0.0",
+                    "13.0.0",
+                    "14.0.0",
+                    "15.0.0",
+                    "16.0.0",
+                    "17.0.0",
+                    "18.0.0",
+                    "19.0.0",
+                ]
+            ),
         ),
         GradleJDKCompat(
             gradle_versions=VersionInterval("8.1.0", "8.4.0"),
-            jdk_versions=VersionInterval("1.8.0", "20.0.0"),
+            jdk_versions=VersionList(
+                [
+                    "1.8.0",
+                    "9.0.0",
+                    "10.0.0",
+                    "11.0.0",
+                    "12.0.0",
+                    "13.0.0",
+                    "14.0.0",
+                    "15.0.0",
+                    "16.0.0",
+                    "17.0.0",
+                    "18.0.0",
+                    "19.0.0",
+                    "20.0.0",
+                ]
+            ),
         ),
         GradleJDKCompat(
             gradle_versions=VersionInterval("8.4.0", "8.10.0"),
-            jdk_versions=VersionInterval("1.8.0", "21.0.0"),
+            jdk_versions=VersionList(
+                [
+                    "1.8.0",
+                    "9.0.0",
+                    "10.0.0",
+                    "11.0.0",
+                    "12.0.0",
+                    "13.0.0",
+                    "14.0.0",
+                    "15.0.0",
+                    "16.0.0",
+                    "17.0.0",
+                    "18.0.0",
+                    "19.0.0",
+                    "20.0.0",
+                    "21.0.0",
+                ]
+            ),
         ),
         GradleJDKCompat(
             gradle_versions=VersionInterval("8.10.0", "9.0.0"),
-            jdk_versions=VersionInterval("1.8.0", "22.0.0"),
+            jdk_versions=VersionList(
+                [
+                    "1.8.0",
+                    "9.0.0",
+                    "10.0.0",
+                    "11.0.0",
+                    "12.0.0",
+                    "13.0.0",
+                    "14.0.0",
+                    "15.0.0",
+                    "16.0.0",
+                    "17.0.0",
+                    "18.0.0",
+                    "19.0.0",
+                    "20.0.0",
+                    "21.0.0",
+                    "22.0.0",
+                ]
+            ),
         ),
-        GradleJDKCompat(  # TODO pensar nesse caso
-            gradle_versions=VersionInterval("9.0.0", "10.0.0"),
-            jdk_versions=VersionInterval("17.0.0", "23.0.0"),
+        GradleJDKCompat(
+            gradle_versions=VersionInterval("9.0.0"),
+            jdk_versions=VersionList(
+                ["17.0.0", "18.0.0", "19.0.0", "20.0.0", "21.0.0", "22.0.0", "23.0.0"]
+            ),
         ),
     ]
 
@@ -277,11 +460,11 @@ class CompatibilityMatrix:
 
 class Gradle(ProjectDataBuildProvider):
     def __init__(self, path: Path, source_folders: List[Path]):
-        gradle_version = self._get_gradlew_version(path)
+        gradle_parser = GradleParser(path)
+        gradle_version = gradle_parser._get_gradlew_version()
         _, java_home = GradleJDKCompat.get_compatible_jdk(gradle_version)
         JavaParser.set_jdk(java_home)
 
-        gradle_parser = GradleParser(path)
         project_name, subprojects = (
             gradle_parser._extract_project_and_subprojects_names()
         )
@@ -292,20 +475,3 @@ class Gradle(ProjectDataBuildProvider):
             dependencies=dependencies,
             source_folders=source_folders,
         )
-
-    def _get_gradlew_version(self, path: Path) -> str:
-        root_folder = path.parent
-        properties_file = (
-            root_folder / "gradle" / "wrapper" / "gradle-wrapper.properties"
-        )
-        try:
-            with open(properties_file, "r", encoding="UTF-8") as file:
-                for line in file:
-                    if line.startswith("distributionUrl"):
-                        url = line.split("=")[-1]
-                        distribution = url.split("/")[-1]
-                        version = distribution.split("-")[1]
-                        return version
-            return None
-        except FileNotFoundError as exc:
-            raise exc

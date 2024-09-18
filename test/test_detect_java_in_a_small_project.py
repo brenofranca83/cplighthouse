@@ -2,13 +2,14 @@ import os
 
 import pytest
 
-from cplighthouse.core.build_systems.gradle import (  # GradleParser,
+from cplighthouse.core.build_systems.gradle import (
     CompatibilityMatrix,
     GradleJDKCompat,
     GradleParser,
     JavaParser,
     UnsuportedGradleVersion,
     VersionInterval,
+    VersionList,
 )
 
 
@@ -105,13 +106,13 @@ def test_gradle_simple_project_should_return_1_stack(
     assert len(stack_list) == 1
 
 
-def test_gradle_simple_project_should_detect_1_dependencies(
+def test_gradle_simple_project_should_detect_7_dependencies(
     gradle_simple_project, gradle_java_identifier
 ):
     # when
     [project] = gradle_java_identifier.identify_stack(gradle_simple_project)
     # then
-    assert len(project.project_data.dependencies) == 1
+    assert len(project.project_data.dependencies) == 7
 
 
 def test_gradle_multi_project_should_return_1_stack(
@@ -124,13 +125,13 @@ def test_gradle_multi_project_should_return_1_stack(
     assert len(stack_list) == 1
 
 
-def test_gradle_multi_project_should_detect_7_dependencies(
+def test_gradle_multi_project_should_detect_20_dependencies(
     gradle_multi_project, gradle_java_identifier
 ):
     # when
     [project] = gradle_java_identifier.identify_stack(gradle_multi_project)
     # then
-    assert len(project.project_data.dependencies) == 7
+    assert len(project.project_data.dependencies) == 20
 
 
 def test_execute_java_version_should_return_an__output_string():
@@ -187,6 +188,22 @@ def test_version_1_8_0_should_not_be_in_interval_2_0_0_to_4_3_0():
     assert not in_interval
 
 
+def test_version_21_4_4_should_be_on_given_version_list():
+    # given
+    version = "21.4.4"
+    version_list = VersionList(["19.0.0", "20.0.0", "21.0.0"])
+    # then
+    assert version_list.contains(version)
+
+
+def test_version_1_8_4_should_not_be_on_given_version_list():
+    # given
+    version = "1.8.5"
+    version_list = VersionList(["19.0.0", "20.0.0", "21.0.0"])
+    # then
+    assert not version_list.contains(version)
+
+
 def test_jdk8_should_be_set_when_gradle_project_version_is_4_4_0():
     # given
     gradle_version = "4.4.0"
@@ -230,7 +247,7 @@ def test_parse_project_name_from_gradlew_projects_output(
 def test_parse_project_name_from_gradlew_projects_output_with_keywords_capitalized(
     gradlew_projects_output_with_capitalized_keywords,
     gradle_folder,
-):  # TODO mudar o nome
+):
     # given
     gradle_parser = GradleParser(gradle_path=gradle_folder)
     # when
@@ -250,3 +267,16 @@ def test_parse_subprojects_from_gradlew_projects_output_should_return_4_subproje
     subprojects = gradle_parser._extract_subprojects(gradlew_projects_output)
     # then
     assert len(subprojects) == 4
+
+
+def test_dependency_version_should_be_empty_if_given_version_is_incorrect(
+    gradle_folder,
+):
+    # given
+    gradle_parser = GradleParser(gradle_path=gradle_folder)
+    # when
+    dependency = gradle_parser.create_dependency(
+        ["com.google.errorprone", "error_prone_annotations", "incorrect_version"]
+    )
+    # then
+    assert not dependency.version
