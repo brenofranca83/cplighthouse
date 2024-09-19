@@ -132,7 +132,7 @@ class GradleParser:
             f"{self.gradlew_path}",
             "-p",
             f"{self.root_path}",
-            f":{subproject}:dependencies" if subproject else ":dependencies",
+            f"{subproject}:dependencies",
         ]
         return RunSubprocess.run_sub_process(command)
 
