@@ -17,6 +17,10 @@ class GradleCompatibilityError(CPLightHouseException):
     pass
 
 
+class InvalidDependencyVersionString(CPLightHouseException):
+    pass
+
+
 class UnableToReadGradleVersionFromProperties(CPLightHouseException):
     pass
 
@@ -105,7 +109,9 @@ class JavaParser:
 
 class GradleParser:
     def __init__(self, gradle_path: Path):
-        self.root_path = gradle_path.parent
+        self.root_path = gradle_path.parents[
+            2
+        ]  # find root path by navigating up from gradle-wrapper.jar
         self.gradlew_path = self.set_gradle_wrapper_path(self.root_path)
 
     def _get_gradlew_version(self) -> str:
@@ -171,14 +177,17 @@ class GradleParser:
             Version.parse(version, optional_minor_and_patch=True)
             return True
         except ValueError as exc:
-            print("Error while reading dependency version:", exc)
-            return False
+            raise InvalidDependencyVersionString(
+                f"Error while reading dependency version: {exc}"
+            ) from exc
 
     def create_dependency(self, dependency):
         name = self._get_name(dependency[1], dependency[0])
-        if GradleParser.is_valid_version(dependency[2]):
+        try:
+            GradleParser.is_valid_version(dependency[2])
             dependency = Dependency(name=name, version=dependency[2])
-        else:
+        except InvalidDependencyVersionString as exc:
+            print(exc)
             dependency = Dependency(name=name, version=None)
         return dependency
 
@@ -229,9 +238,9 @@ class VersionInterval:
 
 class VersionList:
     def __init__(self, version_list: List[str]):
-        self._version_list = self.read_version_list(version_list)
+        self._version_list = self.get_version_info_list(version_list)
 
-    def read_version_list(self, version_list: List[str]):
+    def get_version_info_list(self, version_list: List[str]):
         new_version_list = []
         for version in version_list:
             new_version_list.append(VersionInfo.parse(version))

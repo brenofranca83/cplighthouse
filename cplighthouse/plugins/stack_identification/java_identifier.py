@@ -31,7 +31,7 @@ class GradleJavaIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
 
     NAME, VERSION = "java", ">=8"
     BUILD_DESCRIPTORS = [
-        "gradlew",
+        "gradle-wrapper.jar",
     ]
     SOURCE_EXTENSIONS = ["java"]
 

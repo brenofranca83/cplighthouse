@@ -214,7 +214,7 @@ def make_junit_dependency():
 
 
 def make_gradle_wrapper_path():
-    root = Path("src") / "gradlew"
+    root = Path("src") / "gradle" / "wrapper" / "gradle-wrapper.jar"
     return root
 
 
