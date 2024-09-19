@@ -1,4 +1,5 @@
 import os
+from subprocess import CalledProcessError
 
 import pytest
 
@@ -134,7 +135,7 @@ def test_gradle_multi_project_should_detect_20_dependencies(
     assert len(project.project_data.dependencies) == 20
 
 
-def test_two_gradle_projects_sharing_same_root_should_return_2_stacks(
+def should_return_two_stacks_for_projects_with_different_jdks_in_same_root(
     two_gradle_projects_sharing_same_root_file,
     gradle_java_identifier,
 ):
@@ -144,6 +145,16 @@ def test_two_gradle_projects_sharing_same_root_should_return_2_stacks(
     )
     # then
     assert len(stack_list) == 2
+
+
+def test_gradle_project_with_unavailable_jdk_indicated_on_toolchain_should_return_a_error(
+    gradle_toolchain_project,
+    gradle_java_identifier,
+):
+    # given
+    with pytest.raises(CalledProcessError):  # then
+        # when
+        [project] = gradle_java_identifier.identify_stack(gradle_toolchain_project)
 
 
 def test_execute_java_version_should_return_an__output_string():

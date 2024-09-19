@@ -17,7 +17,7 @@ Test Detect evidence of 1 gradle project in root folder and 1 in subolder
     When The user runs Stack Identification
     Then The folder should have "2" "java" projects
 
-Test Detect evidence of 1 gradle in root folder and 2 in different subfolders
+Test Detect evidence of 1 gradle project in root folder and 2 in different subfolders
     Given There is a simple "gradle" project in "root" folder
     And There is a simple "gradle" project in "root/subfolder01" folder
     And There is a simple "gradle" project in "root/subfolder02" folder

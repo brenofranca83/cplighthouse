@@ -228,6 +228,26 @@ def test_identify_stack_command_on_simple_gradle_project(gradle_simple_project):
     assert "Project Index java" in result.stdout
 
 
+def test_identify_stack_command_on_directory_with_2_gradle_projects(
+    two_gradle_projects_with_shared_root,
+    json_output_file_path_fixture,
+):
+    command_line_arguments = [
+        "identify-stack",
+        two_gradle_projects_with_shared_root,
+        "--json-output",
+        json_output_file_path_fixture,
+    ]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    projects = extract_tech_stack_results_from_json(
+        "java", json_output_file_path_fixture
+    )
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert len(projects) == 2
+
+
 def test_identify_stack_command_gradle_project_dependencies_json_output_format(
     gradle_multi_project, json_output_file_path_fixture
 ):

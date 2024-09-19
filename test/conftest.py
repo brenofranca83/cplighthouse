@@ -479,10 +479,17 @@ def gradle_multi_project(tmp_path: Path):
 
 
 @pytest.fixture
-def two_gradle_projects_sharing_same_root_file(tmp_path: Path):
+def two_gradle_projects_with_shared_root(tmp_path: Path):
     gradle_project_function = partial(make_gradle_project, tmp_path)
     root_path = gradle_project_function("gradle_shared_root")
     return root_path
+
+
+@pytest.fixture
+def gradle_toolchain_project(tmp_path: Path):
+    gradle_project_function = partial(make_gradle_project, tmp_path)
+    gradle_toolchain_project = gradle_project_function("gradle-toolchain-project")
+    return gradle_toolchain_project
 
 
 @pytest.fixture
