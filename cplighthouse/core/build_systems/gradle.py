@@ -127,15 +127,17 @@ class GradleParser:
             raise exc
 
     def _execute_gradlew_dependencies(self, subproject: str) -> str:
+        os.chmod(self.gradlew_path, 0o755)
         command = [
             f"{self.gradlew_path}",
             "-p",
             f"{self.root_path}",
-            f":{subproject}:dependencies",
+            f":{subproject}:dependencies" if subproject else ":dependencies",
         ]
         return RunSubprocess.run_sub_process(command)
 
     def _execute_gradlew_projects(self) -> str:
+        os.chmod(self.gradlew_path, 0o755)
         command = [
             f"{self.gradlew_path}",
             "-p",

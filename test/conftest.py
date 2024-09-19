@@ -479,6 +479,13 @@ def gradle_multi_project(tmp_path: Path):
 
 
 @pytest.fixture
+def two_gradle_projects_sharing_same_root_file(tmp_path: Path):
+    gradle_project_function = partial(make_gradle_project, tmp_path)
+    root_path = gradle_project_function("gradle_shared_root")
+    return root_path
+
+
+@pytest.fixture
 def make_git_url_with_ip_address():
     hostname = socket.gethostname()
     ip_address = socket.gethostbyname(hostname)

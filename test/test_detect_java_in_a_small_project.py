@@ -134,6 +134,18 @@ def test_gradle_multi_project_should_detect_20_dependencies(
     assert len(project.project_data.dependencies) == 20
 
 
+def test_two_gradle_projects_sharing_same_root_should_return_2_stacks(
+    two_gradle_projects_sharing_same_root_file,
+    gradle_java_identifier,
+):
+    # when
+    stack_list = gradle_java_identifier.identify_stack(
+        two_gradle_projects_sharing_same_root_file
+    )
+    # then
+    assert len(stack_list) == 2
+
+
 def test_execute_java_version_should_return_an__output_string():
     # given
     java_home = os.environ.get("JAVA_HOME_1")

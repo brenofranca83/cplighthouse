@@ -1,4 +1,3 @@
-import os
 import zipfile
 from pathlib import Path
 
@@ -233,9 +232,5 @@ def make_gradle_project(base_path: Path, project_name: str):
     with zipfile.ZipFile(zip_path, "r") as zip_ref:
         zip_ref.extractall(extract_path)
     project_path = extract_path / project_name
-    gradlew_path = project_path / "gradlew"
-    gradlew_bat_path = project_path / "gradlew.bat"
-    os.chmod(gradlew_path, 0o755)
-    os.chmod(gradlew_bat_path, 0o755)
-    repo_str = str(project_path)
-    return repo_str
+    project_str = str(project_path)
+    return project_str
