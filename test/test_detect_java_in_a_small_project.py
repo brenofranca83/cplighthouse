@@ -1,4 +1,6 @@
 import os
+import stat
+from pathlib import Path
 from subprocess import CalledProcessError
 
 import pytest
@@ -6,11 +8,16 @@ import pytest
 from cplighthouse.core.build_systems.gradle import (
     CompatibilityMatrix,
     GradleJDKCompat,
-    GradleParser,
-    JavaParser,
     UnsuportedGradleVersion,
     VersionInterval,
     VersionList,
+)
+from cplighthouse.core.parsers.base_cmd import ReadAndExecutionPermission
+from cplighthouse.core.parsers.gradle_cmd import GradleParser
+from cplighthouse.core.parsers.java_cmd import (
+    execute_java_version,
+    extract_java_version,
+    search_available_jdk_versions,
 )
 
 
@@ -161,7 +168,7 @@ def test_execute_java_version_should_return_an__output_string():
     # given
     java_home = os.environ.get("JAVA_HOME_1")
     # when
-    output = JavaParser.execute_java_version(java_home)
+    output = execute_java_version(java_home)
     # then
     assert not output == ""
 
@@ -170,7 +177,7 @@ def test_jdk8_should_return_specific_jdk_version():
     # given
     java_home = os.environ.get("JAVA_HOME_1")
     # when
-    version = JavaParser.get_java_version(java_home)
+    version = extract_java_version(java_home)
     # then
     assert version == "1.8.0"
 
@@ -179,14 +186,14 @@ def test_jdk21_should_return_specific_jdk_version():
     # given
     java_home = os.environ.get("JAVA_HOME_2")
     # when
-    version = JavaParser.get_java_version(java_home)
+    version = extract_java_version(java_home)
     # then
     assert version == "21.0.4"
 
 
 def test_environment_should_have_2_jdk_version_available():
     # when
-    available = JavaParser.search_available_jdk_versions()
+    available = search_available_jdk_versions()
     # then
     assert len(available) == 2
 
@@ -303,3 +310,42 @@ def test_dependency_version_should_be_empty_if_given_version_is_incorrect(
     )
     # then
     assert not dependency.version
+
+
+@pytest.mark.execution_tests
+def test_apply_read_and_execution_permission(tmp_path):
+    # given
+    executable_script = "echo 'executing file'"
+    file = tmp_path / "file"
+    file.write_text(executable_script)
+    expected = stat.S_IRUSR | stat.S_IXUSR | stat.S_IXGRP | stat.S_IRGRP
+    # when
+    with ReadAndExecutionPermission(file):
+        file_stat = os.stat(file)
+        # then
+        assert file_stat.st_mode & expected
+
+
+@pytest.mark.execution_tests
+def test_file_permission_should_be_restored(tmp_path):
+    # given
+    executable_script = "echo 'executing file'"
+    file = tmp_path / "file"
+    file.write_text(executable_script)
+    os.chmod(file, 0)
+    initial_permission = os.stat(file).st_mode
+    # when
+    with ReadAndExecutionPermission(file):
+        pass
+    # then
+    assert os.stat(file).st_mode & initial_permission
+
+
+@pytest.mark.execution_tests
+def test_give_permission_to_inexistent_file_should_return_an_error():
+    # given
+    empty_path = Path("src") / "file"
+    with pytest.raises(FileNotFoundError):  # then
+        # when
+        with ReadAndExecutionPermission(empty_path):
+            pass

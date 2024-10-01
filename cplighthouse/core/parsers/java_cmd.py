@@ -1,0 +1,70 @@
+import os
+import re
+
+from cplighthouse.core.exceptions import CPLightHouseException
+from cplighthouse.core.parsers.base_cmd import run_sub_process
+
+
+class JavaEnvironmentError(CPLightHouseException):
+    pass
+
+
+class UnsetJavaHome(JavaEnvironmentError):
+    pass
+
+
+class UnableToParseJavaVersionFromOutputString(CPLightHouseException):
+    pass
+
+
+def execute_java_version(java_home) -> str:
+    java_executable = os.path.join(java_home, "bin", "java")
+    command = [f"{java_executable} -version"]
+    return run_sub_process(command, shell=True)
+
+
+def get_java_version(java_version_output: str) -> str:
+    match = re.search(
+        r"\"(\d+\.\d+\.\d+).*\"|\s(\d+\.\d+\.\d+).*\s",
+        java_version_output,
+    )
+    if match:
+        version = match.group(1)
+        return version
+    raise UnableToParseJavaVersionFromOutputString(
+        f"no java version was found in string: {java_version_output}"
+    )
+
+
+def extract_java_version(java_home):
+    java_version_output = execute_java_version(java_home)
+    java_version = get_java_version(java_version_output)
+    return java_version
+
+
+def search_available_jdk_versions() -> dict:
+    java_home_exist = True
+    available_jdk = {}
+    i = 1
+    while java_home_exist:
+        try:
+            java_home = get_java_home(i)
+            java_version = extract_java_version(java_home)
+            available_jdk.update({java_version: java_home})
+            i += 1
+        except UnsetJavaHome:
+            java_home_exist = False
+    return available_jdk
+
+
+def get_java_home(index: int) -> str:
+    java_home_var = f"JAVA_HOME_{index}"
+    java_home = os.environ.get(java_home_var)
+    if java_home:
+        return java_home
+    raise UnsetJavaHome(f"Environment variable {java_home_var} is not set.")
+
+
+def set_jdk(java_home: str):
+    path = f"{java_home}/bin:" + os.environ["PATH"]
+    return path
