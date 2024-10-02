@@ -466,29 +466,25 @@ def make_git_repo_with_base_path(repo_url: Path):
 
 @pytest.fixture
 def gradle_simple_project(tmp_path: Path):
-    gradle_project_function = partial(make_gradle_project, tmp_path)
-    gradle_simple_project = gradle_project_function("gradle-simple-project")
+    gradle_simple_project = make_gradle_project(tmp_path, "gradle-simple-project")
     return gradle_simple_project
 
 
 @pytest.fixture
 def gradle_multi_project(tmp_path: Path):
-    gradle_project_function = partial(make_gradle_project, tmp_path)
-    gradle_multi_project = gradle_project_function("gradle-multi-project")
+    gradle_multi_project = make_gradle_project(tmp_path, "gradle-multi-project")
     return gradle_multi_project
 
 
 @pytest.fixture
 def two_gradle_projects_with_shared_root(tmp_path: Path):
-    gradle_project_function = partial(make_gradle_project, tmp_path)
-    root_path = gradle_project_function("gradle_shared_root")
-    return root_path
+    gradle_shared_root = make_gradle_project(tmp_path, "gradle_shared_root")
+    return gradle_shared_root
 
 
 @pytest.fixture
 def gradle_toolchain_project(tmp_path: Path):
-    gradle_project_function = partial(make_gradle_project, tmp_path)
-    gradle_toolchain_project = gradle_project_function("gradle-toolchain-project")
+    gradle_toolchain_project = make_gradle_project(tmp_path, "gradle-toolchain-project")
     return gradle_toolchain_project
 
 
