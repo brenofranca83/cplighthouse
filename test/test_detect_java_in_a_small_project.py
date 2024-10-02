@@ -12,7 +12,11 @@ from cplighthouse.core.build_systems.gradle import (
     VersionList,
 )
 from cplighthouse.core.parsers.base_cmd import ReadAndExecutionPermission
-from cplighthouse.core.parsers.gradle_cmd import GradleParser
+from cplighthouse.core.parsers.gradle_cmd import (
+    GradleParser,
+    UnableToReadGradleVersionFromProperties,
+    UnableToReadProjectNameFromProjectTaskOutput,
+)
 from cplighthouse.core.parsers.java_cmd import (
     UnableToParseJavaVersionFromOutputString,
     execute_java_version,
@@ -304,6 +308,17 @@ def test_parse_project_name_from_gradlew_projects_output_with_keywords_capitaliz
     assert project_name == "gradle-project-under-test"
 
 
+@pytest.mark.gradle_parser_tests
+def test_parsing_project_name_from_bad_formatted_projects_task_output_should_return_an_error(
+    gradle_folder,
+):
+    # given
+    gradle_parser = GradleParser(gradle_path=gradle_folder)
+    project_report = "bad formatted output"
+    with pytest.raises(UnableToReadProjectNameFromProjectTaskOutput):  # then
+        gradle_parser._extract_project_name(project_report)  # when
+
+
 def test_parse_subprojects_from_gradlew_projects_output_should_return_4_subprojects_with_root(
     gradlew_projects_output, gradle_folder
 ):
@@ -329,6 +344,88 @@ def test_dependency_version_should_be_empty_if_given_version_is_incorrect(
 
     # then
     assert not dependency.version
+
+
+@pytest.mark.gradle_parser_tests
+def test_extract_gradle_version_with_only_major_from_distribution(
+    gradle_folder,
+):
+    # given
+    gradle_parser = GradleParser(gradle_path=gradle_folder)
+    properties_file_content = (
+        r"distributionUrl=https\://services.gradle.org/distributions/gradle-7-bin.zip"
+    )
+    # when
+    version = gradle_parser._extract_gradle_version_from_distribution_url(
+        properties_file_content
+    )
+    # then
+    assert version == "7"
+
+
+@pytest.mark.gradle_parser_tests
+def test_extract_gradle_version_with_major_and_minor_from_distribution(
+    gradle_folder,
+):
+    # given
+    gradle_parser = GradleParser(gradle_path=gradle_folder)
+    properties_file_content = r"""
+    distributionUrl=https\://services.gradle.org/distributions/gradle-7.1-bin.zip"
+    """
+    # when
+    version = gradle_parser._extract_gradle_version_from_distribution_url(
+        properties_file_content
+    )
+    # then
+    assert version == "7.1"
+
+
+@pytest.mark.gradle_parser_tests
+def test_extract_gradle_version_from_distribution_should_return_7_1_1(
+    gradle_folder,
+):
+    # given
+    gradle_parser = GradleParser(gradle_path=gradle_folder)
+    properties_file_content = r"""
+    distributionUrl=https\://services.gradle.org/distributions/gradle-7.1.1-bin.zip
+    """
+    # when
+    version = gradle_parser._extract_gradle_version_from_distribution_url(
+        properties_file_content
+    )
+    # then
+    assert version == "7.1.1"
+
+
+@pytest.mark.gradle_parser_tests
+def test_parse_version_from_bad_formatted_distribution_should_return_an_error(
+    gradle_folder,
+):
+    # given
+    gradle_parser = GradleParser(gradle_path=gradle_folder)
+    properties_file_content = (
+        r"distributionUrl=https\://services.gradle.org/distributions/gradle.zip"
+    )
+    with pytest.raises(UnableToReadGradleVersionFromProperties):  # then
+        gradle_parser._extract_gradle_version_from_distribution_url(
+            properties_file_content
+        )  # when
+
+
+@pytest.mark.gradle_parser_tests
+def test_parse_ivalid_version_from_distribution_should_return_an_error(
+    gradle_folder,
+):
+    # given
+    gradle_parser = GradleParser(gradle_path=gradle_folder)
+    properties_file_content = r"""
+    distributionUrl=https\://services.gradle.org/distributions/gradle-version-bin.zip
+    """
+    # when
+    with pytest.raises(UnableToReadGradleVersionFromProperties):  # then
+        gradle_parser._extract_gradle_version_from_distribution_url(
+            properties_file_content
+        )  # when
 
 
 @pytest.mark.execution_tests
@@ -370,7 +467,7 @@ def test_give_permission_to_inexistent_file_should_return_an_error():
             pass
 
 
-@pytest.mark.java_version_tests  # TODO melhorar o nome dos testes
+@pytest.mark.java_version_tests
 def test_pass_incorrect_output_for_java_parser_should_return_an_error():
     # given
     invalid_output = "bad formatted output"

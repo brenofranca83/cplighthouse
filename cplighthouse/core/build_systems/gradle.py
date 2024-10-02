@@ -245,7 +245,7 @@ class CompatibilityMatrix:
 class Gradle(ProjectDataBuildProvider):
     def __init__(self, path: Path, source_folders: List[Path]):
         gradle_parser = GradleParser(path)
-        gradle_version = gradle_parser._get_gradlew_version()
+        gradle_version = gradle_parser._get_gradle_version()
         compatibility_descriptor = CompatibilityMatrix.get_compatible_gradle_interval(
             gradle_version
         )
@@ -257,7 +257,7 @@ class Gradle(ProjectDataBuildProvider):
                 env={"PATH": modified_path}
             )
         )
-        dependencies = gradle_parser._extract_gradle_dependencies(
+        dependencies = gradle_parser._get_project_dependencies(
             subprojects, env={"PATH": modified_path}
         )
         super().__init__(

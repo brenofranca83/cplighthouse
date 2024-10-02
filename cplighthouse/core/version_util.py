@@ -5,18 +5,15 @@ from semver import Version
 from cplighthouse.core.exceptions import CPLightHouseException
 
 
-class InvalidDependencyVersionString(CPLightHouseException):
+class InvalidVersionString(CPLightHouseException):
     pass
 
 
 def is_valid_version(version: str):
     try:
         Version.parse(version, optional_minor_and_patch=True)
-        return True
     except ValueError as exc:
-        raise InvalidDependencyVersionString(
-            f"Error while reading dependency version: {exc}"
-        ) from exc
+        raise InvalidVersionString(exc) from exc
 
 
 class VersionInterval:
@@ -38,9 +35,9 @@ class VersionInterval:
 
 class VersionList:
     def __init__(self, version_list: List[str]):
-        self._version_list = self.get_version_info_list(version_list)
+        self._version_list = self.get_version_list(version_list)
 
-    def get_version_info_list(self, version_list: List[str]):
+    def get_version_list(self, version_list: List[str]):
         new_version_list = []
         for version in version_list:
             new_version_list.append(Version.parse(version))

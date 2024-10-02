@@ -1,7 +1,7 @@
 import platform
 import re
 from pathlib import Path
-from typing import List
+from typing import List, Set
 
 from cplighthouse.core.abstract_layer import Dependency
 from cplighthouse.core.exceptions import CPLightHouseException
@@ -9,14 +9,20 @@ from cplighthouse.core.parsers.base_cmd import (
     ReadAndExecutionPermission,
     run_sub_process,
 )
-from cplighthouse.core.version_util import (
-    InvalidDependencyVersionString,
-    is_valid_version,
-)
+from cplighthouse.core.version_util import InvalidVersionString, is_valid_version
 
 
 class UnableToReadGradleVersionFromProperties(CPLightHouseException):
     pass
+
+
+class UnableToReadProjectNameFromProjectTaskOutput(CPLightHouseException):
+    pass
+
+
+class GradlewRunner:
+    def __init__(self, java_env):
+        self._java_env = java_env
 
 
 class GradleParser:
@@ -25,26 +31,48 @@ class GradleParser:
             2
         ]  # find root path by navigating up from gradle-wrapper.jar
         # TODO mostrar explicitamente os diretórios que são percorridos
-        self.gradlew_path = self.set_gradle_wrapper_path(self.root_path)
+        self.gradlew_path = self.set_gradle_wrapper_path()
 
-    def _get_gradlew_version(self) -> str:
+    def _parse_version_from_distribution(self, distribution_url):
+        url = distribution_url.split("=")[-1]
+        distribution = url.split("/")[-1]
+        version = distribution.split("-")[1]
+        return version
+
+    def _extract_gradle_version_from_distribution_url(self, distribution_url):
+        try:
+            version = self._parse_version_from_distribution(distribution_url)
+            is_valid_version(version)
+
+        except IndexError as exc:
+            raise UnableToReadGradleVersionFromProperties(
+                f"""Unable to parse Gradle version from distribution on properties file:
+                {distribution_url} has no explicit version specified"""
+            ) from exc
+        except InvalidVersionString as exc:
+            raise UnableToReadGradleVersionFromProperties(
+                f"Unable to parse Gradle version from distribution on properties file: {exc}"
+            ) from exc
+        return version
+
+    def _get_gradle_version(self) -> str:
         properties_file = (
             self.root_path / "gradle" / "wrapper" / "gradle-wrapper.properties"
         )
         try:
             with open(properties_file, "r", encoding="UTF-8") as file:
                 for line in file:
-                    if line.startswith(
-                        "distributionUrl"
-                    ):  # TODO tratamento d excessão para o caso em que ele entra no if,
-                        # TODO mas não acha a versão
-                        url = line.split("=")[-1]
-                        distribution = url.split("/")[-1]
-                        version = distribution.split("-")[1]
-                        return version
+                    if line.startswith("distributionUrl"):
+                        gradle_version = (
+                            self._extract_gradle_version_from_distribution_url(
+                                distribution_url=line
+                            )
+                        )
+                        return gradle_version
                 raise UnableToReadGradleVersionFromProperties(
-                    "Unable to read Gradle version from gradle-wrapper.properties"
+                    "Gradle distribution was not found on properties file"
                 )
+
         except FileNotFoundError as exc:
             raise exc
 
@@ -76,10 +104,16 @@ class GradleParser:
         subprojects = self._extract_subprojects(project_report)
         return project_name, subprojects
 
-    def _extract_project_name(self, project_report: str):
+    def _extract_project_name(self, project_report: str):  # ? e se não houver match
         match = re.search(r"root project\s+'(.+)'", project_report.lower())
         if match:
             project_name = match.group(1)
+        else:
+            raise UnableToReadProjectNameFromProjectTaskOutput(
+                f"""project name was not found on gradle's projects task output:
+                {project_report}
+                , project name was expected to be following a 'Root project' string"""
+            )
         return project_name
 
     def _extract_subprojects(self, project_report: str):
@@ -89,42 +123,50 @@ class GradleParser:
         matches.append("")
         return matches
 
-    def create_dependency(self, dependency):
-        name = self._get_name(dependency[1], dependency[0])
+    def create_dependency(self, artifact_id, group_id, version):
+        name = self._get_name(artifact_id, group_id)
         try:
-            is_valid_version(dependency[2])
-            dependency = Dependency(name=name, version=dependency[2])
-        except InvalidDependencyVersionString as exc:
-            print(exc)
+            is_valid_version(version)
+            dependency = Dependency(name=name, version=version)
+        except InvalidVersionString:
             dependency = Dependency(name=name, version=None)
         return dependency
 
-    def _extract_gradle_dependencies(
-        self, subprojects: List[str], env
-    ) -> List[Dependency]:
-        reported_dependencies = []
-        depencies = []
-        for subproject in subprojects:
-            dependencies_report = self._execute_gradlew_dependencies(subproject, env)
-            matches = re.findall(
-                r"[\+\\]---\s+([^:\s]+)(?::([^:\s]+))?:([^:\s]+)",
-                dependencies_report,
-                re.MULTILINE,
+    def _formated_dependencies(self, dependencies):
+        for dependency in dependencies:
+            dependency = self.create_dependency(
+                artifact_id=dependency[1], group_id=dependency[0], version=dependency[2]
             )
-            reported_dependencies.extend(matches)
-            reported_dependencies = list(set(reported_dependencies))
+            yield dependency
 
-        for dependency in reported_dependencies:
-            dependency = self.create_dependency(dependency)
-            depencies.append(dependency)
-        return depencies
+    def _extract_dependencies(self, dependencies_report: str):
+        matches = re.findall(
+            r"[\+\\]---\s+([^:\s]+)(?::([^:\s]+))?:([^:\s]+)",
+            dependencies_report,
+            re.MULTILINE,
+        )
+        return matches
 
-    def set_gradle_wrapper_path(self, root_folder: Path):
+    def _get_dependencies_from_subproject(self, subproject: str, env):
+        dependencies_report = self._execute_gradlew_dependencies(subproject, env)
+        dependencies = self._extract_dependencies(dependencies_report)
+        return set(self._formated_dependencies(dependencies))
+
+    def _get_project_dependencies(self, subprojects: List[str], env) -> Set[Dependency]:
+        reported_dependencies = set()
+        for subproject in subprojects:
+            subproject_dependency = self._get_dependencies_from_subproject(
+                subproject, env
+            )
+            reported_dependencies.update(subproject_dependency)
+        return reported_dependencies
+
+    def set_gradle_wrapper_path(self):
         system = (platform.system()).lower()
         if system in ["darwin", "linux"]:
-            gradlew_file = root_folder / "gradlew"
+            gradlew_file = self.root_path / "gradlew"
         elif system == "windows":
-            gradlew_file = root_folder / "gradlew.bat"
+            gradlew_file = self.root_path / "gradlew.bat"
         return gradlew_file
 
     def _get_name(self, artifact_id, group_id):
