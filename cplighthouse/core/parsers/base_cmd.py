@@ -31,10 +31,10 @@ class ReadAndExecutionPermission:
         self.restore_initial_permission()
 
 
-def run_sub_process(command, shell=False):
+def run_sub_process(command, env=None, shell=False):
     try:
         completed_process = subprocess.run(
-            command, capture_output=True, text=True, check=True, shell=shell
+            command, capture_output=True, text=True, check=True, shell=shell, env=env
         )
         return completed_process.stdout + completed_process.stderr
 

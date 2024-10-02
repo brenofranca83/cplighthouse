@@ -4,7 +4,10 @@ from typing import List
 
 from cplighthouse.core.exceptions import CPLightHouseException
 from cplighthouse.core.parsers.gradle_cmd import GradleParser
-from cplighthouse.core.parsers.java_cmd import search_available_jdk_versions, set_jdk
+from cplighthouse.core.parsers.java_cmd import (
+    append_java_to_path,
+    search_available_jdk_versions,
+)
 from cplighthouse.core.plugins.stack_identifiers import ProjectDataBuildProvider
 from cplighthouse.core.version_util import VersionInterval, VersionList
 
@@ -247,12 +250,16 @@ class Gradle(ProjectDataBuildProvider):
             gradle_version
         )
         _, java_home = compatibility_descriptor.extract_compatible_jdk()
-        set_jdk(java_home)  # TODO passar como parametro
+        modified_path = append_java_to_path(java_home)
 
         project_name, subprojects = (
-            gradle_parser._extract_project_and_subprojects_names()
+            gradle_parser._extract_project_and_subprojects_names(
+                env={"PATH": modified_path}
+            )
         )
-        dependencies = gradle_parser._extract_gradle_dependencies(subprojects)
+        dependencies = gradle_parser._extract_gradle_dependencies(
+            subprojects, env={"PATH": modified_path}
+        )
         super().__init__(
             name=project_name,
             path=path,

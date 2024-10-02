@@ -65,6 +65,6 @@ def get_java_home(index: int) -> str:
     raise UnsetJavaHome(f"Environment variable {java_home_var} is not set.")
 
 
-def set_jdk(java_home: str):
+def append_java_to_path(java_home: str):
     path = f"{java_home}/bin:" + os.environ["PATH"]
     return path
