@@ -187,7 +187,7 @@ def test_identify_stack_command_with_empty_folder(empty_folder):
     assert "No projects found" in result.stdout
 
 
-def test_identify_stack_command_from_empty_repository(empty_folder, make_git_repo):
+def test_identify_stack_command_from_empty_repository(make_git_repo):
     # given
     empty_repo = make_git_repo("hello-world")
     command_line_arguments = [
@@ -218,9 +218,7 @@ def test_smoke_identify_stack_command_2_different_projects(
     assert "Finished!" in result.stdout
 
 
-def test_identify_stack_command_from_java_repository_into_empty_folder(
-    empty_folder, make_git_repo
-):
+def test_identify_stack_command_from_java_repository_into_empty_folder(make_git_repo):
     # given
     java_repo = make_git_repo("java_repo")
     command_line_arguments = [
