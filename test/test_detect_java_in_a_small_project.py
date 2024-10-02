@@ -7,7 +7,6 @@ import pytest
 
 from cplighthouse.core.build_systems.gradle import (
     CompatibilityMatrix,
-    GradleJDKCompat,
     UnsuportedGradleVersion,
     VersionInterval,
     VersionList,
@@ -15,8 +14,10 @@ from cplighthouse.core.build_systems.gradle import (
 from cplighthouse.core.parsers.base_cmd import ReadAndExecutionPermission
 from cplighthouse.core.parsers.gradle_cmd import GradleParser
 from cplighthouse.core.parsers.java_cmd import (
+    UnableToParseJavaVersionFromOutputString,
     execute_java_version,
     extract_java_version,
+    get_java_version,
     search_available_jdk_versions,
 )
 
@@ -234,11 +235,23 @@ def test_version_1_8_4_should_not_be_on_given_version_list():
     assert not version_list.contains(version)
 
 
+@pytest.mark.java_version_tests
+def test_version_23_should_be_on_given_version_list():
+    # given
+    version = "23"
+    version_list = VersionList(["21.0.0", "22.0.0", "23.0.0"])
+    # then
+    assert version_list.contains(version)
+
+
 def test_jdk8_should_be_set_when_gradle_project_version_is_4_4_0():
     # given
     gradle_version = "4.4.0"
     # when
-    version, java_home = GradleJDKCompat.get_compatible_jdk(gradle_version)
+    compatibility_descriptor = CompatibilityMatrix.get_compatible_gradle_interval(
+        gradle_version
+    )
+    version, java_home = compatibility_descriptor.extract_compatible_jdk()
     # then
     assert version == "1.8.0"
     assert java_home
@@ -248,7 +261,10 @@ def test_jdk21_should_be_set_when_gradle_project_version_is_9_0_0():
     # given
     gradle_version = "9.0.0"
     # when
-    version, java_home = GradleJDKCompat.get_compatible_jdk(gradle_version)
+    compatibility_descriptor = CompatibilityMatrix.get_compatible_gradle_interval(
+        gradle_version
+    )
+    version, java_home = compatibility_descriptor.extract_compatible_jdk()
     # then
     assert version == "21.0.4"
     assert java_home
@@ -349,3 +365,94 @@ def test_give_permission_to_inexistent_file_should_return_an_error():
         # when
         with ReadAndExecutionPermission(empty_path):
             pass
+
+
+@pytest.mark.java_version_tests  # TODO melhorar o nome dos testes
+def test_pass_incorrect_output_for_java_parser_should_fail():
+    # given
+    invalid_output = "bad formatted output"
+    with pytest.raises(UnableToParseJavaVersionFromOutputString):  # then
+        # when
+        get_java_version(invalid_output)
+
+
+@pytest.mark.java_version_tests
+def test_pass_valid_output_for_java_parser_should_return_jdk_23():
+    # given
+    output = r"""
+    java version "23" 2024-09-17
+    Java(TM) SE Runtime Environment (build 23+37-2369)
+    Java HotSpot(TM) 64-Bit Server VM (build 23+37-2369, mixed mode, sharing)
+    """
+    version = get_java_version(output)
+    assert version == "23"
+
+
+@pytest.mark.java_version_tests
+def test_pass_valid_output_for_java_parser_should_return_jdk_23_0():
+    # given
+    output = r"""
+    java version "23.0" 2024-09-17
+    Java(TM) SE Runtime Environment (build 23+37-2369)
+    Java HotSpot(TM) 64-Bit Server VM (build 23+37-2369, mixed mode, sharing)
+    """
+    version = get_java_version(output)
+    assert version == "23.0"
+
+
+@pytest.mark.java_version_tests
+def test_pass_valid_output_for_java_parser_should_return_jdk_8():
+    # given
+    output = r"""
+    java version "1.8.0_421"
+    Java(TM) SE Runtime Environment (build 1.8.0_421-b09)
+    Java HotSpot(TM) 64-Bit Server VM (build 25.421-b09, mixed mode)
+    """
+    version = get_java_version(output)
+    assert version == "1.8.0"
+
+
+@pytest.mark.java_version_tests
+def test_pass_valid_output_for_java_parser_should_return_jdk_11_0_24():
+    # given
+    output = r"""
+    openjdk version "11.0.24" 2024-07-16
+    OpenJDK Runtime Environment (build 11.0.24+8-post-Ubuntu-1ubuntu322.04)
+    OpenJDK 64-Bit Server VM (build 11.0.24+8-post-Ubuntu-1ubuntu322.04, mixed mode, sharing)
+    """
+    version = get_java_version(output)
+    assert version == "11.0.24"
+
+
+@pytest.mark.java_version_tests
+def test_pass_valid_output_for_java_parser_should_return_jdk_11_0_18():
+    # given
+    output = r"""
+    openjdk 11.0.18 2023-01-17 LTS
+    OpenJDK Runtime Environment Zulu11.62+17-CA (build 11.0.18+10-LTS)
+    OpenJDK 64-Bit Server VM Zulu11.62+17-CA (build 11.0.18+10-LTS, mixed mode)
+    """
+    version = get_java_version(output)
+    assert version == "11.0.18"
+
+
+@pytest.mark.java_version_tests
+def test_pass_valid_output_for_java_parser_should_return_jdk_11_0_12():
+    # given
+    output = r"""
+    openjdk version "11.0.12" 2021-07-20
+    IBM Semeru Runtime Open Edition 11.0.12.0 (build 11.0.12+7)
+    Eclipse OpenJ9 VM (build openj9-0.27.0, JRE 11 Linux amd64-64-Bit
+    Compressed References 20210720_149 (JIT enabled, AOT enabled)
+    OpenJ9   - 77fd44b8e
+    OMR      - d6b4821d3
+    IBM      - 5de8057)
+    """
+    version = get_java_version(output)
+    assert version == "11.0.12"
+
+
+@pytest.mark.java_version_tests
+def test_run_subprocess_on_invalid_java_home():
+    with pytest.raises(CalledProcessError):  # then
+        execute_java_version(java_home="invalid_home")  # when

@@ -26,16 +26,19 @@ class GradleJDKCompat:
     gradle_versions: VersionInterval
     jdk_versions: VersionInterval
 
-    @staticmethod
-    def get_compatible_jdk(gradle_version: str):
-        gradle_interval = CompatibilityMatrix.get_compatible_gradle_interval(
-            gradle_version
-        )
-        available_jdk_versions = search_available_jdk_versions()
-        for version, java_home in available_jdk_versions.items():
-            if gradle_interval.jdk_versions.contains(version):
+    def extract_compatible_jdk(self):
+        available_jdks = search_available_jdk_versions()
+        version, java_home = self.get_compatible_jdk(available_jdks)
+        return version, java_home
+
+    def get_compatible_jdk(self, available_jdks: dict):
+        for version, java_home in available_jdks.items():
+            if (
+                self.jdk_versions.contains(version) and java_home
+            ):  # ? e se a versão for vazia? isso é tratado antes?
+                # ? Mas não é o mesmo tipo de erro
                 return version, java_home
-        return None
+        raise CompatibleJdkNotFound
 
 
 class CompatibilityMatrix:
@@ -240,7 +243,10 @@ class Gradle(ProjectDataBuildProvider):
     def __init__(self, path: Path, source_folders: List[Path]):
         gradle_parser = GradleParser(path)
         gradle_version = gradle_parser._get_gradlew_version()
-        _, java_home = GradleJDKCompat.get_compatible_jdk(gradle_version)
+        compatibility_descriptor = CompatibilityMatrix.get_compatible_gradle_interval(
+            gradle_version
+        )
+        _, java_home = compatibility_descriptor.extract_compatible_jdk()
         set_jdk(java_home)  # TODO passar como parametro
 
         project_name, subprojects = (

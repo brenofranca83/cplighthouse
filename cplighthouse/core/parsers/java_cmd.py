@@ -25,7 +25,7 @@ def execute_java_version(java_home) -> str:
 
 def get_java_version(java_version_output: str) -> str:
     match = re.search(
-        r"\"(\d+\.\d+\.\d+).*\"|\s(\d+\.\d+\.\d+).*\s",
+        r'(?:\s+|")(\d+(\.\d+){0,2})(?:.*\s+|.*")',
         java_version_output,
     )
     if match:
@@ -44,17 +44,17 @@ def extract_java_version(java_home):
 
 def search_available_jdk_versions() -> dict:
     java_home_exist = True
-    available_jdk = {}
+    available_jdks = {}
     i = 1
     while java_home_exist:
         try:
             java_home = get_java_home(i)
             java_version = extract_java_version(java_home)
-            available_jdk.update({java_version: java_home})
+            available_jdks.update({java_version: java_home})
             i += 1
         except UnsetJavaHome:
             java_home_exist = False
-    return available_jdk
+    return available_jdks
 
 
 def get_java_home(index: int) -> str:
