@@ -27,11 +27,13 @@ class VersionInterval:
         else:
             self._max_version = None
 
-    def contains(self, version: str):
-        version = Version.parse(version, optional_minor_and_patch=True)
+    def contains(self, searched_version: str):
+        searched_version = Version.parse(
+            searched_version, optional_minor_and_patch=True
+        )
         if self._max_version:
-            return self._min_version <= version < self._max_version
-        return self._min_version <= version
+            return self._min_version <= searched_version < self._max_version
+        return self._min_version <= searched_version
 
 
 class VersionList:
@@ -45,7 +47,9 @@ class VersionList:
         return new_version_list
 
     def contains(self, searched_version: str):
-        searched_version = Version.parse(searched_version)
+        searched_version = Version.parse(
+            searched_version, optional_minor_and_patch=True
+        )
         for version in self._version_list:
             if version.is_compatible(searched_version):
                 return True
