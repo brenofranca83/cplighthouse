@@ -322,8 +322,11 @@ def test_dependency_version_should_be_empty_if_given_version_is_incorrect(
     gradle_parser = GradleParser(gradle_path=gradle_folder)
     # when
     dependency = gradle_parser.create_dependency(
-        ["com.google.errorprone", "error_prone_annotations", "incorrect_version"]
+        artifact_id="com.google.errorprone",
+        group_id="error_prone_annotations",
+        version="incorrect_version",
     )
+
     # then
     assert not dependency.version
 
@@ -368,7 +371,7 @@ def test_give_permission_to_inexistent_file_should_return_an_error():
 
 
 @pytest.mark.java_version_tests  # TODO melhorar o nome dos testes
-def test_pass_incorrect_output_for_java_parser_should_fail():
+def test_pass_incorrect_output_for_java_parser_should_return_an_error():
     # given
     invalid_output = "bad formatted output"
     with pytest.raises(UnableToParseJavaVersionFromOutputString):  # then
@@ -377,31 +380,7 @@ def test_pass_incorrect_output_for_java_parser_should_fail():
 
 
 @pytest.mark.java_version_tests
-def test_pass_valid_output_for_java_parser_should_return_jdk_23():
-    # given
-    output = r"""
-    java version "23" 2024-09-17
-    Java(TM) SE Runtime Environment (build 23+37-2369)
-    Java HotSpot(TM) 64-Bit Server VM (build 23+37-2369, mixed mode, sharing)
-    """
-    version = get_java_version(output)
-    assert version == "23"
-
-
-@pytest.mark.java_version_tests
-def test_pass_valid_output_for_java_parser_should_return_jdk_23_0():
-    # given
-    output = r"""
-    java version "23.0" 2024-09-17
-    Java(TM) SE Runtime Environment (build 23+37-2369)
-    Java HotSpot(TM) 64-Bit Server VM (build 23+37-2369, mixed mode, sharing)
-    """
-    version = get_java_version(output)
-    assert version == "23.0"
-
-
-@pytest.mark.java_version_tests
-def test_pass_valid_output_for_java_parser_should_return_jdk_8():
+def test_pass_valid_output_for_java_parser_should_return_jdk_1_8_0():
     # given
     output = r"""
     java version "1.8.0_421"
@@ -450,6 +429,30 @@ def test_pass_valid_output_for_java_parser_should_return_jdk_11_0_12():
     """
     version = get_java_version(output)
     assert version == "11.0.12"
+
+
+@pytest.mark.java_version_tests
+def test_pass_output_for_java_parser_with_only_major_version():
+    # given
+    output = r"""
+    java version "23" 2024-09-17
+    Java(TM) SE Runtime Environment (build 23+37-2369)
+    Java HotSpot(TM) 64-Bit Server VM (build 23+37-2369, mixed mode, sharing)
+    """
+    version = get_java_version(output)
+    assert version == "23"
+
+
+@pytest.mark.java_version_tests
+def test_pass_output_for_java_parser_with_major_and_minor_version():
+    # given
+    output = r"""
+    java version "23.0" 2024-09-17
+    Java(TM) SE Runtime Environment (build 23+37-2369)
+    Java HotSpot(TM) 64-Bit Server VM (build 23+37-2369, mixed mode, sharing)
+    """
+    version = get_java_version(output)
+    assert version == "23.0"
 
 
 @pytest.mark.java_version_tests
