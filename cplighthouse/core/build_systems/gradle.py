@@ -3,7 +3,12 @@ from pathlib import Path
 from typing import List
 
 from cplighthouse.core.exceptions import CPLightHouseException
-from cplighthouse.core.parsers.gradle_cmd import GradleParser
+from cplighthouse.core.parsers.gradle_cmd import (
+    GradlewRunner,
+    extract_project_and_subprojects_names,
+    get_gradle_version,
+    get_project_dependencies,
+)
 from cplighthouse.core.parsers.java_cmd import (
     append_java_to_path,
     search_available_jdk_versions,
@@ -36,10 +41,7 @@ class GradleJDKCompat:
 
     def get_compatible_jdk(self, available_jdks: dict):
         for version, java_home in available_jdks.items():
-            if (
-                self.jdk_versions.contains(version) and java_home
-            ):  # ? e se a versão for vazia? isso é tratado antes?
-                # ? Mas não é o mesmo tipo de erro
+            if self.jdk_versions.contains(version) and java_home:
                 return version, java_home
         raise CompatibleJdkNotFound
 
@@ -244,25 +246,27 @@ class CompatibilityMatrix:
 
 class Gradle(ProjectDataBuildProvider):
     def __init__(self, path: Path, source_folders: List[Path]):
-        gradle_parser = GradleParser(path)
-        gradle_version = gradle_parser._get_gradle_version()
+        # ? o root path deveria ser achado aqui?
+        # ! teste
+        root_path = path.parents[2]
+
+        gradle_version = get_gradle_version(root_path)
         compatibility_descriptor = CompatibilityMatrix.get_compatible_gradle_interval(
             gradle_version
         )
         _, java_home = compatibility_descriptor.extract_compatible_jdk()
         modified_path = append_java_to_path(java_home)
+        gradlew_runner = GradlewRunner(
+            java_env={"PATH": modified_path}, project_path=root_path
+        )
 
-        project_name, subprojects = (
-            gradle_parser._extract_project_and_subprojects_names(
-                env={"PATH": modified_path}
-            )
+        project_name, subprojects = extract_project_and_subprojects_names(
+            gradlew_runner
         )
-        dependencies = gradle_parser._get_project_dependencies(
-            subprojects, env={"PATH": modified_path}
-        )
+        dependencies = get_project_dependencies(subprojects, gradlew_runner)
         super().__init__(
             name=project_name,
-            path=path,
+            path=root_path,
             dependencies=dependencies,
             source_folders=source_folders,
         )
