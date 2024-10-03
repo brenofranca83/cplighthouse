@@ -213,7 +213,7 @@ def test_no_compatible_jdk_available_on_system_should_return_an_error(
         gradle_jdk_compatibility_descriptor.get_compatible_jdk(available_jdks)
 
 
-def test_2_compatible_jdk_available_on_system_should_return_first_ocurrence(
+def test_2_compatible_jdks_available_on_system_should_return_first_occurrence(
     gradle_jdk_compatibility_descriptor,
 ):
     # given
