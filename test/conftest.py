@@ -43,9 +43,9 @@ from .base_fixtures import (
 from .java_fixtures import (
     get_gradle_java_identifier,
     get_java_identifier,
+    make_gradle_jdk_compatibility_descriptor,
     make_gradle_project,
     make_gradle_projects_output_with_capitalized_keywords,
-    make_gradle_wrapper_path,
     make_gradlew_projects_output,
     make_junit_dependency,
     make_lombok_dependency,
@@ -91,8 +91,8 @@ from .test_tc_detectors.technology.cant_use_tech_solution_fixtures import (
 
 
 @pytest.fixture
-def gradle_folder():
-    return make_gradle_wrapper_path()
+def gradle_jdk_compatibility_descriptor():
+    return make_gradle_jdk_compatibility_descriptor()
 
 
 @pytest.fixture

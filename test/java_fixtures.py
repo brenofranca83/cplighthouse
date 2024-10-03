@@ -1,6 +1,8 @@
 import zipfile
 from pathlib import Path
 
+from cplighthouse.core.build_systems.gradle import GradleJDKCompat
+from cplighthouse.core.version_util import VersionInterval, VersionList
 from cplighthouse.plugins.stack_identification.java_identifier import (
     GradleJavaIdentifierPlugin,
     JavaIdentifierPlugin,
@@ -213,11 +215,6 @@ def make_junit_dependency():
     return make_dependency("junit.junit", "4.12")
 
 
-def make_gradle_wrapper_path():
-    root = Path("src") / "gradle" / "wrapper" / "gradle-wrapper.jar"
-    return root
-
-
 def make_gradlew_projects_output():
     return gradlew_projects_output
 
@@ -234,3 +231,11 @@ def make_gradle_project(base_path: Path, project_name: str):
     project_path = extract_path / project_name
     project_str = str(project_path)
     return project_str
+
+
+def make_gradle_jdk_compatibility_descriptor():
+    compatibility = GradleJDKCompat(
+        gradle_versions=VersionInterval("5.0.0", "5.4.0"),
+        jdk_versions=VersionList(["1.8.0", "9.0.0", "10.0.0", "11.0.0"]),
+    )
+    return compatibility

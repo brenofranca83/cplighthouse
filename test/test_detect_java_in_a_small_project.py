@@ -4,6 +4,7 @@ import pytest
 
 from cplighthouse.core.build_systems.gradle import (
     CompatibilityMatrix,
+    CompatibleJdkNotFound,
     UnsuportedGradleVersion,
 )
 
@@ -183,3 +184,46 @@ def test_unsuported_gradle_version_should_return_an_error():
     with pytest.raises(UnsuportedGradleVersion):  # then
         # when
         CompatibilityMatrix.get_compatible_gradle_interval(gradle_version)
+
+
+def test_find_complatible_jdk_available_on_system(gradle_jdk_compatibility_descriptor):
+    # given
+    available_jdks = {
+        "11.0.18": "/usr/lib/jvm/java-1.11.0-openjdk",
+        "19.0.11": "/usr/lib/jvm/java-1.19.0-openjdk",
+    }
+    # when
+    version, java_home = gradle_jdk_compatibility_descriptor.get_compatible_jdk(
+        available_jdks
+    )
+    # then
+    assert {version: java_home} == {"11.0.18": "/usr/lib/jvm/java-1.11.0-openjdk"}
+
+
+def test_no_compatible_jdk_available_on_system_should_return_an_error(
+    gradle_jdk_compatibility_descriptor,
+):
+    # given
+    available_jdks = {
+        "21.0.4": "/usr/lib/jvm/java-1.21.0-openjdk",
+        "23": "/usr/lib/jvm/jdk-23-oracle-x64",
+    }
+    # when
+    with pytest.raises(CompatibleJdkNotFound):
+        gradle_jdk_compatibility_descriptor.get_compatible_jdk(available_jdks)
+
+
+def test_2_compatible_jdk_available_on_system_should_return_first_ocurrence(
+    gradle_jdk_compatibility_descriptor,
+):
+    # given
+    available_jdks = {
+        "9.0.3": "/usr/lib/jvm/java-1.9.0-openjdk",
+        "11.0.18": "/usr/lib/jvm/java-1.11.0-openjdk",
+    }
+    # when
+    version, java_home = gradle_jdk_compatibility_descriptor.get_compatible_jdk(
+        available_jdks
+    )
+    # then
+    assert {version: java_home} == {"9.0.3": "/usr/lib/jvm/java-1.9.0-openjdk"}
