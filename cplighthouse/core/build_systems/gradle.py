@@ -41,7 +41,7 @@ class GradleJDKCompat:
 
     def get_compatible_jdk(self, available_jdks: dict):
         for version, java_home in available_jdks.items():
-            if self.jdk_versions.contains(version) and java_home:
+            if self.jdk_versions.contains(version):
                 return version, java_home
         raise CompatibleJdkNotFound
 
