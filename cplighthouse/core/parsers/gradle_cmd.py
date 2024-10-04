@@ -25,26 +25,25 @@ class GradlewRunner:
         self._root_path = project_path
         self._gradlew_path = self._set_gradle_wrapper_path()
 
-    def execute_gradlew_dependencies(self, subproject: str) -> str:
+    def execute_gradlew_task(self, task: str, subproject=None):
         command = [
             f"{self._gradlew_path}",
             "-p",
             f"{self._root_path}",
-            f"{subproject}:dependencies",
+            f"{subproject}:{task}" if subproject else f"{task}",
         ]
         with ReadAndExecutionPermission(self._gradlew_path):
-            gradlew_projects_dependencies = run_sub_process(command, env=self._java_env)
+            task_output = run_sub_process(command, env=self._java_env)
+        return task_output
+
+    def execute_gradlew_dependencies(self, subproject: str) -> str:
+        gradlew_projects_dependencies = self.execute_gradlew_task(
+            task="dependencies", subproject=subproject
+        )
         return gradlew_projects_dependencies
 
     def execute_gradlew_projects(self) -> str:
-        command = [
-            f"{self._gradlew_path}",
-            "-p",
-            f"{self._root_path}",
-            "projects",
-        ]
-        with ReadAndExecutionPermission(self._gradlew_path):
-            gradlew_projects_output = run_sub_process(command, env=self._java_env)
+        gradlew_projects_output = self.execute_gradlew_task(task="projects")
         return gradlew_projects_output
 
     def _set_gradle_wrapper_path(self):
