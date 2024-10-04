@@ -45,7 +45,7 @@ def extract_java_version(java_home):
 def search_available_jdk_versions() -> dict:
     java_home_exist = True
     available_jdks = {}
-    i = 1
+    i = 0
     while java_home_exist:
         try:
             java_home = get_java_home(i)
@@ -58,7 +58,11 @@ def search_available_jdk_versions() -> dict:
 
 
 def get_java_home(index: int) -> str:
-    java_home_var = f"JAVA_HOME_{index}"
+    if index == 0:
+        java_home_var = "JAVA_HOME"
+    else:
+        java_home_var = f"JAVA_HOME_{index}"
+
     java_home = os.environ.get(java_home_var)
     if java_home:
         return java_home
