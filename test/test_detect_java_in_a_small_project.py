@@ -111,6 +111,15 @@ def test_gradle_simple_project_should_detect_7_dependencies(
     assert len(project.project_data.dependencies) == 7
 
 
+def test_gradle_simple_project_should_detect_1_source_file(
+    gradle_simple_project, gradle_java_identifier
+):
+    # when
+    [project] = gradle_java_identifier.identify_stack(gradle_simple_project)
+    # then
+    assert len(project.project_data.source_files) == 1
+
+
 def test_gradle_multi_project_should_return_1_stack(
     gradle_multi_project,
     gradle_java_identifier,
@@ -130,16 +139,13 @@ def test_gradle_multi_project_should_detect_20_dependencies(
     assert len(project.project_data.dependencies) == 20
 
 
-def should_return_two_stacks_for_projects_with_different_jdks_in_same_root(
-    two_gradle_projects_sharing_same_root_file,
-    gradle_java_identifier,
+def test_gradle_multi_project_should_detect_7_source_files(
+    gradle_multi_project, gradle_java_identifier
 ):
     # when
-    stack_list = gradle_java_identifier.identify_stack(
-        two_gradle_projects_sharing_same_root_file
-    )
+    [project] = gradle_java_identifier.identify_stack(gradle_multi_project)
     # then
-    assert len(stack_list) == 2
+    assert len(project.project_data.source_files) == 7
 
 
 def test_gradle_project_with_unavailable_jdk_indicated_on_toolchain_should_return_a_error(

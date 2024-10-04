@@ -246,32 +246,26 @@ class CompatibilityMatrix:
 
 class Gradle(ProjectDataBuildProvider):
     def __init__(self, path: Path, source_folders: List[Path]):
-        root_path = self.get_project_root(path)
-        gradlew_runner = self.make_gradlew_runner(root_path)
+        gradlew_runner = self.make_gradlew_runner(path)
         project_name, subprojects = extract_project_and_subprojects_names(
             gradlew_runner
         )
         dependencies = get_project_dependencies(subprojects, gradlew_runner)
         super().__init__(
             name=project_name,
-            path=root_path,
+            path=path,
             dependencies=dependencies,
             source_folders=source_folders,
         )
 
-    def get_project_root(self, path):
-        return path.parents[
-            2
-        ]  # find root path by navigating up from gradle-wrapper.jar
-
-    def make_gradlew_runner(self, root_path):
-        gradle_version = get_gradle_version(root_path)
+    def make_gradlew_runner(self, path):
+        gradle_version = get_gradle_version(path)
         compatibility_descriptor = CompatibilityMatrix.get_compatible_gradle_interval(
             gradle_version
         )
         _, java_home = compatibility_descriptor.extract_compatible_jdk()
         modified_path = append_java_to_path(java_home)
         gradlew_runner = GradlewRunner(
-            java_env={"PATH": modified_path}, project_path=root_path
+            java_env={"PATH": modified_path}, project_path=path
         )
         return gradlew_runner

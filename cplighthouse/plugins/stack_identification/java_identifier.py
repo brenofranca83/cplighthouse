@@ -36,8 +36,14 @@ class GradleJavaIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
     SOURCE_EXTENSIONS = ["java"]
 
     def load_metadata_object(self, path: Path) -> Generator[ProjectData, None, None]:
+        root_path = self.get_project_root(path)
         build_object = Gradle(
-            path=path,
-            source_folders=[path.parent],
+            path=root_path,
+            source_folders=[root_path],
         )
         yield build_object
+
+    def get_project_root(self, path):
+        return path.parents[
+            2
+        ]  # find root path by navigating up from gradle-wrapper.jar
