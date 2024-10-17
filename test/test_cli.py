@@ -1,6 +1,7 @@
 import json
 import re
 import shutil
+from enum import StrEnum
 from os import remove
 from pathlib import Path
 
@@ -13,7 +14,7 @@ from cplighthouse.cli import app, html_report_path_verification
 from cplighthouse.jinja.jinja import creating_report
 
 
-class KeyInputs:
+class KeyInputs(StrEnum):
     DOWN = "\x1b[B"
     UP = "\x1b[A"
     LEFT = "\x1b[D"
@@ -29,6 +30,10 @@ class KeyInputs:
     ONE = "1"
     TWO = "2"
     THREE = "3"
+    INPUT_ONE = "1\n"
+    INPUT_TWO = "2\n"
+    INPUT_THREE = "3\n"
+    SELECT = " "
 
 
 runner = CliRunner()
@@ -73,7 +78,7 @@ def test_identify_stack_should_fail_without_folder_parameter(
     # given
     command_line_arguments = ["identify-stack"]
     # when
-    result = runner.invoke(app, command_line_arguments, input="\n1\n")
+    result = runner.invoke(app, command_line_arguments)
     # then
     assert result.exit_code != SUCCESS_EXIT_CODE
     assert "Error" in result.stdout
@@ -139,7 +144,7 @@ def extract_challenges_results_from_json(json_path):
     return challenges
 
 
-def test_smoke_plugins_command():
+def test_smoke_plugins_command():  # TODO TCDetect and process plugins
     # given
     command_line_arguments = ["plugins"]
     # when
@@ -242,7 +247,7 @@ def test_identify_stack_command_with_git_url_argument(
     clone_path = Path("./local_repo")
 
     # When
-    result = runner.invoke(app, command_line_arguments, input="1\n")
+    result = runner.invoke(app, command_line_arguments, input=KeyInputs.INPUT_ONE)
     shutil.rmtree(clone_path)
 
     assert result.exit_code == SUCCESS_EXIT_CODE
@@ -283,7 +288,7 @@ def test_identify_stack_command_with_2_urls(
     expected_message2 = f"java_repo will be cloned in {str(clone_path2)}"
 
     # When
-    result = runner.invoke(app, command_line_arguments, input="1\n")
+    result = runner.invoke(app, command_line_arguments, input=KeyInputs.INPUT_ONE)
     shutil.rmtree(clone_path)
     shutil.rmtree(clone_path2)
 
@@ -332,7 +337,7 @@ def test_identify_stack_command_prompt_input_1(
     expected_message = f"{repo_name} will be cloned in {clone_path_str}"
 
     # When
-    result = runner.invoke(app, command_line_arguments, input="1\n")
+    result = runner.invoke(app, command_line_arguments, input=KeyInputs.INPUT_ONE)
     shutil.rmtree(clone_path)
 
     message_result = result.stdout.replace("\n", "")
@@ -352,11 +357,11 @@ def test_identify_stack_command_prompt_input_2(
     clone_path_str = str(clone_path)
     expected_message = f"{repo_name} will be cloned in {clone_path_str}"
 
-    input = KeyInputs.SPACE + KeyInputs.ENTER + str(clone_path) + KeyInputs.ENTER
+    input = KeyInputs.SELECT + KeyInputs.ENTER + str(clone_path) + KeyInputs.ENTER
     mock_input.send_text(input)
 
     # When
-    result = runner.invoke(app, command_line_arguments, input="2\n")
+    result = runner.invoke(app, command_line_arguments, input=KeyInputs.INPUT_TWO)
     shutil.rmtree(clone_path)
 
     message_result = remove_color_codes(result.stdout.replace("\n", ""))
@@ -372,7 +377,7 @@ def test_identify_stack_command_prompt_input_3(
     command_line_arguments = ["identify-stack", local_repo_url]
 
     # When
-    result = runner.invoke(app, command_line_arguments, input="3\n")
+    result = runner.invoke(app, command_line_arguments, input=KeyInputs.INPUT_THREE)
     assert result.exit_code != SUCCESS_EXIT_CODE
     assert "Canceled" in result.stdout
 
@@ -385,7 +390,7 @@ def test_identify_stack_command_from_invalid_repo(empty_folder, invalid_repo):
         invalid_repo,
     ]
     # when
-    result = runner.invoke(app, command_line_arguments, input="1\n")
+    result = runner.invoke(app, command_line_arguments, input=KeyInputs.INPUT_ONE)
     error_message = str(result.exception.args[0])
     # then
     assert result.exit_code != SUCCESS_EXIT_CODE
