@@ -155,6 +155,8 @@ def test_smoke_plugins_command():  # TODO TCDetect and process plugins
     assert "Available Plugins" in escaped_stdout
     assert "IdentifierPlugin" in escaped_stdout
     assert "IdentifierProcessPlugin" in escaped_stdout
+    assert "TCDetectorPlugin" in escaped_stdout
+    assert "TCDetectionProcessPlugin" in escaped_stdout
 
 
 def test_plugins_command_single_line_docstring():
