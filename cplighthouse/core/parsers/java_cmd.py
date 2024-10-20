@@ -18,9 +18,9 @@ class UnableToParseJavaVersionFromOutputString(CPLightHouseException):
 
 
 def execute_java_version(java_home) -> str:
-    java_executable = os.path.join(java_home, "bin", "java")
-    command = [f"{java_executable} -version"]
-    return run_sub_process(command, shell=True)
+    modified_path = append_java_to_path(java_home)
+    command = ["java", "-version"]
+    return run_sub_process(command, env=modified_path)
 
 
 def get_java_version(java_version_output: str) -> str:
@@ -70,5 +70,9 @@ def get_java_home(index: int) -> str:
 
 
 def append_java_to_path(java_home: str):
-    path = f"{java_home}/bin:" + os.environ["PATH"]
-    return path
+    modified_env = os.environ.copy()
+    modified_env["PATH"] = (
+        os.path.join(java_home, "bin") + os.pathsep + modified_env["PATH"]
+    )
+    modified_env["JAVA_HOME"] = java_home
+    return modified_env
