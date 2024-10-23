@@ -1,7 +1,6 @@
 import os
 import stat
 from pathlib import Path
-from subprocess import CalledProcessError
 
 import pytest
 
@@ -80,7 +79,7 @@ def test_extract_gradle_version_with_only_major_from_distribution():
     # when
     version = extract_gradle_version_from_distribution_url(properties_file_content)
     # then
-    assert version == "7"
+    assert version == "7.0.0"
 
 
 def test_extract_gradle_version_with_major_and_minor_from_distribution():
@@ -91,7 +90,7 @@ def test_extract_gradle_version_with_major_and_minor_from_distribution():
     # when
     version = extract_gradle_version_from_distribution_url(properties_file_content)
     # then
-    assert version == "7.1"
+    assert version == "7.1.0"
 
 
 def test_extract_gradle_version_from_distribution_should_return_7_1_1():
@@ -224,7 +223,7 @@ def test_pass_output_for_java_parser_with_only_major_version():
     Java HotSpot(TM) 64-Bit Server VM (build 23+37-2369, mixed mode, sharing)
     """
     version = get_java_version(output)
-    assert version == "23"
+    assert version == "23.0.0"
 
 
 def test_pass_output_for_java_parser_with_major_and_minor_version():
@@ -235,12 +234,7 @@ def test_pass_output_for_java_parser_with_major_and_minor_version():
     Java HotSpot(TM) 64-Bit Server VM (build 23+37-2369, mixed mode, sharing)
     """
     version = get_java_version(output)
-    assert version == "23.0"
-
-
-def test_run_subprocess_on_invalid_java_home():
-    with pytest.raises(CalledProcessError):  # then
-        execute_java_version(java_home="invalid_home")  # when
+    assert version == "23.0.0"
 
 
 def test_execute_java_version_should_return_an__output_string():

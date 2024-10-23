@@ -8,7 +8,11 @@ from cplighthouse.core.parsers.base_cmd import (
     ReadAndExecutionPermission,
     run_sub_process,
 )
-from cplighthouse.core.version_util import InvalidVersionString, is_valid_version
+from cplighthouse.core.version_util import (
+    InvalidVersionString,
+    is_valid_version,
+    parse_version_string,
+)
 
 
 class UnableToReadGradleVersionFromProperties(CPLightHouseException):
@@ -19,11 +23,19 @@ class UnableToReadProjectNameFromProjectTaskOutput(CPLightHouseException):
     pass
 
 
+class GradleWrapperPropertiesFileNotFound(CPLightHouseException):
+    pass
+
+
 class GradlewRunner:
     def __init__(self, java_env, project_path):
         self._java_env = java_env
         self._root_path = project_path
         self._gradlew_path = self._set_gradle_wrapper_path()
+
+    @property
+    def runtime_jdk(self):
+        return self._java_env["JAVA_HOME"]
 
     def execute_gradlew_task(self, task: str, subproject=None):
         command = [
@@ -65,7 +77,7 @@ def parse_gradle_version_from_distribution(distribution_url):
 def extract_gradle_version_from_distribution_url(distribution_url):
     try:
         version = parse_gradle_version_from_distribution(distribution_url)
-        is_valid_version(version)
+        return parse_version_string(version)
 
     except IndexError as exc:
         raise UnableToReadGradleVersionFromProperties(
@@ -76,7 +88,6 @@ def extract_gradle_version_from_distribution_url(distribution_url):
         raise UnableToReadGradleVersionFromProperties(
             f"Unable to parse Gradle version from distribution on properties file: {exc}"
         ) from exc
-    return version
 
 
 def get_gradle_version(root_path) -> str:
@@ -94,7 +105,7 @@ def get_gradle_version(root_path) -> str:
             )
 
     except FileNotFoundError as exc:
-        raise exc
+        raise GradleWrapperPropertiesFileNotFound(exc) from exc
 
 
 def extract_project_name(project_report: str):
@@ -112,7 +123,7 @@ def extract_project_name(project_report: str):
 
 def extract_subprojects(project_report: str):
     matches = re.findall(
-        r"[\+\\]---\s+project\s+':(.+)'", project_report.lower(), re.MULTILINE
+        r"[\+\\]---\s+project\s+':([^']+)'", project_report.lower(), re.MULTILINE
     )
     matches.append("")  # add the root project to the subprojects list
     return matches
@@ -127,10 +138,9 @@ def extract_project_and_subprojects_names(gradlew_runner):
 
 def create_dependency(artifact_id, group_id, version):
     name = get_name(artifact_id, group_id)
-    try:
-        is_valid_version(version)
+    if is_valid_version(version):
         dependency = Dependency(name=name, version=version)
-    except InvalidVersionString:
+    else:
         dependency = Dependency(name=name, version=None)
     return dependency
 

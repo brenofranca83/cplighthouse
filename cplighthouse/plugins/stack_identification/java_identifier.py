@@ -50,12 +50,13 @@ class GradleJavaIdentifierPlugin(SimpleFilesAndFoldersIdentifierPlugin):
         except CPLightHouseException as exc:
             plugin_name = self.__class__.__name__
             project_path = root_path
+            exception_name = exc.__class__.__name__
             error_message = (
                 "Plugin (%s) raised a regular exception while identifying stack in "
                 "Project %s"
-                "\n%s"
+                "\n%s: %s"
             )
-            logger.error(error_message, plugin_name, project_path, exc)
+            logger.error(error_message, plugin_name, project_path, exception_name, exc)
             raise exc
 
     def get_project_root(self, path):

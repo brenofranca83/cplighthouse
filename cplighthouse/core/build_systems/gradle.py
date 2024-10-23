@@ -1,6 +1,8 @@
+import logging
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List
+from subprocess import CalledProcessError
+from typing import List, OrderedDict
 
 from cplighthouse.core.exceptions import CPLightHouseException
 from cplighthouse.core.parsers.gradle_cmd import (
@@ -10,7 +12,7 @@ from cplighthouse.core.parsers.gradle_cmd import (
     get_project_dependencies,
 )
 from cplighthouse.core.parsers.java_cmd import (
-    append_java_to_path,
+    config_java_env,
     search_available_jdk_versions,
 )
 from cplighthouse.core.plugins.stack_identifiers import ProjectDataBuildProvider
@@ -29,21 +31,45 @@ class CompatibleJdkNotFound(GradleCompatibilityError):
     pass
 
 
+class FailedToExecuteGradle(CPLightHouseException):
+    pass
+
+
+logger = logging.getLogger(__name__)
+
+
 @dataclass
 class GradleJDKCompat:
     gradle_versions: VersionInterval
     jdk_versions: VersionInterval
 
+    @staticmethod
+    def sort_jdks_by_version(available_jdks: OrderedDict):
+        java_home_value = available_jdks.popitem(last=False)
+        sorted_jdks = OrderedDict((sorted(available_jdks.items())))
+        sorted_jdks.update([java_home_value])
+        sorted_jdks.move_to_end(java_home_value[0], last=False)
+        return sorted_jdks
+
+    def compatible_jdk_exists(self, available_jdks: OrderedDict):
+        return any(self.jdk_versions.contains(version) for version in available_jdks)
+
     def extract_compatible_jdk(self):
         available_jdks = search_available_jdk_versions()
-        version, java_home = self.get_compatible_jdk(available_jdks)
-        return version, java_home
+        available_jdks = GradleJDKCompat.sort_jdks_by_version(available_jdks)
+        yield from self.get_compatible_jdk(available_jdks)
 
-    def get_compatible_jdk(self, available_jdks: dict):
-        for version, java_home in available_jdks.items():
-            if self.jdk_versions.contains(version):
-                return version, java_home
-        raise CompatibleJdkNotFound
+    def get_compatible_jdk(self, available_jdks: OrderedDict):
+        if self.compatible_jdk_exists(available_jdks):
+            for version, java_home in available_jdks.items():
+                if self.jdk_versions.contains(version):
+                    yield version, java_home
+        else:
+            raise CompatibleJdkNotFound(
+                "No compatible JDK was found."
+                f"This project should be executed within a jdk in range {self.jdk_versions}"
+                "Make sure you have some referenced by a environment variable"
+            )
 
 
 class CompatibilityMatrix:
@@ -246,11 +272,15 @@ class CompatibilityMatrix:
 
 class Gradle(ProjectDataBuildProvider):
     def __init__(self, path: Path, source_folders: List[Path]):
-        gradlew_runner = self.make_gradlew_runner(path)
-        project_name, subprojects = extract_project_and_subprojects_names(
-            gradlew_runner
+
+        gradle_version = get_gradle_version(path)
+        compatibility_descriptor = CompatibilityMatrix.get_compatible_gradle_interval(
+            gradle_version
         )
-        dependencies = get_project_dependencies(subprojects, gradlew_runner)
+        project_name, dependencies = self.get_project_metadata(
+            path, compatibility_descriptor
+        )
+
         super().__init__(
             name=project_name,
             path=path,
@@ -258,14 +288,26 @@ class Gradle(ProjectDataBuildProvider):
             source_folders=source_folders,
         )
 
-    def make_gradlew_runner(self, path):
-        gradle_version = get_gradle_version(path)
-        compatibility_descriptor = CompatibilityMatrix.get_compatible_gradle_interval(
-            gradle_version
+    def get_project_metadata(self, path, compatibility_descriptor):
+        for gradlew_runner in self.make_gradlew_runner(path, compatibility_descriptor):
+            try:
+                project_name, subprojects = extract_project_and_subprojects_names(
+                    gradlew_runner
+                )
+                dependencies = get_project_dependencies(subprojects, gradlew_runner)
+                return project_name, dependencies
+            except CalledProcessError as exc:
+                warning_message = (
+                    "Exception raised while executing Gradle with Java %s",
+                    "With message: %s",
+                )
+                logger.warning(warning_message, gradlew_runner.runtime_jdk, exc.stderr)
+        raise FailedToExecuteGradle(
+            "Unable to execute Gradle tasks, check warning logs for more information."
         )
-        _, java_home = compatibility_descriptor.extract_compatible_jdk()
-        modified_path = append_java_to_path(java_home)
-        gradlew_runner = GradlewRunner(
-            java_env={"PATH": modified_path}, project_path=path
-        )
-        return gradlew_runner
+
+    def make_gradlew_runner(self, path, compatibility_descriptor):
+        for _, java_home in compatibility_descriptor.extract_compatible_jdk():
+            java_env = config_java_env(java_home)
+            gradlew_runner = GradlewRunner(java_env=java_env, project_path=path)
+            yield gradlew_runner
