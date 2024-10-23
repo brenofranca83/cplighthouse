@@ -229,12 +229,12 @@ def test_identify_stack_command_on_simple_gradle_project(gradle_simple_project):
 
 
 def test_identify_stack_command_on_directory_with_2_gradle_projects(
-    two_gradle_projects_with_shared_root,
+    two_gradle_projects_sharing_same_root_directory,
     json_output_file_path_fixture,
 ):
     command_line_arguments = [
         "identify-stack",
-        two_gradle_projects_with_shared_root,
+        two_gradle_projects_sharing_same_root_directory,
         "--json-output",
         json_output_file_path_fixture,
     ]
@@ -266,7 +266,10 @@ def test_identify_stack_command_gradle_project_dependencies_json_output_format(
     )
     dependencies = project_result["dependencies"]
     assert result.exit_code == SUCCESS_EXIT_CODE
-    assert {"name": "org.projectlombok.lombok", "version": "1.18.12"} in dependencies
+    assert {
+        "name": "org.apache.commons.commons-collections4",
+        "version": "4.4",
+    } in dependencies
 
 
 def test_identify_stack_command_from_java_repository_into_empty_folder(

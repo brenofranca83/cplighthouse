@@ -477,15 +477,19 @@ def gradle_multi_project(tmp_path: Path):
 
 
 @pytest.fixture
-def two_gradle_projects_with_shared_root(tmp_path: Path):
-    gradle_shared_root = make_gradle_project(tmp_path, "gradle_shared_root")
-    return gradle_shared_root
+def gradle_bad_formatted_project(tmp_path: Path):
+    gradle_bad_formatted_project = make_gradle_project(
+        tmp_path, "gradle-bad-formatted-project"
+    )
+    return gradle_bad_formatted_project
 
 
 @pytest.fixture
-def gradle_toolchain_project(tmp_path: Path):
-    gradle_toolchain_project = make_gradle_project(tmp_path, "gradle-toolchain-project")
-    return gradle_toolchain_project
+def two_gradle_projects_sharing_same_root_directory(tmp_path: Path):
+    two_gradle_projects_sharing_same_root_directory = make_gradle_project(
+        tmp_path, "gradle-shared-root"
+    )
+    return two_gradle_projects_sharing_same_root_directory
 
 
 @pytest.fixture
