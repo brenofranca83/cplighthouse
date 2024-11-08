@@ -1,3 +1,4 @@
+from pathlib import Path
 from test.base_fixtures import make_dependency
 
 from cplighthouse.plugins.stack_identification.asp_net_identifier import (
@@ -138,6 +139,93 @@ asp_net_project_reference_dependency_file_content = r"""<?xml version="1.0" enco
 </Project>
 """  # noqa
 
+csharp_simple_test_project_reference_dependency_file_content = r"""
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net5.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.8.0" />
+    <packagereference Include="NUnit" Version="3.12.0"></packagereference>
+    <packagereference Include="NUnit3TestAdapter" Version="3.17.0"></packagereference>
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="5.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools"
+                      Version="5.0.0"
+                      PrivateAssets="All"
+    />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="5.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="5.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="5.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Service Include="{82a7f48d-3b50-4b1e-b82e-3ada8210c358}" />
+    <ProjectReference Include="..\Localization.SqlLocalizer\Localization.SqlLocalizer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <DotNetCliToolReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Tools"
+                             Version="2.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="LocalizationRecords.sqlite">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  </Project>
+"""
+
+nunit_single_test_case = r"""
+  using NUnit.Framework;
+  public class SimpleTest
+  {
+      [Test]
+      public void AdditionTest()
+      {
+          // given
+          int num1 = 3;
+          int num2 = 7;
+
+          // when
+          int result = num1 + num2;
+
+          // then
+          Assert.AreEqual(10, result);
+      }
+  }
+"""
+
+nunit_one_regular_and_one_skipped_test = r"""
+using NUnit.Framework;
+public class SimpleTests
+{
+    [Test]
+    public void Test1()
+    {
+        // given
+        int a = 5;
+        int b = 5;
+
+        // when
+        int result = a + b;
+
+        // then
+        Assert.AreEqual(10, result);
+    }
+    [Test, Ignore("This test is skipped.")]
+    public void Test2()
+    {
+        int x = 10;
+        int y = 20;
+        Assert.AreEqual(30, x + y);
+    }
+}
+"""
+
 
 def make_asp_net_project_with_3_cs_files_and_package_reference_csproj(folder_path):
     project_files = {
@@ -197,3 +285,18 @@ def make_ckeditor_dependency():
 
 def make_another_project_dependency():
     return make_dependency("another_project")
+
+
+def make_nunit_simple_test_project_with_one_tc(folder_path):
+    csproj_path = "test.csproj"
+    test_folder = Path("src") / "test"
+    test_case_path = test_folder / "NUnitSimpleTest.cs"
+    case_ignored_path = test_folder / "NUnitOneRegularAndOneSkippedTest.cs"
+    test_case_str = str(test_case_path)
+    case_ignored_str = str(case_ignored_path)
+    project_files = {
+        csproj_path: csharp_simple_test_project_reference_dependency_file_content,
+        test_case_str: nunit_single_test_case,
+        case_ignored_str: nunit_one_regular_and_one_skipped_test,
+    }
+    return create_project(folder_path, project_files)
