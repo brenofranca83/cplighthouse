@@ -2,18 +2,10 @@ from pathlib import Path
 
 import pytest
 
-from cplighthouse.core.abstract_layer import SourceFile
 from cplighthouse.plugins.tc_detection.testing.ignored_tests.java import (
     Junit4IgnoredTestsDetector,
     Junit5IgnoredTestsDetector,
 )
-
-
-def get_source_code(file_name) -> SourceFile:
-    source_code_path = Path(__file__).parent / "data" / file_name
-    source_code_str = source_code_path.read_text()
-    source_code = SourceFile(source_code_path, source_code_str)
-    return source_code
 
 
 def junit4_ignored_tests_detector():
@@ -98,10 +90,12 @@ def junit5_ignored_tests_detector():
         ),
     ],
 )
-def test_ignore_annotations_should_return_tcs(detector_builder, filename, expected):
+def test_ignore_annotations_should_return_tcs(
+    detector_builder, filename, expected, get_source_code_fixture
+):
     # given
     detector = detector_builder()
-    source_code = get_source_code(filename)
+    source_code = get_source_code_fixture(Path(__file__).parent / "data" / filename)
     # when
     tcs = list(detector.detect_tcs(source_code))
     # then
