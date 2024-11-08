@@ -21,14 +21,14 @@ class CSIgnoredTestDetector(IgnoredTestsDetector):
     def stacks(self) -> List[StackDefinition]:
         project_type = ProjectType(
             name="csproj",
-            version=">=4",
+            version=">=1",
             source_file_extensions=["cs"],
             metadata_file_names=["*"],
         )
         mstest_dependencies = [
             Dependency(
                 name="MSTest.TestFramework",
-                version="^10.0.0",
+                version="^1.0.0",
             ),
         ]
         xunit_dependencies = [
