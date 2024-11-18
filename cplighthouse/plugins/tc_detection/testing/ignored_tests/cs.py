@@ -59,7 +59,9 @@ class CSIgnoredTestDetector(IgnoredTestsDetector):
             test_annotation_types=(
                 NodeType("TestMethod"),
                 NodeType("Test"),
+                NodeType("TestCase"),
                 NodeType("Fact"),
+                NodeType("Theory"),
             ),
             test_import_types=(
                 NodeType("Microsoft.VisualStudio.TestTools.UnitTesting"),

@@ -51,6 +51,16 @@ def cs_ignored_tests_detector():
         ),
         (
             cs_ignored_tests_detector,
+            "mstest/SkippedParameterizedTest.cs",
+            1,
+        ),
+        (
+            cs_ignored_tests_detector,
+            "mstest/SkipperdParametrizedTestWithSwappedAnnotation.cs",
+            1,
+        ),
+        (
+            cs_ignored_tests_detector,
             "mstest/TwoRegularAndOneSkippedTest.cs",
             1,
         ),
@@ -67,6 +77,16 @@ def cs_ignored_tests_detector():
         (
             cs_ignored_tests_detector,
             "mstest/SimpleSkippedTestWithSwappedAnnotations.cs",
+            1,
+        ),
+        (
+            cs_ignored_tests_detector,
+            "nunit/SkippedParameterizedTest.cs",
+            1,
+        ),
+        (
+            cs_ignored_tests_detector,
+            "nunit/SkippedParametrizedTestWithSwappedAnnotation.cs",
             1,
         ),
         (
@@ -172,6 +192,16 @@ def cs_ignored_tests_detector():
         (
             cs_ignored_tests_detector,
             "xunit/SimpleLineCommentOnAnnotation.cs",
+            1,
+        ),
+        (
+            cs_ignored_tests_detector,
+            "xunit/SkippedParameterizedTest.cs",
+            1,
+        ),
+        (
+            cs_ignored_tests_detector,
+            "xunit/SkippedParametrizedTestWithSwappedAnnotation.cs",
             1,
         ),
     ],
