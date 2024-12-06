@@ -317,14 +317,20 @@ class TestASTConfiguration(ASTConfiguration):
 
     test_annotation_types: Tuple[NodeType, ...]
     test_import_types: Tuple[NodeType, ...]
+    test_call_expression_types: Tuple[NodeType, ...]
 
     @classmethod
     def factory(
-        cls, ast_config: ASTConfiguration, test_annotation_types, test_import_types
+        cls,
+        ast_config: ASTConfiguration,
+        test_annotation_types,
+        test_import_types,
+        test_call_expression_types,
     ):
         ast_configuration = copy(ast_config.__dict__)
         ast_configuration["test_annotation_types"] = test_annotation_types
         ast_configuration["test_import_types"] = test_import_types
+        ast_configuration["test_call_expression_types"] = test_call_expression_types
         return cls(**ast_configuration)
 
 
@@ -354,6 +360,7 @@ class ASTAnalyzer:
         @return: generator of nodes of the given type
         """
         for child in node.get_children():
+
             if child.is_type(node_type):
                 yield child
 
@@ -419,6 +426,14 @@ class ASTAnalyzer:
                         return True
         return False
 
+    def has_function_call(self, method: NodeAdapter, *call_expression: str) -> bool:
+        for node_type in self.ast_config.method_or_function_types:
+            for identifier in self.bfs_nodes_by_cascading_types(method, node_type):
+                for expression in call_expression:
+                    if identifier.text() == expression:
+                        return True
+        return False
+
     def has_import(self, node: NodeAdapter, *import_strs: str) -> bool:
         for node_type in self.ast_config.import_cascading_types:
             for identifier in self.bfs_nodes_by_cascading_types(node, node_type):
@@ -432,6 +447,26 @@ class TestASTAnalyzer(ASTAnalyzer):
     """
     Class to analyze the AST of test source codes.
     """
+
+    def is_test_file(self, file_path):
+        test_suffixes = [[".test", ".js"]]
+        # test_folders = [["test"]]
+        if file_path.suffixes in test_suffixes:
+            return True
+        return False
+
+    def get_method_in_test_file(self) -> Generator[NodeAdapter, None, None]:
+        test_function_call_names = [
+            function_call.name
+            for function_call in self.ast_config.test_call_expression_types
+        ]
+        for function_call_type in self.ast_config.method_or_function_types:
+            function_calls = self.bfs_nodes_by_cascading_types(
+                self.root_node, function_call_type
+            )
+            for function_call in function_calls:
+                if self.has_function_call(function_call, *test_function_call_names):
+                    yield function_call
 
     def get_test_cases(self, node: NodeAdapter) -> Generator[NodeAdapter, None, None]:
         test_annotation_names = [
