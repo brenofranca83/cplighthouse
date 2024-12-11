@@ -475,11 +475,17 @@ class TestASTAnalyzer(ASTAnalyzer):
     Class to analyze the AST of test source codes.
     """
 
-    def is_test_file(self, file_path):
-        test_suffixes = [[".test", ".js"]]
-        # test_folders = [["test"]]
-        if file_path.suffixes in test_suffixes:
-            return True
+    def is_test_file(self, file_path: Path):
+        test_file_config = {
+            "jest": {"suffixes": [[".test", ".js"]], "folder": None},
+            "mocha": {"suffixes": [[".js"]], "folder": ["test"]},
+            "jasmine": {"suffixes": [[".spec", ".js"]], "folder": ["spec"]},
+        }
+        for config in test_file_config.values():
+            if (
+                config["folder"] is None or file_path.parent.name in config["folder"]
+            ) and file_path.suffixes in config["suffixes"]:
+                return True
         return False
 
     def get_function_in_test_file(self) -> Generator[NodeAdapter, None, None]:

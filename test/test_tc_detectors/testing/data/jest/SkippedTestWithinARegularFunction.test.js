@@ -4,7 +4,7 @@ describe('describe statement', function () {
         return initializeFoodDatabase();
     });
 
-    test.skip('skipped test', () => {
+    test.skip('skipped test', function () {
         expect(isValidCityFoodPair('Vienna', 'Wiener Schnitzel')).toBe(true);
     });
 });
