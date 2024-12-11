@@ -285,6 +285,8 @@ class TestASTConfiguration(ASTConfiguration):
     Attributes:
         test_annotation_types (Tuple[NodeType, ...]): specific types to find tests
         test_import_types (Tuple[NodeType, ...]): specific types to find imports
+        test_call_expression_types (Tuple[NodeType, ...]): specific types to find
+        tests function calls
     Examples:
         >>> from pprint import pprint
         >>> test_annotation = (NodeType("Test"),)
@@ -299,8 +301,9 @@ class TestASTConfiguration(ASTConfiguration):
         ...        method_or_function_types=(NodeType("method_declaration"),),
         ...        class_types=(NodeType("class_declaration"),)
         ... )
+        >>> test_call_expression_types = ()
         >>> test_config = TestASTConfiguration.factory(
-        ...     ast_config, test_annotation, test_imports
+        ...     ast_config, test_annotation, test_imports, test_call_expression_types
         ... )
         >>> pprint(test_config, depth=1)
         TestASTConfiguration(annotation_cascading_types=(...),
@@ -428,10 +431,11 @@ class ASTAnalyzer:
 
     def has_function_call(self, method: NodeAdapter, *call_expression: str) -> bool:
         for node_type in self.ast_config.method_or_function_types:
-            for identifier in self.bfs_nodes_by_cascading_types(method, node_type):
-                for expression in call_expression:
-                    if identifier.text() == expression:
-                        return True
+            if isinstance(node_type, CascadingNodeType):
+                for identifier in self.bfs_nodes_by_cascading_types(method, node_type):
+                    for expression in call_expression:
+                        if identifier.text() == expression:
+                            return True
         return False
 
     def has_import(self, node: NodeAdapter, *import_strs: str) -> bool:
@@ -441,6 +445,29 @@ class ASTAnalyzer:
                     if import_str in identifier.text():
                         return True
         return False
+
+    def find_nested_functions(self, node: NodeAdapter):
+        stack = []
+        functions_node_types = [
+            function_node_type
+            for function_node_type in self.ast_config.method_or_function_types
+            if isinstance(function_node_type, NodeType)
+        ]
+        stack.extend(self.fetch_functions_by_node_type(node, functions_node_types))
+        while stack:
+            node = stack.pop()
+            for child in node.get_children():
+                stack.extend(
+                    self.fetch_functions_by_node_type(child, functions_node_types)
+                )
+            yield node
+
+    def fetch_functions_by_node_type(self, node, valid_function_types):
+        return [
+            function
+            for function_node_type in valid_function_types
+            for function in self.dfs_nodes_by_type(node, function_node_type)
+        ]
 
 
 class TestASTAnalyzer(ASTAnalyzer):
@@ -455,18 +482,14 @@ class TestASTAnalyzer(ASTAnalyzer):
             return True
         return False
 
-    def get_method_in_test_file(self) -> Generator[NodeAdapter, None, None]:
+    def get_function_in_test_file(self) -> Generator[NodeAdapter, None, None]:
         test_function_call_names = [
             function_call.name
             for function_call in self.ast_config.test_call_expression_types
         ]
-        for function_call_type in self.ast_config.method_or_function_types:
-            function_calls = self.bfs_nodes_by_cascading_types(
-                self.root_node, function_call_type
-            )
-            for function_call in function_calls:
-                if self.has_function_call(function_call, *test_function_call_names):
-                    yield function_call
+        for function_call in self.find_nested_functions(self.root_node):
+            if self.has_function_call(function_call, *test_function_call_names):
+                yield function_call
 
     def get_test_cases(self, node: NodeAdapter) -> Generator[NodeAdapter, None, None]:
         test_annotation_names = [

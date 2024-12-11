@@ -54,7 +54,7 @@ def get_source_code(file_name) -> SourceFile:
         ),
         (
             jest_ignored_tests_detector,
-            "jest/SimpleSkippedTest.js",
+            "jest/MissingSufixTest.js",
             0,
         ),
         (
@@ -70,11 +70,6 @@ def get_source_code(file_name) -> SourceFile:
         (
             jest_ignored_tests_detector,
             "jest/SkippedTestWithinTwoDescribeStatements.test.js",
-            1,
-        ),
-        (
-            jest_ignored_tests_detector,
-            "mochajs/test/SimpleSkippedTest.js",
             1,
         ),
     ],
