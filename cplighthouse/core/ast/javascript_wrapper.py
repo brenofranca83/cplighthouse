@@ -28,6 +28,9 @@ javascript_ast_config = ASTConfiguration(
             "call_expression",
         ),
         CascadingNodeType(
+            "identifier",
+        ),
+        CascadingNodeType(
             "member_expression",
             "property_identifier",
         ),
