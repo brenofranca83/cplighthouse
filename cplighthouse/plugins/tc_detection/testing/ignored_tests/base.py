@@ -36,12 +36,13 @@ class IgnoredTestsDetector(TCDetectorPlugin):
         challenge = Challenge.IGNORED_TEST
         self.ast_analyzer.parse(file.content)
 
-        for function_call in self.ast_analyzer.get_method_in_test_file():
-            if self.ast_analyzer.has_function_call(
-                function_call, *self.skip_indicators
-            ):
-                challenge_instance = function_call.challenge(challenge, file.path)
-                yield challenge_instance
+        for function_call in self.ast_analyzer.get_function_in_test_file():
+            if self.ast_analyzer.is_test_file(file.path):
+                if self.ast_analyzer.has_function_call(
+                    function_call, *self.skip_indicators
+                ):
+                    challenge_instance = function_call.challenge(challenge, file.path)
+                    yield challenge_instance
 
         for test_class in self.ast_analyzer.get_classes_in_test_files():
             if self.ast_analyzer.has_annotation(test_class, *self.skip_indicators):
