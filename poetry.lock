@@ -683,6 +683,7 @@ colors = ["colorama (>=0.4.6)"]
 [[package]]
 name = "jinja2"
 version = "3.1.6"
+
 description = "A very fast and expressive template engine."
 optional = false
 python-versions = ">=3.7"
@@ -2696,4 +2697,8 @@ testing = ["big-O", "jaraco.functools", "jaraco.itertools", "jaraco.test", "more
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.11"
+<<<<<<< HEAD
 content-hash = "e8166e112a5f9417b184e84af3ad932e6a636982e3b9cfbd61f1552d89f1f7bf"
+=======
+content-hash = "4e00b0b55b871524a87e6ee33b6f6f027fc397e22080e3fa1e8b3b2a5cf37b6b"
+>>>>>>> 2722394 (fix(pip-audit): jinja2 bumped to 3.1.5)
