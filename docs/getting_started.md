@@ -193,6 +193,146 @@ Explaining the sections:
 `Project Source files`:
     The source files of the project.
 
+### Detecting Technical Challenges
+
+{% set tc_example_folder = "simple_dotnet_folder" %}
+
+Similarly to identifying a technology stack, detecting technical challenges in a repository is as simple as running `cplighthouse detect-tcs` in the command line.
+
+As an example, we will analyze the detection process for a very simple ASP.NET test project located in a folder named `simple_dotnet_folder`. The process can be executed using the following command:
+
+<div class="termy">
+``` {.console .no-copy}
+$ {{commands.detect_tcs}} {{tc_example_folder}}
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Project Index aspnet ^8  ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ example.csproj           │
+└──────────────────────────┘
+
+<span style="color: #268BD2; font-weight: bold;">TC Detection report generated in {{ commands.default_tc_json_file }}!</span>
+<span style="color: darkgreen;">Tech Stack identification</span> <span style="color: darkred;">──────────────────────────────</span>
+<span style="color: darkgreen;">Processing angular stack</span>  <span style="color: darkred;">──────────────────────────────</span>
+<span style="color: darkgreen;">Processing aspnet stack</span>   <span style="color: darkred;">──────────────────────────────</span>
+<span style="color: darkgreen;">Processing java stack</span>     <span style="color: darkred;">──────────────────────────────</span>
+
+<span style="color: lightgreen; font-weight: bold;"> Technical Challenges detection finished!</span>
+```
+</div>
+
+Once the detection process is completed, its results can be found in the file `cplighthouse_tc_data.json`, as indicated in the command's output. Next, we will explore the contents of this file:
+
+``` {.json title="{{ commands.default_tc_json_file }}" linenums="1"}
+{
+    "reports": [    // (1)
+        {
+            "metadata": {   // (2)
+                "project_type": {   // (3)
+                    "name": "aspnet",   // (4)
+                    "version": "^8",    // (5)
+                    "source_file_extensions": [ // (6)
+                        "cs",
+                        "css",
+                        "htm",
+                        "html",
+                        "xhtml",
+                        "cshtml",
+                        "asp",
+                        "aspx"
+                    ],
+                    "metadata_file_extensions": [   // (7)
+                        "csproj"
+                    ],
+                    "metadata_file_names": null // (8)
+                },
+                "project_data": {   // (9)
+                    "name": "example.csproj",
+                    "path": "simple_dotnet_folder/example.csproj",
+                    "dependencies": [
+                        {
+                            "name": "coverlet.collector",
+                            "version": "6.0.2"
+                        },
+                        {
+                            "name": "Microsoft.NET.Test.Sdk",
+                            "version": "17.12.0"
+                        },
+                        {
+                            "name": "xunit",
+                            "version": "2.9.2"
+                        },
+                        {
+                            "name": "xunit.runner.visualstudio",
+                            "version": "2.8.2"
+                        }
+                    ],
+                    "source_folders": [
+                        "simple_dotnet_folder"
+                    ],
+                    "source_files": [
+                        "simple_dotnet_folder/UnitTest1.cs"
+                    ]
+                }
+            },
+            "challenges": [ // (10)
+                {
+                    "challenge": {  // (11)
+                        "id": 69,
+                        "title": "Ignored test",
+                        "category": {
+                            "id": 13,
+                            "title": "Testing",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC"
+                            }
+                        }
+                    },
+                    "location": {   // (12)
+                        "path": "simple_dotnet_folder/UnitTest1.cs",
+                        "line": 4,  // (13)
+                        "column": 4
+                    },
+                    "message": ""   // (14)
+                }
+            ]
+        }
+    ]
+}
+```
+
+1. The list contains the set of reports generated based on the detection performed on the provided folder. Thus, if the folder contains multiple projects, separate reports will be created for each project where a technical challenge is detect. In this case, only one report was generated because the `simple_dotnet_folder` contains only a single project
+
+2. The set of metadata extracted by the tool is divided into two distinct fields: `project_type` and `project_data`
+
+3. The `project_type` field contains a description of the technological stack used by the project.
+
+4. The name of the stack used by the project. In this case, `aspnet`
+
+5. The versions of the stack compatible with the identification plugin. In this case, the plugin can identify any version of the stack that is greater than or equal to 8.
+
+6. The set of possible extensions for the project's source files. In this case, the source files must have one of the 8 extensions listed below
+
+7. The extension of the project's metadata file. In this case, the metadata file must have the `csproj` extension
+
+8. The name of the project's metadata file. In this case, this field is not specified, so its value is `null`
+
+9. The `project_data` contains information extracted from the project, exactly as in the json output from **stack identification**
+
+10. Here, the technical challenges detected in the project are listed. In this example, a single technical challenge was found, related to an occurrence of an ignored test
+
+11. The specification of the detected challenge is defined across three levels: the challenge title, its category, and its type (which can be either `Technical Challenge - TC` or `Non-technical Challenge - NTC`). Each of these levels also has an associated ID.
+In this example, the detected challenge is an `Ignored test`, which belongs to the `Testing` category and is classified as a `Technical Challenge` (acronym `TC`).
+
+12. Indicates the location in the codebase where the technical challenge was detected. In this example, the detection occurred in the file at the path `simple_dotnet_folder/UnitTest1.cs` on the fourth line and fourth column. For this specific challenge, it points to the position of the ignored test.
+
+13. If the detection plugin does not identify the line and column of the challenge occurrence (such as for technical challenges where this information is not applicable), the fields will point to line and column zero of the file.
+
+14. Some technical challenges may also include a message, which will be displayed in this field if it is the case. For the ignored tests, no message is specified, so this field remains empty.
+
+
+
 ### Checking the cli version
 
 You can check the version of the cli by running the following command:

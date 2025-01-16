@@ -102,7 +102,9 @@ extra:
   commands:
     run: cplighthouse
     identify: cplighthouse identify-stack
+    detect_tcs: cplighthouse detect-tcs
     default_json_file: data.json
+    default_tc_json_file: cplighthouse_tc_data.json
   modules:
     plugins: cplighthouse.plugins
 
