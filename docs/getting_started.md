@@ -193,6 +193,7 @@ Explaining the sections:
 `Project Source files`:
     The source files of the project.
 
+
 ### Detecting Technical Challenges
 
 {% set tc_example_folder = "simple_dotnet_folder" %}
@@ -332,6 +333,31 @@ In this example, the detected challenge is an `Ignored test`, which belongs to t
 14. Some technical challenges may also include a message, which will be displayed in this field if it is the case. For the ignored tests, no message is specified, so this field remains empty.
 
 
+#### Html-report parameter
+
+Similar to the `identify-stacks`, the html-report parameter is also available for the detect-tcs command and functions in exactly the same way.
+
+The example below shows the execution of the command using the mensioned parameter:
+
+<div class="termy">
+``` {.console .no-copy}
+$ {{commands.detect_tcs}} {{tc_example_folder}} --html-report filename_example.html
+```
+</div>
+
+The following image shows the rendering of the generated HTML file, in this case using the same folder (`simple_dotnet_folder`) referenced in the previous section to demonstrate the reading of `cplighthouse_tc_data.json`.
+
+![Html report tc detection](assets/html_reporte_example_tc_detection.png)
+
+As you can see, the interpretation is very straightforward. Each analyzed project is represented by a table, which is divided into two sections: **Project Name** and **Technical Challenges**.
+
+- **Project Name**: Simply records the name of the project where the detection was executed.
+
+- **Technical Challenges**: Lists all the technical challenges identified for that project. In **Challenge Title**, you first see the title of the detected challenge, followed by its ID and category in parentheses. In **Location**, the challenge's location in the project is displayed, showing the path and, in parentheses, the line and column where the challenge occurs in the file.
+
+By analyzing the given example more closely, we can observe that only a single project report table was generated, as the folder contains just one project.
+
+In this case, the name of the project found is `example.csproj`, and only one challenge was detected within it. The challenge is titled `Ignored test` (which has the id 69 and belongs to the `Testing` category), located at the path `/simple_dotnet_folder/UnitTest1.cs`, on line 4 and column 4.
 
 ### Checking the cli version
 
