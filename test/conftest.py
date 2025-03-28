@@ -5,6 +5,14 @@ import subprocess
 import zipfile
 from functools import partial
 from pathlib import Path
+from test.python_fixtures import (
+    get_python_identifier,
+    make_python_project_with_8_src_files,
+    make_rust_project_with_toml_file,
+    make_simple_poetry_python_project_with_toml_file,
+    make_simple_python_project_with_invalid_toml_file,
+    make_simple_python_project_with_toml_file,
+)
 
 import pytest
 from prompt_toolkit.application import create_app_session
@@ -360,6 +368,69 @@ def java_test_project_with_one_tc_fixture(data_folder_fixture):
 
 
 @pytest.fixture
+def python_identifier():
+    return get_python_identifier()
+
+
+@pytest.fixture
+def simple_python_project_with_toml_file(data_folder_fixture):
+    project_path = make_simple_python_project_with_toml_file(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def simple_toml_file(simple_python_project_with_toml_file):
+    return simple_python_project_with_toml_file / "pyproject.toml"
+
+
+@pytest.fixture
+def simple_poetry_python_project_with_toml_file(data_folder_fixture):
+    project_path = make_simple_poetry_python_project_with_toml_file(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def poetry_simple_toml_file(data_folder_fixture):
+    project_path = make_simple_poetry_python_project_with_toml_file(data_folder_fixture)
+    yield project_path / "pyproject.toml"
+
+
+@pytest.fixture
+def simple_poetry_toml_file(simple_poetry_python_project_with_toml_file):
+    return simple_poetry_python_project_with_toml_file / "pyproject.toml"
+
+
+@pytest.fixture
+def simple_python_project_with_invalid_toml_file(data_folder_fixture):
+    project_path = make_simple_python_project_with_invalid_toml_file(
+        data_folder_fixture
+    )
+    return project_path
+
+
+@pytest.fixture
+def invalid_toml_file(simple_python_project_with_invalid_toml_file):
+    return simple_python_project_with_invalid_toml_file / "pyproject.toml"
+
+
+@pytest.fixture
+def simple_rust_project_with_toml_file(data_folder_fixture):
+    project_path = make_rust_project_with_toml_file(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
+def rust_toml_file(simple_rust_project_with_toml_file):
+    return simple_rust_project_with_toml_file / "cargo.toml"
+
+
+@pytest.fixture
+def python_project_with_8_src_files(data_folder_fixture):
+    project_path = make_python_project_with_8_src_files(data_folder_fixture)
+    yield project_path
+
+
+@pytest.fixture
 def jinja_project_metadata_with_1_project_fixture():
     return project_metadata_with_1_project
 
@@ -387,9 +458,6 @@ def jinja_project_metadata_with_2_stacks_and_projects_fixture():
 @pytest.fixture
 def jinja_project_metadata_with_3_stacks_fixture():
     return project_metadata_with_3_stacks
-
-
-# TODO: repensar os nomes
 
 
 @pytest.fixture
