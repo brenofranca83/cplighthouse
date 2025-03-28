@@ -113,7 +113,7 @@ class Toml(BuildInfoProvider):
             toml_dict = cls.loads_toml_or_raises_exception(path)
             toml = cls(path, toml_dict)
             return toml
-        except InvalidTomlException:
+        except (InvalidTomlException, UnsupportedTomlFormat):
             return None
 
     @classmethod
@@ -157,8 +157,16 @@ class Toml(BuildInfoProvider):
         """This method will try to get unknown attributes from the toml dict."""
         return self._toml_dict.get(item)
 
+    def requires_python(self):
+        if (
+            self.has_dependency("python")
+            or self._toml_dict["project"]["requires-python"]
+        ):
+            return True
+        return False
+
     def has_dependency(self, name: str) -> bool:
-        for dependency in self.all_dependencies_set:
+        for dependency in self.all_dependency_names_set:
             if name in dependency:
                 return True
         return False
