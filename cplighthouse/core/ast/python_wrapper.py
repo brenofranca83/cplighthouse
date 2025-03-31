@@ -23,10 +23,28 @@ class PythonTreeSitterASTAdapter(TreeSitterASTAdapter):
 python_ast_config = ASTConfiguration(
     annotation_cascading_types=(
         CascadingNodeType("decorator", "call", "attribute", "identifier"),
+        CascadingNodeType("decorator", "attribute", "identifier"),
+        CascadingNodeType(
+            "decorator",
+            "call",
+            "argument_list",
+            "list",
+            "call",
+            "argument_list",
+            "keyword_argument",
+            "call",
+            "attribute",
+            "identifier",
+        ),
     ),
     import_cascading_types=(
         CascadingNodeType("import_statement", "dotted_name", "identifier"),
     ),
-    method_or_function_types=(NodeType("function_definition"),),
+    method_or_function_types=(
+        NodeType("decorated_definition"),
+        NodeType("function_definition"),
+        CascadingNodeType("function_definition", "identifier"),
+        CascadingNodeType("identifier"),
+    ),
     class_types=(NodeType("class_definition"),),
 )

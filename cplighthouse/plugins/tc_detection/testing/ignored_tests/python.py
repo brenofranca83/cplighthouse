@@ -43,7 +43,7 @@ class PytestIgnoredTestDetector(IgnoredTestsDetector):
             python_ast_config,
             test_annotation_types=(NodeType("test"),),
             test_import_types=(NodeType("pytest"),),
-            test_call_expression_types=((),),
+            test_call_expression_types=(NodeType("test"),),
         )
         ast_analyzer = TestASTAnalyzer(
             ast_adapter=python_ast, ast_config=pytest_python_ast_config
