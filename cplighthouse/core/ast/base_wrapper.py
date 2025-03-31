@@ -434,8 +434,22 @@ class ASTAnalyzer:
             if isinstance(node_type, CascadingNodeType):
                 for identifier in self.bfs_nodes_by_cascading_types(method, node_type):
                     for expression in call_expression:
-                        if identifier.text() == expression:
+                        if (
+                            identifier.text() == expression
+                            or identifier.text().startswith(expression)
+                        ):
                             return True
+        return False
+
+    # TODO improve readability and add suffixes
+    def has_prefix_or_suffix(
+        self,
+        method: NodeAdapter,
+        *prefixes,
+    ):
+        for preffix in prefixes:
+            if method.text().startswith(preffix):
+                return True
         return False
 
     def has_import(self, node: NodeAdapter, *import_strs: str) -> bool:
@@ -453,6 +467,7 @@ class ASTAnalyzer:
             for function_node_type in self.ast_config.method_or_function_types
             if isinstance(function_node_type, NodeType)
         ]
+
         stack.extend(self.fetch_functions_by_node_type(node, functions_node_types))
         while stack:
             node = stack.pop()
@@ -480,6 +495,7 @@ class TestASTAnalyzer(ASTAnalyzer):
             "jest": {"suffixes": [[".test", ".js"]], "folder": None},
             "mocha": {"suffixes": [[".js"]], "folder": ["test"]},
             "jasmine": {"suffixes": [[".spec", ".js"]], "folder": ["spec"]},
+            "pytest": {"suffixes": [[".py"]], "folder": ["tests", "test"]},
         }
         for config in test_file_config.values():
             if (

@@ -40,6 +40,8 @@ class IgnoredTestsDetector(TCDetectorPlugin):
             for function_call in self.ast_analyzer.get_function_in_test_file():
                 if self.ast_analyzer.has_function_call(
                     function_call, *self.skip_indicators
+                ) or self.ast_analyzer.has_annotation(
+                    function_call, *self.skip_indicators
                 ):
                     challenge_instance = function_call.challenge(challenge, file.path)
                     yield challenge_instance
