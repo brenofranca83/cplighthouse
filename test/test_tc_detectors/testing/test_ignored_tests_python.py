@@ -46,6 +46,11 @@ def pytest_ignored_tests_detector():
             "pytest/tests/test_non_test_case.py",
             0,
         ),
+        (
+            pytest_ignored_tests_detector,
+            "pytest/tests/valid_tests_within_invalid_test_file.py",
+            0,
+        ),
     ],
 )
 def test_ignore_annotations_should_return_tcs(detector_builder, filename, expected):

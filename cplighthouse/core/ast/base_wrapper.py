@@ -434,15 +434,13 @@ class ASTAnalyzer:
             if isinstance(node_type, CascadingNodeType):
                 for identifier in self.bfs_nodes_by_cascading_types(method, node_type):
                     for expression in call_expression:
-                        if (
-                            identifier.text() == expression
-                            or identifier.text().startswith(expression)
+                        if identifier.text() == expression or self.has_prefix(
+                            identifier, expression
                         ):
                             return True
         return False
 
-    # TODO improve readability and add suffixes
-    def has_prefix_or_suffix(
+    def has_prefix(
         self,
         method: NodeAdapter,
         *prefixes,
@@ -492,15 +490,28 @@ class TestASTAnalyzer(ASTAnalyzer):
 
     def is_test_file(self, file_path: Path):
         test_file_config = {
-            "jest": {"suffixes": [[".test", ".js"]], "folder": None},
-            "mocha": {"suffixes": [[".js"]], "folder": ["test"]},
-            "jasmine": {"suffixes": [[".spec", ".js"]], "folder": ["spec"]},
-            "pytest": {"suffixes": [[".py"]], "folder": ["tests", "test"]},
+            "jest": {"prefixes": None, "suffixes": [[".test", ".js"]], "folder": None},
+            "mocha": {"prefixes": None, "suffixes": [[".js"]], "folder": ["test"]},
+            "jasmine": {
+                "prefixes": None,
+                "suffixes": [[".spec", ".js"]],
+                "folder": ["spec"],
+            },
+            "pytest": {
+                "prefixes": ["test"],
+                "suffixes": [[".py"]],
+                "folder": ["tests", "test"],
+            },
         }
         for config in test_file_config.values():
-            if (
+            has_valid_folder = (
                 config["folder"] is None or file_path.parent.name in config["folder"]
-            ) and file_path.suffixes in config["suffixes"]:
+            )
+            has_valid_suffix = file_path.suffixes in config["suffixes"]
+            has_valid_preffix = config["prefixes"] is None or any(
+                file_path.name.startswith(prefix) for prefix in config["prefixes"]
+            )
+            if has_valid_folder and has_valid_preffix and has_valid_suffix:
                 return True
         return False
 
