@@ -567,3 +567,27 @@ def test_detect_tcs_command_with_json_output(
     remove(html_report)
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert challenge_count == 1
+
+
+def test_detect_tcs_command_from_pytest_project_with_one_tc(
+    simple_pytest_project_with_one_tc,
+    json_output_tc_detection_path_fixture,
+):
+
+    # given
+    command_line_argument = [
+        "detect-tcs",
+        simple_pytest_project_with_one_tc,
+        "--json-output",
+        json_output_tc_detection_path_fixture,
+    ]
+    # when
+    result = runner.invoke(app, command_line_argument)
+    # then
+    challenges = extract_challenges_results_from_json(
+        json_output_tc_detection_path_fixture
+    )
+    challenge_count = len(challenges)
+
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert challenge_count == 1

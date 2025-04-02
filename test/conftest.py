@@ -12,7 +12,9 @@ from test.python_fixtures import (
     make_simple_poetry_python_project_with_toml_file,
     make_simple_python_project_with_invalid_toml_file,
     make_simple_python_project_with_toml_file,
+    make_pytest_project_with_one_tc,
 )
+
 
 import pytest
 from prompt_toolkit.application import create_app_session
@@ -434,6 +436,12 @@ def rust_toml_file(simple_rust_project_with_toml_file):
 def python_project_with_8_src_files(data_folder_fixture):
     project_path = make_python_project_with_8_src_files(data_folder_fixture)
     yield project_path
+
+
+@pytest.fixture
+def simple_pytest_project_with_one_tc(data_folder_fixture):
+    project_path = make_pytest_project_with_one_tc(data_folder_fixture)
+    yield str(project_path)
 
 
 @pytest.fixture

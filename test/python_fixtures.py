@@ -1,4 +1,5 @@
 from test.base_fixtures import create_project
+from pathlib import Path
 
 from cplighthouse.plugins.stack_identification.python_identifier import (
     PythonIdentifierPlugin,
@@ -36,6 +37,7 @@ poetry_simple_toml_file = """
     [tool.taskipy.tasks]
     test = { cmd="python -m unittest discover -v" , help="run test suite"}
 """
+
 simple_toml_file = """
     [build-system]
     requires = ["hatchling"]
@@ -139,6 +141,18 @@ rust_toml = """
   path = "src/main.rs"
 """
 
+pytest_one_regular_and_one_skipped_test = """
+    import pytest
+
+
+    @pytest.mark.skip(reason="Feature not ready yet")
+    def test_skipped():
+        assert True
+
+    def test_runs_normally():
+        assert 2 + 2 == 4
+"""
+
 
 def make_simple_poetry_python_project_with_toml_file(folder_path):
     project_file = {
@@ -192,3 +206,16 @@ def make_rust_project_with_toml_file(folder_path):
         "tests/integration_test.rs": None,
     }
     return create_project(folder_path, project_file)
+
+
+def make_pytest_project_with_one_tc(folder_path):
+    project_path = "pyproject.toml"
+    test_folder = Path("src") / "test_project" / "tests"
+    test_path = test_folder / "test_one_regular_and_one_skipped_test.py"
+    test_path_str = str(test_path)
+    project_files = {
+        project_path: poetry_simple_toml_file,
+        test_path_str: pytest_one_regular_and_one_skipped_test,
+    }
+
+    return create_project(folder_path, project_files)
