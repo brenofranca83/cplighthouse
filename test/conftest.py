@@ -379,6 +379,12 @@ def simple_python_project_with_toml_file(data_folder_fixture):
 
 
 @pytest.fixture
+def python_project_reference_path_str_fixture(simple_python_project_with_toml_file):
+    project_path = str(simple_python_project_with_toml_file)
+    yield project_path
+
+
+@pytest.fixture
 def simple_toml_file(simple_python_project_with_toml_file):
     return simple_python_project_with_toml_file / "pyproject.toml"
 
