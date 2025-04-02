@@ -7,14 +7,13 @@ from functools import partial
 from pathlib import Path
 from test.python_fixtures import (
     get_python_identifier,
+    make_pytest_project_with_one_tc,
     make_python_project_with_8_src_files,
     make_rust_project_with_toml_file,
     make_simple_poetry_python_project_with_toml_file,
     make_simple_python_project_with_invalid_toml_file,
     make_simple_python_project_with_toml_file,
-    make_pytest_project_with_one_tc,
 )
-
 
 import pytest
 from prompt_toolkit.application import create_app_session

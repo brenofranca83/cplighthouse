@@ -1,5 +1,5 @@
-from test.base_fixtures import create_project
 from pathlib import Path
+from test.base_fixtures import create_project
 
 from cplighthouse.plugins.stack_identification.python_identifier import (
     PythonIdentifierPlugin,

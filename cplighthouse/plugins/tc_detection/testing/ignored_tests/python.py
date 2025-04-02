@@ -28,7 +28,6 @@ class PytestIgnoredTestDetector(IgnoredTestsDetector):
             source_file_extensions=["py"],
             metadata_file_extensions=["toml"],
         )
-        # TODO check the pytest compatible versions
         dependencies = [Dependency(name="pytest", version="^7")]
         definition = StackDefinition(project_type, dependencies)
         return [definition]
