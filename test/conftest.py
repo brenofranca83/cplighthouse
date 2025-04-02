@@ -7,6 +7,7 @@ from functools import partial
 from pathlib import Path
 from test.python_fixtures import (
     get_python_identifier,
+    make_poetry_python_project_with_toml_file_with_a_project_section,
     make_python_project_with_8_src_files,
     make_rust_project_with_toml_file,
     make_simple_poetry_python_project_with_toml_file,
@@ -399,6 +400,21 @@ def simple_poetry_python_project_with_toml_file(data_folder_fixture):
 def poetry_simple_toml_file(data_folder_fixture):
     project_path = make_simple_poetry_python_project_with_toml_file(data_folder_fixture)
     yield project_path / "pyproject.toml"
+
+
+@pytest.fixture
+def poetry_python_project_with_toml_file_with_project_section(data_folder_fixture):
+    project_path = make_poetry_python_project_with_toml_file_with_a_project_section(
+        data_folder_fixture
+    )
+    yield project_path
+
+
+@pytest.fixture
+def poetry_toml_file_with_project_section(
+    poetry_python_project_with_toml_file_with_project_section,
+):
+    yield poetry_python_project_with_toml_file_with_project_section / "pyproject.toml"
 
 
 @pytest.fixture

@@ -36,6 +36,33 @@ poetry_simple_toml_file = """
     [tool.taskipy.tasks]
     test = { cmd="python -m unittest discover -v" , help="run test suite"}
 """
+
+poetry_toml_file_with_project_section = """
+    [project]
+    name = "poetry-project-with-name-declared-in-project"
+    dynamic = [ "version" ]
+
+    [tool.poetry]
+    version = "1.0"
+
+    [tool.poetry.dependencies]
+    python = "^3.11"
+
+
+    [tool.poetry.group.dev.dependencies]
+    taskipy = "^1.14.1"
+
+    [build-system]
+    requires = ["poetry-core"]
+    build-backend = "poetry.core.masonry.api"
+
+    [tool.black]
+    line-length = 79
+
+    [tool.taskipy.tasks]
+    test = { cmd="python -m unittest discover -v" , help="run test suite"}
+"""
+
 simple_toml_file = """
     [build-system]
     requires = ["hatchling"]
@@ -143,6 +170,15 @@ rust_toml = """
 def make_simple_poetry_python_project_with_toml_file(folder_path):
     project_file = {
         "pyproject.toml": poetry_simple_toml_file,
+        "poetry.lock": None,
+        "src/app.py": None,
+    }
+    return create_project(folder_path, project_file)
+
+
+def make_poetry_python_project_with_toml_file_with_a_project_section(folder_path):
+    project_file = {
+        "pyproject.toml": poetry_toml_file_with_project_section,
         "poetry.lock": None,
         "src/app.py": None,
     }

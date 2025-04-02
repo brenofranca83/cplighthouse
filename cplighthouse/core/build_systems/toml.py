@@ -35,7 +35,8 @@ class TomlParserStrategy(ABC):
         self._metadata_dict = self._get_metadata_dict()
 
     def get_project_name(self) -> str:
-        return self._metadata_dict.get("name")
+        name_from_toml = self._metadata_dict.get("name")
+        return name_from_toml or self.path.parent.name
 
     @abstractmethod
     def _get_metadata_dict(self) -> dict:
@@ -53,6 +54,13 @@ class TomlParserStrategy(ABC):
 class PoetryParser(TomlParserStrategy):
     def _get_metadata_dict(self):
         return self._toml_dict["tool"]["poetry"]
+
+    def get_project_name(self):
+        try:
+            name_from_toml = self._toml_dict["project"]["name"]
+            return name_from_toml or self.path.parent.name
+        except KeyError:
+            return super().get_project_name()
 
     def get_dependencies(self):
         dependencies_set = self._metadata_dict.get("dependencies", {})

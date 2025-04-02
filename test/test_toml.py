@@ -79,6 +79,17 @@ def test_get_project_name_from_poetry_toml(simple_poetry_toml_file):
     assert project_name == expected
 
 
+def test_get_project_name_from_poetry_toml_with_project_section(
+    poetry_toml_file_with_project_section,
+):
+    # given
+    expected = "poetry-project-with-name-declared-in-project"
+    # when
+    toml = Toml.factory(poetry_toml_file_with_project_section)
+    project_name = toml.name
+    assert project_name == expected
+
+
 def test_toml_should_return_1_dependencies(simple_toml_file):
     # given
     toml_file = Toml.factory(simple_toml_file)
