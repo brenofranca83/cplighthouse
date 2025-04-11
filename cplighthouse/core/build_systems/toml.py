@@ -62,12 +62,28 @@ class PoetryParser(TomlParserStrategy):
         except KeyError:
             return super().get_project_name()
 
+    def _format_dependency(self, name: str, version):
+        if isinstance(version, dict):
+            version = version.get("version", "")
+        return Dependency(name=name, version=version)
+
+    def _get_formatted_dependency_set(self, dependencies_dict: dict):
+        return set(
+            self._format_dependency(name, version)
+            for name, version in dependencies_dict.items()
+        )
+
     def get_dependencies(self):
-        dependencies_set = self._metadata_dict.get("dependencies", {})
-        return dependency_set_factory(dependencies_set)
+        dependencies_dict = self._metadata_dict.get("dependencies", {})
+        return self._get_formatted_dependency_set(dependencies_dict)
+
+    def get_dev_dependencies_in_old_notation(self):
+        dependencies_dict = self._metadata_dict.get("dev-dependencies", {})
+        return self._get_formatted_dependency_set(dependencies_dict)
 
     def get_group_dependencies(self):
         group_dependencies_set = set()
+        group_dependencies_set.update(self.get_dev_dependencies_in_old_notation())
         for dependency_group in self._fetch_group_dependencies():
             group_dependencies_set.update(dependency_set_factory(dependency_group))
         return group_dependencies_set
@@ -103,7 +119,8 @@ class PEP621Parser(TomlParserStrategy):
         if match:
             name = match.group(1)
             version = match.group(3) or None
-        return Dependency(name=name, version=version)
+            return Dependency(name=name, version=version)
+        return None
 
     def get_dependencies_set_from_list(
         self, dependencies_list: list[str]

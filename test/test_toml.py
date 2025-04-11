@@ -98,6 +98,14 @@ def test_toml_should_return_1_dependencies(simple_toml_file):
     assert len(dependencies) == 4
 
 
+def test_poetry_1_1_toml_should_return_7_dependencies(poetry_1_1_toml_file):
+    # given
+    toml_file = Toml.factory(poetry_1_1_toml_file)
+    # when
+    dependencies = toml_file.all_dependencies_list
+    assert len(dependencies) == 7
+
+
 def test_toml_should_return_3_optional_dependencies(simple_toml_file):
     # given
     toml_file = Toml.factory(simple_toml_file)

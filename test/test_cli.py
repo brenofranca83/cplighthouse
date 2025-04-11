@@ -240,6 +240,23 @@ def test_identify_stack_command_from_empty_repository(empty_folder, make_git_rep
     assert "No projects found" in result.stdout
 
 
+def test_identify_stack_command_from_real_python_repository(
+    empty_folder, make_git_repo
+):
+    # given
+    python_repo = make_git_repo("python_repo")
+    command_line_arguments = [
+        "identify-stack",
+        python_repo,
+    ]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+
+    # then
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "Project Index python" in result.stdout
+
+
 def test_smoke_identify_stack_command_2_different_projects(
     simple_asp_net_and_java_projects_paths_str,
 ):
