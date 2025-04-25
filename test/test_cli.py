@@ -96,6 +96,45 @@ def test_smoke_identify_stack_command_with_verbose(
     assert "Project Index aspnet" in result.stdout
 
 
+def test_identify_stack_command_on_simple_python_repo(
+    python_project_reference_path_str_fixture,
+):
+    # given
+    command_line_argument = [
+        "identify-stack",
+        python_project_reference_path_str_fixture,
+    ]
+    # when
+    result = runner.invoke(app, command_line_argument)
+    # then
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "Project Index python" in result.stdout
+
+
+def test_identify_stack_command_python_project_dependencies_json_output_format(
+    python_project_reference_path_str_fixture, json_output_file_path_fixture
+):
+    # given
+    command_line_arguments = [
+        "identify-stack",
+        python_project_reference_path_str_fixture,
+        "--json-output",
+        json_output_file_path_fixture,
+    ]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    [project_result] = extract_tech_stack_results_from_json(
+        "python", json_output_file_path_fixture
+    )
+    dependencies = project_result["dependencies"]
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert {
+        "name": "django",
+        "version": ">2.0",
+    } in dependencies
+
+
 def test_identify_stack_command_with_json_output(
     asp_net_project_and_package_reference_path_str_fixture,
     json_output_file_path_fixture,
@@ -201,6 +240,23 @@ def test_identify_stack_command_from_empty_repository(empty_folder, make_git_rep
     assert "No projects found" in result.stdout
 
 
+def test_identify_stack_command_from_real_python_repository(
+    empty_folder, make_git_repo
+):
+    # given
+    python_repo = make_git_repo("python_repo")
+    command_line_arguments = [
+        "identify-stack",
+        python_repo,
+    ]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+
+    # then
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert "Project Index python" in result.stdout
+
+
 def test_smoke_identify_stack_command_2_different_projects(
     simple_asp_net_and_java_projects_paths_str,
 ):
@@ -223,6 +279,7 @@ def test_identify_stack_command_from_java_repository_into_empty_folder(
 ):
     # given
     java_repo = make_git_repo("java_repo")
+
     command_line_arguments = [
         "identify-stack",
         java_repo,
