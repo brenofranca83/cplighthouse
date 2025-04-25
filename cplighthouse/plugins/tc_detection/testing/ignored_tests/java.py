@@ -38,6 +38,7 @@ class Junit4IgnoredTestsDetector(IgnoredTestsDetector):
         junit4_java_ast_config = TestASTConfiguration.factory(
             java_ast_config,
             test_annotation_types=(NodeType("Test"),),
+            test_call_expression_types=(),
             test_import_types=(NodeType("org.junit"), NodeType("junit.framework")),
         )
         ast_analyzer = TestASTAnalyzer(
@@ -72,6 +73,7 @@ class Junit5IgnoredTestsDetector(IgnoredTestsDetector):
         junit4_java_ast_config = TestASTConfiguration.factory(
             java_ast_config,
             test_annotation_types=(NodeType("Test"),),
+            test_call_expression_types=(),
             test_import_types=(
                 NodeType("org.junit"),
                 NodeType("junit.framework"),

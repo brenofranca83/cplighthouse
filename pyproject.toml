@@ -12,7 +12,8 @@ cplighthouse = "cplighthouse.cli:app"
 python = "^3.11"
 typer = "^0.9"
 fastjsonschema = "^2.19.0"
-jinja2 = "^3.1.2"
+jinja2 = "^3.1.6"
+
 pathvalidate = "^3.2.0"
 tree-sitter-languages = "^1.10.2"
 rich = "^12.6.0"
@@ -71,37 +72,35 @@ version_files = [
 ]
 
 [tool.coverage.run]
-omit = [
-    "cplighthouse/core/build_systems/package_json_validation.py",
-]
+omit = ["cplighthouse/core/build_systems/package_json_validation.py"]
 
 [tool.pytest.ini_options]
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "robot: marks tests as from robot framework (deselect with '-m \"not robot\"')",
 ]
-addopts = "--doctest-modules --capture=no --verbose --ignore=docs --ignore=site  --ignore=public"
+addopts = "--doctest-modules --capture=no --verbose --ignore=docs --ignore=site  --ignore=public --ignore=test/test_tc_detectors/testing/data"
 
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.taskipy.tasks]
-lint = {cmd = "task lint_isort && task lint_flake8 && task lint_black && task lint_prospector && task lint_pip_audit", help = "lint code"}
-lint_isort = {cmd = "echo 'Running isort' && isort --check --diff .", help = "lint isort"}
-lint_flake8 = {cmd = "echo 'Running flake8' && flake8 .", help = "lint flake8"}
-lint_black = {cmd = "echo 'Running black' && black --check --diff .", help = "lint black"}
-lint_prospector = {cmd = "echo 'Running prospector' && prospector --no-autodetect", help = "lint prospector"}
-lint_pip_audit = {cmd = "echo 'Running pip-audit' && pip-audit --desc", help = "lint pip-audit"}
-format = {cmd = "isort . && black .", help = "format code"}
-test = {cmd = "pytest", help = "run tests"}
-test-coverage = {cmd = "coverage run --branch -m pytest", help = "run tests with coverage"}
+lint = { cmd = "task lint_isort && task lint_flake8 && task lint_black && task lint_prospector && task lint_pip_audit", help = "lint code" }
+lint_isort = { cmd = "echo 'Running isort' && isort --check --diff .", help = "lint isort" }
+lint_flake8 = { cmd = "echo 'Running flake8' && flake8 .", help = "lint flake8" }
+lint_black = { cmd = "echo 'Running black' && black --check --diff .", help = "lint black" }
+lint_prospector = { cmd = "echo 'Running prospector' && prospector --no-autodetect", help = "lint prospector" }
+lint_pip_audit = { cmd = "echo 'Running pip-audit' && pip-audit --desc", help = "lint pip-audit" }
+format = { cmd = "isort . && black .", help = "format code" }
+test = { cmd = "pytest", help = "run tests" }
+test-coverage = { cmd = "coverage run --branch -m pytest", help = "run tests with coverage" }
 post_test-coverage = "coverage report --show-missing && coverage xml"
-test-coverage-html = {cmd = "coverage html && if [ $(which open) ]; then open htmlcov/index.html; fi", help = "generate and open the html coverage report"}
-robot = {cmd = "python -m robot test", help = "run robot tests"}
-docs = {cmd = "mkdocs serve", help = "run docs server"}
-test-docs = {cmd = "mkdocs build --strict --verbose --site-dir site/", help = "test documentation bulding"}
-build-docs = {cmd = "mkdocs build --site-dir public/", help = "documentation build"}
-cplighthouse = {cmd = "python -m cplighthouse.cli", help = "run cli"}
-clean = {cmd = "rm -rf classes.html cp_light_house_data.json test/cp_light_house_data.json data.json .pytest_cache/ htmlcov/ .coverage coverage.xml log.html output.xml report.html documentation/ site/ public/ cplighthouse.html logo.png", help = "clean project"}
-uml = {cmd = "pyreverse --output html --colorized -ASmy", help = "generate uml diagram (just pass it a python package"}
+test-coverage-html = { cmd = "coverage html && if [ $(which open) ]; then open htmlcov/index.html; fi", help = "generate and open the html coverage report" }
+robot = { cmd = "python -m robot test", help = "run robot tests" }
+docs = { cmd = "mkdocs serve", help = "run docs server" }
+test-docs = { cmd = "mkdocs build --strict --verbose --site-dir site/", help = "test documentation bulding" }
+build-docs = { cmd = "mkdocs build --site-dir public/", help = "documentation build" }
+cplighthouse = { cmd = "python -m cplighthouse.cli", help = "run cli" }
+clean = { cmd = "rm -rf classes.html cp_light_house_data.json test/cp_light_house_data.json data.json .pytest_cache/ htmlcov/ .coverage coverage.xml log.html output.xml report.html documentation/ site/ public/ cplighthouse.html logo.png", help = "clean project" }
+uml = { cmd = "pyreverse --output html --colorized -ASmy", help = "generate uml diagram (just pass it a python package" }

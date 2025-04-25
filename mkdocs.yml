@@ -79,6 +79,7 @@ nav:
   - "Getting Started": getting_started.md
   - Tutorials:
       - Stack Identification Plugins: tutorials/001_stack_identification.md
+      - Technical Challenges Detector Plugins: tutorials/002_tc_detector.md
   - Contributing: contributing.md
   - Plugins: plugins.md
   - Code Reference: reference/

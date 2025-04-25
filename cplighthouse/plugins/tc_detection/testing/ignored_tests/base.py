@@ -35,7 +35,17 @@ class IgnoredTestsDetector(TCDetectorPlugin):
     def detect_tcs(self, file: SourceFile) -> Generator[ChallengeInstance, None, None]:
         challenge = Challenge.IGNORED_TEST
         self.ast_analyzer.parse(file.content)
-        # TODO implement tech stacks where test cases are not within classes
+
+        if self.ast_analyzer.is_test_file(file.path):
+            for function_call in self.ast_analyzer.get_function_in_test_file():
+                if self.ast_analyzer.has_function_call(
+                    function_call, *self.skip_indicators
+                ) or self.ast_analyzer.has_annotation(
+                    function_call, *self.skip_indicators
+                ):
+                    challenge_instance = function_call.challenge(challenge, file.path)
+                    yield challenge_instance
+
         for test_class in self.ast_analyzer.get_classes_in_test_files():
             if self.ast_analyzer.has_annotation(test_class, *self.skip_indicators):
                 challenge_instance = test_class.challenge(challenge, file.path)
