@@ -1,0 +1,56 @@
+from typing import List
+
+from semver import Version
+
+from cplighthouse.core.exceptions import CPLightHouseException
+
+
+class InvalidVersionString(CPLightHouseException):
+    pass
+
+
+def parse_version_string(version_str: str) -> Version:
+    try:
+        version = Version.parse(version_str, optional_minor_and_patch=True)
+        return version
+    except ValueError as exc:
+        raise InvalidVersionString(exc) from exc
+
+
+def is_valid_version(version: str):
+    try:
+        parse_version_string(version)
+        return True
+    except InvalidVersionString:
+        return False
+
+
+class VersionInterval:
+    def __init__(self, min_version: str, max_version: str = None):
+        self._min_version = Version.parse(min_version)
+        if max_version:
+            self._max_version = Version.parse(max_version)
+        else:
+            self._max_version = None
+
+    def contains(self, searched_version: Version):
+        if self._max_version:
+            return self._min_version <= searched_version < self._max_version
+        return self._min_version <= searched_version
+
+
+class VersionList:
+    def __init__(self, version_list: List[str]):
+        self._version_list = self.get_version_list(version_list)
+
+    def get_version_list(self, version_list: List[str]):
+        new_version_list = []
+        for version in version_list:
+            new_version_list.append(Version.parse(version))
+        return new_version_list
+
+    def contains(self, searched_version: Version):
+        for version in self._version_list:
+            if version.is_compatible(searched_version):
+                return True
+        return False

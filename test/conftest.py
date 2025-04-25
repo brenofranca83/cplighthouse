@@ -41,7 +41,12 @@ from .base_fixtures import (
     remove_fixture_data_folder,
 )
 from .java_fixtures import (
+    get_gradle_java_identifier,
     get_java_identifier,
+    make_gradle_jdk_compatibility_descriptor,
+    make_gradle_project,
+    make_gradle_projects_output_with_capitalized_keywords,
+    make_gradlew_projects_output,
     make_junit_dependency,
     make_lombok_dependency,
     make_maven_project,
@@ -83,6 +88,21 @@ from .test_jinja.jinja_fixtures import (
 from .test_tc_detectors.technology.cant_use_tech_solution_fixtures import (
     tc_150_test_data_builder,
 )
+
+
+@pytest.fixture
+def gradle_jdk_compatibility_descriptor():
+    return make_gradle_jdk_compatibility_descriptor()
+
+
+@pytest.fixture
+def gradlew_projects_output():
+    return make_gradlew_projects_output()
+
+
+@pytest.fixture
+def gradlew_projects_output_with_capitalized_keywords():
+    return make_gradle_projects_output_with_capitalized_keywords()
 
 
 @pytest.fixture
@@ -161,6 +181,11 @@ def angular_identifier():
 @pytest.fixture
 def java_identifier():
     return get_java_identifier()
+
+
+@pytest.fixture
+def gradle_java_identifier():
+    return get_gradle_java_identifier()
 
 
 @pytest.fixture
@@ -389,9 +414,6 @@ def jinja_project_metadata_with_3_stacks_fixture():
     return project_metadata_with_3_stacks
 
 
-# TODO: repensar os nomes
-
-
 @pytest.fixture
 def jinja_simple_project_report():
     return make_simple_project_report()
@@ -440,6 +462,34 @@ def make_git_repo(tmp_path: Path):
 def make_git_repo_with_base_path(repo_url: Path):
     git_repo_function = partial(_make_git_repo, repo_url)
     yield git_repo_function
+
+
+@pytest.fixture
+def gradle_simple_project(tmp_path: Path):
+    gradle_simple_project = make_gradle_project(tmp_path, "gradle-simple-project")
+    return gradle_simple_project
+
+
+@pytest.fixture
+def gradle_multi_project(tmp_path: Path):
+    gradle_multi_project = make_gradle_project(tmp_path, "gradle-multi-project")
+    return gradle_multi_project
+
+
+@pytest.fixture
+def gradle_bad_formatted_project(tmp_path: Path):
+    gradle_bad_formatted_project = make_gradle_project(
+        tmp_path, "gradle-bad-formatted-project"
+    )
+    return gradle_bad_formatted_project
+
+
+@pytest.fixture
+def two_gradle_projects_sharing_same_root_directory(tmp_path: Path):
+    two_gradle_projects_sharing_same_root_directory = make_gradle_project(
+        tmp_path, "gradle-shared-root"
+    )
+    return two_gradle_projects_sharing_same_root_directory
 
 
 @pytest.fixture
