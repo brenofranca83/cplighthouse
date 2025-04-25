@@ -11,11 +11,11 @@ from cplighthouse.core.abstract_layer import (
     ProjectType,
     StackDefinition,
 )
-from cplighthouse.core.plugins.tc_detectors import SimpleTCDetectorPlugin
+from cplighthouse.core.plugins.tc_detectors import ProjectLevelTCDetectorPlugin
 from cplighthouse.core.technical_challenges import Challenge, Location
 
 
-class CantUseTechSolutionDetector(SimpleTCDetectorPlugin):
+class CantUseTechSolutionDetector(ProjectLevelTCDetectorPlugin):
     """Class to detect projects which are not using known technical solutions."""
 
     def __init__(self):

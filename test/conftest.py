@@ -11,6 +11,12 @@ from prompt_toolkit.application import create_app_session
 from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 
+from cplighthouse.core.abstract_layer import (
+    Dependency,
+    ProjectData,
+    ProjectMetadata,
+    ProjectType,
+)
 from cplighthouse.git import GitProgressHandler
 
 from .angular_fixtures import (
@@ -83,6 +89,9 @@ from .test_jinja.jinja_fixtures import (
 from .test_tc_detectors.technology.cant_use_tech_solution_fixtures import (
     tc_150_test_data_builder,
 )
+from .test_tc_detectors.technology.legacy_dependencies_fixtures import (
+    make_csharp_legacy_dependencies_detector,
+)
 
 
 @pytest.fixture
@@ -100,6 +109,51 @@ def simple_asp_net_project_with_3_cs_files_and_package_reference_fixture(
         data_folder_fixture
     )
     yield project_path
+
+
+@pytest.fixture
+def simples_asp_net_project_and_metadata(
+    simple_asp_net_project_with_3_cs_files_and_package_reference_fixture,
+):
+    csharp_project_type = ProjectType(
+        name="aspnet",
+        version="^8",
+        source_file_extensions=[
+            "cs",
+            "css",
+            "htm",
+            "html",
+            "xhtml",
+            "cshtml",
+            "asp",
+            "aspx",
+        ],
+        metadata_file_extensions=["csproj"],
+    )
+    data = {
+        "name": "test.csproj",
+        "path": simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
+        / "test.csproj",
+        "dependencies": [Dependency("NSwag.AspNetCore", "13.18.0")],
+        "source_folders": [
+            simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
+        ],
+        "source_files": [
+            simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
+            / "Program01.cs",
+            simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
+            / "Program02.cs",
+            simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
+            / "Program03.cs",
+        ],
+    }
+    csharp_project_metadata = ProjectMetadata(
+        csharp_project_type, ProjectData.factory(data)
+    )
+    project_str = str(
+        simple_asp_net_project_with_3_cs_files_and_package_reference_fixture
+    )
+    return project_str, csharp_project_metadata
 
 
 @pytest.fixture
@@ -517,3 +571,9 @@ def simple_asp_net_and_java_projects_paths_str(data_folder_fixture):
 def tc_150_test_fixture(data_folder_fixture):
     test_data_builder = partial(tc_150_test_data_builder, data_folder_fixture)
     yield test_data_builder
+
+
+@pytest.fixture
+def csharp_legacy_dependencies_detector():
+    detector = make_csharp_legacy_dependencies_detector()
+    return detector

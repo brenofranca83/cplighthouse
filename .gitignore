@@ -194,3 +194,6 @@ logo.png
 
 # test file
 teste.py
+
+# default log file
+cplighthouse.log
