@@ -11,6 +11,7 @@ from prompt_toolkit.application import create_app_session
 from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 
+from cplighthouse.core.abstract_layer import SourceFile
 from cplighthouse.git import GitProgressHandler
 
 from .angular_fixtures import (
@@ -32,6 +33,7 @@ from .asp_net_fixtures import (
     make_asp_net_project_with_3_cs_files_and_reference_csproj,
     make_ckeditor_dependency,
     make_csharp_dependency,
+    make_nunit_simple_test_project_with_one_tc,
     make_simple_asp_net_project_with_3_nested_cs_files,
 )
 from .base_fixtures import (
@@ -86,6 +88,16 @@ from .test_tc_detectors.technology.cant_use_tech_solution_fixtures import (
 
 
 @pytest.fixture
+def get_source_code_fixture():
+    def get_source_code(source_code_path) -> SourceFile:
+        source_code_str = source_code_path.read_text()
+        source_code = SourceFile(source_code_path, source_code_str)
+        return source_code
+
+    return get_source_code
+
+
+@pytest.fixture
 def data_folder_fixture():
     fixture_data_folder = create_fixture_data_folder()
     yield fixture_data_folder
@@ -118,6 +130,23 @@ def simple_asp_net_project_with_3_nested_cs_files_fixture(data_folder_fixture):
         data_folder_fixture
     )
     yield project_path
+
+
+@pytest.fixture
+def simple_nunit_test_project_with_one_tc(data_folder_fixture):
+    project_path = make_nunit_simple_test_project_with_one_tc(data_folder_fixture)
+    yield str(project_path)
+
+
+@pytest.fixture
+def simple_csharp_and_java_projects_with_one_tc_each_paths_str(data_folder_fixture):
+    csharp_path = make_nunit_simple_test_project_with_one_tc(
+        data_folder_fixture / "csharp_project"
+    )
+    java_path = make_maven_simple_test_project_with_one_tc(
+        data_folder_fixture / "java_project"
+    )
+    yield str(csharp_path), str(java_path)
 
 
 @pytest.fixture
@@ -387,9 +416,6 @@ def jinja_project_metadata_with_2_stacks_and_projects_fixture():
 @pytest.fixture
 def jinja_project_metadata_with_3_stacks_fixture():
     return project_metadata_with_3_stacks
-
-
-# TODO: repensar os nomes
 
 
 @pytest.fixture

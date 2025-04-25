@@ -527,3 +527,53 @@ def test_detect_tcs_command_with_json_output(
     remove(html_report)
     assert result.exit_code == SUCCESS_EXIT_CODE
     assert challenge_count == 1
+
+
+def test_detect_tcs_command_from_csharp_project_with_one_ignored_test(
+    simple_nunit_test_project_with_one_tc,
+    json_output_tc_detection_path_fixture,
+):
+    # given
+    html_report = Path("cplighthouse_tc_data.html")
+    command_line_argument = [
+        "detect-tcs",
+        simple_nunit_test_project_with_one_tc,
+        "--json-output",
+        json_output_tc_detection_path_fixture,
+    ]
+    # when
+    result = runner.invoke(app, command_line_argument)
+    # then
+    challenges = extract_challenges_results_from_json(
+        json_output_tc_detection_path_fixture
+    )
+    challenge_count = len(challenges)
+    remove(html_report)
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert challenge_count == 1
+
+
+def test_detect_tcs_command_from_two_different_projects(
+    simple_csharp_and_java_projects_with_one_tc_each_paths_str,
+    json_output_tc_detection_path_fixture,
+):
+    # given
+    html_report = Path("cplighthouse_tc_data.html")
+    asp_net_path, java_path = simple_csharp_and_java_projects_with_one_tc_each_paths_str
+    command_line_arguments = [
+        "detect-tcs",
+        asp_net_path,
+        java_path,
+        "--json-output",
+        json_output_tc_detection_path_fixture,
+    ]
+    # when
+    result = runner.invoke(app, command_line_arguments)
+    # then
+    challenges = extract_challenges_results_from_json(
+        json_output_tc_detection_path_fixture
+    )
+    challenge_count = len(challenges)
+    remove(html_report)
+    assert result.exit_code == SUCCESS_EXIT_CODE
+    assert challenge_count == 2
